@@ -83,7 +83,7 @@ h2{font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.2}
 .stat .v{font-family:var(--serif);font-size:34px;line-height:1}
 .stat .k{font-size:13px;color:var(--muted);margin-top:4px}
 .bars{position:relative;display:flex;gap:6px;align-items:flex-end;margin-top:16px}
-.bars .goal{position:absolute;left:0;right:0;bottom:73px;border-top:1.5px dashed var(--gilt);pointer-events:none}
+.bars .goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--gilt);pointer-events:none}
 .col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
 .colbar{width:100%;height:120px;display:flex;align-items:flex-end}
 .colbar i{display:block;width:100%;background:var(--line);border-radius:5px 5px 0 0;min-height:3px}
@@ -109,7 +109,7 @@ details.fold>summary{list-style:none;display:flex;align-items:center;justify-con
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .2s}
 details.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
-.scripture{font-family:var(--serif);font-size:20px;line-height:1.7;margin-top:18px}
+.scripture{font-family:var(--serif);font-size:var(--fs,20px);line-height:1.7;margin-top:18px}
 .scripture p{margin-bottom:14px}
 .scripture sup{font-family:var(--sans);font-size:11px;color:var(--gilt);font-weight:700;margin-right:3px;line-height:0}
 .v{cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:3px}
@@ -153,6 +153,54 @@ body.picking .toast{bottom:calc(238px + env(safe-area-inset-bottom,0px))}
 #sres .sct button.on{background:var(--wine);color:var(--on-wine);border-color:var(--wine)}
 .ptitle{font-style:italic;font-size:17px;color:var(--muted)}
 .trname{font-size:13px;font-weight:600;color:var(--muted);margin-top:16px}
+header .gear{position:absolute;right:96px;top:calc(env(safe-area-inset-top,0px) + 12px);width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+header .gear svg,.rbar svg,.chk svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header{padding-right:146px}
+.rbar{position:sticky;top:0;z-index:12;background:var(--wine);color:var(--on-wine);padding:calc(env(safe-area-inset-top,0px) + 6px) 6px 6px;display:flex;align-items:center;gap:2px}
+.rbar button{min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.rbar .rb{padding:0 10px 0 4px;font-size:15px}
+.rbar .rt{flex:1;min-width:0;font-family:var(--serif);font-size:21px;font-weight:600;gap:8px}
+.rbar .rt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rbar .rt::after{content:"";flex:0 0 auto;width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin-top:-5px}
+.rbar button:disabled{opacity:.3}
+.aurow .sz{display:flex;margin-left:auto;border:1px solid var(--line);border-radius:12px;background:var(--paper);overflow:hidden}
+.aurow .sz button{width:44px;height:44px;font-family:var(--serif);text-align:center;font-size:16px}
+.aurow .sz button+button{border-left:1px solid var(--line);font-size:23px}
+#plspd{border:1px solid var(--line);border-radius:999px;background:var(--paper);min-height:40px;padding:6px 10px;font-size:14px;font-weight:600;color:var(--ink)}
+.plb{gap:12px!important}
+.pick{border-bottom:1px solid var(--line);padding:4px 0 18px}
+.pick .grid{margin-top:6px}
+.recent{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px;-webkit-overflow-scrolling:touch}
+.recent button{flex:0 0 auto;padding:10px 15px;border-radius:999px;background:var(--gilt-soft);font-family:var(--serif);font-size:17px}
+.step{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.step:last-of-type{border-bottom:0}
+.chk{flex:0 0 auto;width:44px;height:44px;margin:-8px 0 0 -8px;display:flex;align-items:center;justify-content:center}
+.chk i{width:27px;height:27px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;color:transparent}
+.chk svg{width:16px;height:16px;stroke-width:3}
+.chk[aria-checked=true] i{background:var(--gilt);border-color:var(--gilt);color:var(--on-gilt)}
+.step .tx{flex:1;min-width:0}
+.step .tx strong{display:block;font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.3}
+.step .tx span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.step.on .tx strong{color:var(--muted);font-weight:500}
+.step .go{flex:0 0 auto;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:14px;font-weight:600}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:13px 2px;border-bottom:1px solid var(--line);font-size:16px}
+.set small{display:block;font-size:13px;color:var(--muted)}
+.sw2{flex:0 0 auto;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .15s}
+.sw2::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.set[aria-checked=true] .sw2{background:var(--gilt)}
+.set[aria-checked=true] .sw2::after{left:23px}
+.wdays{display:flex;justify-content:space-between;margin-top:12px}
+.wdays button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);text-align:center;font-weight:600}
+.wdays button.on{background:var(--gilt);border-color:var(--gilt);color:var(--on-gilt)}
+.nums{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.nums button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);text-align:center;font-weight:600}
+.nums button.on{background:var(--wine);color:var(--on-wine);border-color:var(--wine)}
+.opt{display:block;width:100%;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin-top:9px}
+.opt strong{display:block;font-family:var(--serif);font-size:19px;font-weight:600}
+.opt span{font-size:14px;color:var(--muted)}
+.opt.on{border:2px solid var(--gilt);background:var(--gilt-soft);padding:12px 14px}
+.hero .ref{padding-right:0!important}
 .rtop{display:flex;justify-content:space-between;align-items:center}
 .minitimer{font-size:14px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
 .aurow{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
@@ -189,7 +237,7 @@ body.playing .toast{bottom:calc(196px + env(safe-area-inset-bottom,0px))}
 .day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .dot{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink);background:var(--paper)}
 .dot.on{background:var(--gilt);border-color:var(--gilt);color:var(--on-gilt);font-weight:700}
-.dot.target{border:1.5px dashed var(--gilt)}
+.dot.target{border:2px solid var(--gilt)}
 .day.goal{color:var(--ink);font-weight:600}
 .dot.today{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -248,7 +296,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;st
 window.onerror=function(m,s,l){var a=document.getElementById('app');if(a&&a.querySelector('.loading'))a.innerHTML='<div style="padding:60px 20px;font-family:sans-serif;color:#b00">App error: '+String(m).replace(/</g,'&lt;')+' (line '+l+')</div>';};
 </script>
 <script>
-const SK='abide_v1';
+const SK='abide_v1',BUILD='2026-12-24a';
 const FB='https://family-fit-78619-default-rtdb.firebaseio.com/abide';
 
 // Firebase web key: identifies the project only. The database rules protect the data.
@@ -312,7 +360,16 @@ function verSel(){
   const o=v=>'<option value="'+v+'"'+(v===S.ver?' selected':'')+'>'+v+(FREE[v]?', '+FREE[v][1]:v==='ESV'?', English Standard Version':'')+'</option>',k=Object.keys(VERS);
   return '<label class="ver">Translation<select data-a="ver"><optgroup label="Reads in Abide">'+k.filter(readsIn).map(o).join('')+'</optgroup><optgroup label="Opens in YouVersion">'+k.filter(v=>!readsIn(v)).map(o).join('')+'</optgroup></select></label>';
 }
-const GOAL=3,GOAL_DAYS=[1,3,5],TMINS=[15,30,45,60];
+const TMINS=[15,30,45,60],SPEEDS=[0.75,1,1.25,1.5,1.75,2];
+// Choices live in S.set and only hold what someone actually picked, so defaults can differ for people who used Abide before settings existed.
+function hasData(){return !!(Object.keys(S.days).length||Object.keys(S.read).length||Object.keys(S.journal).length||Object.keys(S.verses).length);}
+function cfg(k){
+  const v=S.set[k];if(v!==undefined&&v!==null)return v;
+  const old=!S.set.v&&hasData();
+  return{goal:3,days:old?'135':'',plan:'simple',steps:'',sp:1,fs:20,w_fam:old}[k]??true;
+}
+function goalN(){return Math.min(7,Math.max(1,+cfg('goal')||3));}
+function goalDays(){return String(cfg('days')).split('').map(Number);}
 const SOAP=[
   ['s','Scripture','Write out the verse that stood out to you.'],
   ['o','Observation','What is this passage saying? What do you notice?'],
@@ -323,11 +380,11 @@ const SOAP=[
 let S=blank();
 let U={tab:'today',test:'nt',book:null,draft:null,open:null,del:false,synced:false};
 
-function blank(){return{cur:'JHN',ver:'ESV',timer:15,read:{},days:{},journal:{},verses:{},fam:{},re:{},passes:{},hl:{}};}
+function blank(){return{cur:'JHN',ver:'ESV',timer:15,read:{},days:{},journal:{},verses:{},fam:{},re:{},passes:{},hl:{},set:{},dev:{}};}
 function norm(v){
   const b=blank();
   if(!v||typeof v!=='object')return b;
-  return{cur:BMAP[v.cur]?v.cur:b.cur,ver:VERS[v.ver]?v.ver:b.ver,timer:(v.timer>=1&&v.timer<=180)?Math.round(v.timer):b.timer,read:v.read||{},days:v.days||{},journal:v.journal||{},verses:v.verses||{},fam:v.fam||{},re:v.re||{},passes:v.passes||{},hl:v.hl||{}};
+  return Object.assign({},v,{set:v.set||{},dev:v.dev||{},cur:BMAP[v.cur]?v.cur:b.cur,ver:VERS[v.ver]?v.ver:b.ver,timer:(v.timer>=1&&v.timer<=180)?Math.round(v.timer):b.timer,read:v.read||{},days:v.days||{},journal:v.journal||{},verses:v.verses||{},fam:v.fam||{},re:v.re||{},passes:v.passes||{},hl:v.hl||{}});
 }
 function saveLocal(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
 const SYNC=/github\.io$/.test(location.hostname);
@@ -381,7 +438,7 @@ function diffs(a,b,path,out){
 }
 function commit(fn,label){
   const was=JSON.parse(JSON.stringify(S));
-  fn(S);persist();
+  fn(S);devCheck(S);persist();
   const d=label?diffs(was,S,[],[]):[];
   if(d.length){UNDO.push({label,d});if(UNDO.length>20)UNDO.shift();showSnack(label);}
   render();
@@ -430,9 +487,9 @@ function weekStart(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDat
 function weekCount(ws){let n=0;for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);if(S.days[dk(d)])n++;}return n;}
 function streak(){
   const ws=weekStart(new Date());
-  let n=weekCount(ws)>=GOAL?1:0;
+  let n=weekCount(ws)>=goalN()?1:0;
   ws.setDate(ws.getDate()-7);
-  while(weekCount(ws)>=GOAL){n++;ws.setDate(ws.getDate()-7);}
+  while(weekCount(ws)>=goalN()){n++;ws.setDate(ws.getDate()-7);}
   return n;
 }
 function longest(){
@@ -440,7 +497,7 @@ function longest(){
   if(!ks.length)return 0;
   const ws=weekStart(parseDk(ks[0])),end=weekStart(new Date());
   let best=0,run=0;
-  while(ws<=end){run=weekCount(ws)>=GOAL?run+1:0;if(run>best)best=run;ws.setDate(ws.getDate()+7);}
+  while(ws<=end){run=weekCount(ws)>=goalN()?run+1:0;if(run>best)best=run;ws.setDate(ws.getDate()+7);}
   return best;
 }
 function gapDays(){
@@ -485,6 +542,7 @@ function fmtDate(k,long){return parseDk(k).toLocaleDateString('en-US',long?{week
 // ── reading timer (kept on this device) ──
 const TK='abide_timer';
 let T={end:null,left:null,done:false};
+const T0=()=>({end:null,left:null,done:false,sw:T.sw||null,mode:T.mode||''});
 try{const t=JSON.parse(localStorage.getItem(TK)||'null');if(t)T=t;}catch(e){}
 function saveT(){try{localStorage.setItem(TK,JSON.stringify(T));}catch(e){}}
 function fmtClock(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+pad(s%60);}
@@ -496,7 +554,11 @@ function chime(){
     o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.02);
     g.gain.exponentialRampToValueAtTime(0.0001,t+1.2);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+1.3);});}catch(e){}
 }
+// Stopwatch: {at: when it was started, acc: time from before}. It counts from the clock, so it stays right with the app closed.
+function swMs(){return T.sw?(T.sw.acc||0)+(T.sw.at?Date.now()-T.sw.at:0):0;}
+function swFmt(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600);return (h?h+':'+pad(Math.floor(s%3600/60)):Math.floor(s/60))+':'+pad(s%60);}
 function tick(){
+  if(T.sw&&T.sw.at)document.querySelectorAll('.swclk').forEach(el=>{el.textContent=swFmt(swMs());});
   if(!T.end)return;
   const rem=T.end-Date.now();
   if(rem<=0){T.end=null;T.done=true;saveT();chime();if(U.synced&&!editing())render();return;}
@@ -504,23 +566,68 @@ function tick(){
 }
 setInterval(tick,500);
 function vTimer(){
-  let inner;
-  if(T.done){
+  let inner;const sw=(T.mode||'t')==='s'&&!T.end&&!T.left&&!T.done;
+  const pickM=!T.end&&!T.left&&!T.done?'<div class="seg" style="margin-top:14px"><button data-a="tmode" data-p="t" class="'+(sw?'':'on')+'">Timer</button><button data-a="tmode" data-p="s" class="'+(sw?'on':'')+'">Stopwatch</button></div>':'';
+  const H='<h2>Timer and stopwatch</h2>'+pickM;
+  if(sw){
+    const run=T.sw&&T.sw.at;
+    inner=H+'<div class="clock swclk">'+swFmt(swMs())+'</div><div class="actions">'+
+      (run?'<button class="btn ghost" data-a="swstop">Stop</button>':'<button class="btn primary" data-a="swgo">'+(T.sw?'Keep going':'Start')+'</button>')+
+      (T.sw?'<button class="btn ghost" data-a="swreset">Reset</button>':'')+'</div>';
+  }else if(T.done){
     const n=nextCh(S.cur);
-    inner='<h2>Time’s up</h2><p class="note">Well done. Mark your chapter or write down what stood out.</p><div class="actions">'+
+    inner=H+'<h3 style="margin-top:14px">Time’s up</h3><p class="note">Well done. Mark your chapter or write down what stood out.</p><div class="actions">'+
       (n?'<button class="btn primary" data-a="tdone" data-p="mark">Mark '+BMAP[S.cur].name+' '+n+' read</button>':'')+
       '<button class="btn ghost" data-a="tdone">Close timer</button></div>';
   }else if(T.end||T.left){
     const rem=T.end?T.end-Date.now():T.left;
-    inner='<h2>Reading timer</h2><div class="clock" id="tclock">'+fmtClock(rem)+'</div><div class="actions">'+
+    inner=H+'<div class="clock" id="tclock">'+fmtClock(rem)+'</div><div class="actions">'+
       (T.end?'<button class="btn ghost" data-a="tpause">Pause</button>':'<button class="btn primary" data-a="tresume">Resume</button>')+
       '<button class="btn ghost" data-a="treset">Stop</button></div>';
   }else{
-    inner='<h2>Reading timer</h2><div class="seg">'+TMINS.map(m=>'<button data-a="tmin" data-p="'+m+'" class="'+(S.timer===m?'on':'')+'">'+(m===60?'1 hour':m+' min')+'</button>').join('')+'</div>'+
+    inner=H+'<div class="seg" style="margin-top:12px">'+TMINS.map(m=>'<button data-a="tmin" data-p="'+m+'" class="'+(S.timer===m?'on':'')+'">'+(m===60?'1 hour':m+' min')+'</button>').join('')+'</div>'+
       '<label class="ver">Or set your own<span><input class="tmin" type="number" inputmode="numeric" min="1" max="180" value="'+S.timer+'" data-tmin aria-label="Timer length in minutes"> min</span></label>'+
       '<div class="actions"><button class="btn gilt" data-a="tstart">Start '+S.timer+'-minute timer</button></div>';
   }
   return '<section class="section">'+inner+'</section>';
+}
+
+// ── devotion steps ──
+// [title, hint, what the button does]
+const PLANS={
+  simple:['Everyday','About 15 to 20 minutes',[['Be still','Put distractions away and ask God to speak to you.',''],['Read','',"read"],['Write','Put down what stood out with SOAP.','journal'],['Pray','Talk to God about what you read.',''],['Take one thing with you','Pick one truth to remember or one thing to do today.','']]],
+  quick:['Short','About 5 to 10 minutes',[['Pray','Ask God to help you understand.',''],['Read','','read'],['Respond','Tell God one thing you’ll do about it.','']]],
+  deep:['Deeper','30 minutes or more',[['Be still','Sit quietly for a minute and ask God to speak.',''],['Read','','read'],['Read it again slowly','Highlight the verses that stand out.','read'],['Write','Work through SOAP.','journal'],['Practice a memory verse','Say it without looking.','verses'],['Pray','Praise God, confess, give thanks, then ask.',''],['Take one thing with you','Pick one truth to remember or one thing to do.','']]],
+  evening:['Evening','A quiet end to the day',[['Give thanks','Name three good things from today.',''],['Look back','Where did you see God today? Where did you fall short?',''],['Confess','Be honest with God and receive His forgiveness.',''],['Read','','read'],['Rest','Hand tomorrow’s worries to God.','']]]
+};
+function planSteps(){
+  const k=cfg('plan');
+  if(k==='own'){
+    const l=String(cfg('steps')||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,15);
+    if(l.length)return l.map((t,i)=>({id:'o'+i+'_'+nrm(t).replace(/ /g,'').slice(0,24),t,h:'',go:/^(re-?)?read|bible|chapter/i.test(t)?'read':/journal|write|soap/i.test(t)?'journal':/memor/i.test(t)?'verses':''}));
+  }
+  const key=PLANS[k]?k:'simple';
+  return PLANS[key][2].map((x,i)=>({id:key[0]+i,t:x[0],h:x[1],go:x[2]}));
+}
+// Reading a chapter or saving an entry checks its step for you. A tap always wins.
+function stepOn(st,first){
+  const d=S.dev[today()]||{};if(d[st.id]!==undefined)return !!d[st.id];
+  if(st.go==='read'&&first)return readToday().length>0;
+  if(st.go==='journal')return entries().some(e=>e.date===today());
+  return false;
+}
+function stepList(){let r=false;return planSteps().map(x=>{const f=x.go==='read'&&!r;if(x.go==='read')r=true;return Object.assign({on:stepOn(x,f)},x);});}
+// Notes the day as finished once every step is checked, so Progress can count it.
+function devCheck(st){const l=stepList(),all=l.length>0&&l.every(x=>x.on),t=today(),d=st.dev[t]||{};if(all!==!!d.all){const n=Object.assign({},d);if(all)n.all=true;else delete n.all;if(Object.keys(n).length)st.dev[t]=n;else delete st.dev[t];}}
+const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19 7"/></svg>';
+function vSteps(){
+  const l=stepList(),n=l.filter(x=>x.on).length,ref=topRef(),k=cfg('plan');
+  const te=entries().find(e=>e.date===today());
+  return '<section class="section"><div class="sechead"><h2>Today’s devotion</h2><span class="ctx">'+(n===l.length?'All done ✓':n+' of '+l.length)+'</span></div>'+
+    l.map(x=>'<div class="step'+(x.on?' on':'')+'"><button class="chk" role="checkbox" aria-checked="'+x.on+'" aria-label="'+esc(x.t)+'" data-a="step" data-p="'+esc(x.id)+'"><i>'+CK+'</i></button>'+
+      '<div class="tx"><strong>'+esc(x.t)+'</strong>'+(x.h||x.go==='read'?'<span>'+(x.h||esc(ref))+'</span>':'')+'</div>'+
+      (x.go?'<button class="go" data-a="stepgo" data-p="'+x.go+'">'+(x.go==='read'?'Open':x.go==='journal'?(te?'Open':'Write'):'Practice')+'</button>':'')+'</div>').join('')+
+    '<button class="link" data-a="settings" data-p="plan">'+(k==='own'?'Edit your steps':'Change these steps')+'</button></section>';
 }
 
 // ── today’s reading context ──
@@ -616,7 +723,7 @@ function vFamily(c){
 }
 
 // ── verse lookup (public-domain text) ──
-function esvKey(){try{return localStorage.getItem('abide_esv')||'';}catch(e){return'';}}
+function esvKey(){return S.set.esv||lsGet('abide_esv')||'';}
 function esvNote(){return '<p class="note" style="margin-top:24px;font-size:12px">ESV text is from the ESV® Bible, © 2001 Crossway. <a href="https://www.esv.org" target="_blank" rel="noopener">esv.org</a></p>';}
 function lookup(force){
   const d=U.vdraft;if(!d)return;
@@ -659,7 +766,7 @@ function vProgress(){
   const tot=ot+nt,vs=Object.keys(S.verses),mem=vs.filter(id=>(S.verses[id].box||0)>=5).length;
   const ws0=weekStart(new Date()),weeks=[];
   for(let i=7;i>=0;i--){const w=new Date(ws0);w.setDate(w.getDate()-i*7);weeks.push({d:w,n:weekCount(w)});}
-  const wbars=weeks.map(w=>'<div class="col"><div class="colbar"><i class="'+(w.n>=GOAL?'met':'')+'" style="height:'+(w.n/7*100)+'%"></i></div><span>'+(w.d.getMonth()+1)+'/'+w.d.getDate()+'</span></div>').join('');
+  const wbars=weeks.map(w=>'<div class="col"><div class="colbar"><i class="'+(w.n>=goalN()?'met':'')+'" style="height:'+(w.n/7*100)+'%"></i></div><span>'+(w.d.getMonth()+1)+'/'+w.d.getDate()+'</span></div>').join('');
   const now=new Date(),ms=[];
   for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push({l:d.toLocaleDateString('en-US',{month:'short'}),n:months[d.getFullYear()+'-'+pad(d.getMonth()+1)]||0});}
   const mmax=Math.max(1,...ms.map(m=>m.n));
@@ -670,8 +777,8 @@ function vProgress(){
   return '<h2 style="padding-top:12px">Progress</h2>'+
     '<div class="stats">'+stat(tot.toLocaleString(),'chapters this time through, '+(tot/TOTAL*100).toFixed(1)+'% of the Bible')+stat(lifetime().toLocaleString(),'chapters read all time, including re-reads')+stat(passList().length,'times through the whole Bible')+stat(fin.length,'of 66 books finished')+
       stat(streak(),'week streak. Longest: '+longest())+stat(Object.keys(S.journal).length,'journal entries')+
-      stat(mem,'verses memorized, '+vs.length+' saved')+stat(Object.keys(S.fam).length,'family devotions')+'</div>'+
-    '<section class="section"><h2>Weekly goal</h2><div class="bars"><div class="goal"></div>'+wbars+'</div><p class="note">Days read each week. Gold weeks hit your goal of 3, shown by the dashed line.</p></section>'+
+      stat(mem,'verses memorized, '+vs.length+' saved')+stat(Object.keys(S.dev).filter(d=>S.dev[d].all).length,'devotions finished')+(cfg('w_fam')||Object.keys(S.fam).length?stat(Object.keys(S.fam).length,'family devotions'):'')+'</div>'+
+    '<section class="section"><h2>Weekly goal</h2><div class="bars"><div class="goal" style="bottom:'+(21.6+goalN()/7*120)+'px"></div>'+wbars+'</div><p class="note">Days read each week. Gold weeks hit your goal of '+goalN()+', shown by the dashed line. Change it in Settings.</p></section>'+
     '<section class="section"><h2>Chapters per month</h2><div class="bars">'+mbars+'</div></section>'+
     '<section class="section"><h2>Old and New Testament</h2>'+tl('Old Testament',ot,929)+tl('New Testament',nt,260)+'</section>'+
     (prog?'<section class="section"><h2>In progress</h2>'+prog+'</section>':'')+
@@ -2314,15 +2421,15 @@ function findPaint(){
 }
 function findGo(p,keep){
   const x=p.split('.');if(!keep)U.q='';U.sy=keep?window.scrollY:0;const a=document.activeElement;if(a&&a.blur)a.blur();
-  if(x[1]==='0'){U.tab='bible';U.book=x[0];render();toTop();return;}
+  if(x[1]==='0'){U.tab='bible';U.reader=null;U.exp=x[0];U.test=BMAP[x[0]].nt?'nt':'ot';render();const e0=document.querySelector('.row[data-p="'+x[0]+'"]');if(e0)window.scrollTo(0,Math.max(0,e0.getBoundingClientRect().top+window.scrollY-90));return;}
   const v=+x[2],to=Math.min(+x[3]||v,v+200);
   openReader(x[0],+x[1],v?Array.from({length:to-v+1},(_,i)=>v+i):null);
 }
 const TXT={};
-function openReader(code,ch,go){
+function openReader(code,ch,go,y){
   if(!BMAP[code]||!ch)return;
   const my={code,ch,st:'load'},ver=S.ver,useEsv=ver==='ESV'&&!!esvKey(),fv=FREE[ver]?ver:'BSB',id=code+ch+(useEsv?'ESV':fv);
-  const show=()=>{if(U.opening!==my)return;U.opening=null;U.reader=my;U.sel=null;U.hopen=null;U.mark=null;render();toTop();if(go&&my.st==='ok')goVerse(go);};
+  const show=()=>{if(U.opening!==my)return;U.opening=null;U.reader=my;U.sel=null;U.hopen=null;U.mark=null;U.esvErr='';U.setv=false;render();toTop();if(y&&my.st==='ok')window.scrollTo(0,y);if(my.st==='ok'&&!go)placeSet(code,ch,y);if(go&&my.st==='ok')goVerse(go);if(U.play){U.play=false;playAudio();}};
   U.opening=my;
   if(!readsIn(ver)){my.st='ext';show();return;}
   if(TXT[id]){Object.assign(my,{st:'ok'},TXT[id]);show();return;}
@@ -2341,10 +2448,18 @@ function goVerse(vs){
   U.mark=vs;render();
   const el=document.querySelector('.v[data-p="'+vs[0]+'"]');
   if(!el){U.mark=null;const all=(U.reader.ps||[]).flat().map(x=>x.n),mx=Math.max(0,...all);if(mx){U.toast=chName(U.reader.code,U.reader.ch)+' ends at verse '+mx;render();setTimeout(()=>{U.toast=null;const t=document.querySelector('.toast:not(.snack)');if(t)t.remove();},2600);}return;}
-  window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-110));
+  window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-130));placeSet(U.reader.code,U.reader.ch,window.scrollY);
   setTimeout(()=>{U.mark=null;document.querySelectorAll('.v.goto').forEach(x=>x.classList.remove('goto'));},2700);
 }
 function reToday(c,ch){const r=S.re[reKey(c,ch)];return !!(r&&r[today()]);}
+function vRbar(){
+  const r=U.reader,pv=stepCh(-1),nx=stepCh(1);
+  const bk=U.tab==='bible'?(U.q?'Results':''):{today:'Today',journal:'Journal',verses:'Verses',progress:'Progress'}[U.tab];
+  return '<div class="rbar">'+(bk?'<button class="rb" data-a="rclose">‹ '+bk+'</button>':'')+'<button data-a="read" aria-label="Previous chapter"'+(pv?' data-p="'+pv.join('.')+'"':' disabled')+'><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>'+
+    '<button class="rt" data-a="books" aria-label="'+chName(r.code,r.ch)+', choose another"><span>'+chName(r.code,r.ch)+'</span></button>'+
+    '<button data-a="read" aria-label="Next chapter"'+(nx?' data-p="'+nx.join('.')+'"':' disabled')+'><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>'+
+    '<button data-a="books" data-p="find" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button></div>';
+}
 function vReader(){
   if(U.hopen&&S.hl[U.hopen])return vHlOne();
   const r=U.reader,b=BMAP[r.code],ref=b.name+' '+r.ch,rd=isRead(r.code,r.ch),nx=r.ch<b.n?r.ch+1:null;
@@ -2360,10 +2475,10 @@ function vReader(){
   const done=!rd?'<div class="actions"><button class="btn primary" data-a="rmark">Mark '+ref+' read</button></div>':
     '<div class="actions">'+(firstToday||reToday(r.code,r.ch)?'<div class="btn gilt">Read today ✓</div>':'<button class="btn ghost" data-a="rre">Log a re-read</button>')+nextBtn+'</div>'+
     '<p class="note">First read '+fmtDate(S.read[r.code]['c'+r.ch])+(reCount(r.code,r.ch)?', plus '+reCount(r.code,r.ch)+(reCount(r.code,r.ch)===1?' re-read':' re-reads'):'')+'. <button class="link" style="margin:0 0 0 4px" data-a="runread">Mark unread</button></p>';
-  return '<div class="rtop"><button class="back" data-a="rclose">‹ Done</button>'+tm+'</div>'+
-    '<h2 class="title">'+ref+'</h2>'+verSel()+(r.src&&S.ver==='ESV'&&!esvKey()&&!U.esvAsk?'<div class="nudge" style="margin-top:14px"><strong>This is the '+esc(r.src)+', not the ESV.</strong><p>The ESV only loads with a free key, and this device doesn’t have one saved.</p><div class="actions" style="margin-top:12px"><button class="btn ghost" data-a="esvask">Turn on the ESV</button><a class="btn ghost" href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener">Open in YouVersion</a></div></div>':'')+
-    (U.esvAsk&&!esvKey()?'<div class="confirm"><strong>Turn on ESV text</strong><p class="note">Paste the free key from <a href="https://api.esv.org" target="_blank" rel="noopener">api.esv.org</a>. You only do this once on each phone.</p><input class="t" id="esvk" aria-label="ESV key" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="actions"><button class="btn ghost" data-a="esvask">Cancel</button><button class="btn primary" data-a="esvsave">Save</button></div></div>':'')+
-    (au?'<div class="aurow">'+au+'</div>':'')+body+done+
+  const swm=!tm&&T.sw&&T.sw.at?'<div class="minitimer"><span class="swclk">'+swFmt(swMs())+'</span></div>':'';
+  return verSel()+(r.src&&S.ver==='ESV'&&!esvKey()&&!U.esvAsk?'<div class="nudge" style="margin-top:14px"><strong>This is the '+esc(r.src)+', not the ESV.</strong><p>The ESV needs a free key, and there isn’t one on your account yet.</p><div class="actions" style="margin-top:12px"><button class="btn ghost" data-a="esvask">Turn on the ESV</button><a class="btn ghost" href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener">Open in YouVersion</a></div></div>':'')+
+    (U.esvAsk&&!esvKey()?vEsvAsk():'')+
+    '<div class="aurow">'+au+tm+swm+'<div class="sz"><button data-a="fs" data-p="-2" aria-label="Smaller text">A</button><button data-a="fs" data-p="2" aria-label="Larger text">A</button></div></div>'+body+done+
     '<div class="actions"><button class="btn ghost" data-a="newEntry" data-p="'+esc(ref)+'">Write a SOAP entry</button></div>'+
     (r.st==='ext'?'':'<p class="note"><a href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener" style="color:var(--accent)">Open '+ref+' in YouVersion</a></p>')+
     (r.src==='ESV'||AUDS.ref===ref&&AUDS.ver==='ESV'?esvNote():'');
@@ -2378,17 +2493,21 @@ const PL=document.createElement('div');PL.id='pl';PL.hidden=true;
 PL.innerHTML='<div class="plr"><strong id="plref"></strong><button data-a="aclose" aria-label="Close player">✕</button></div>'+
   '<input type="range" id="plbar" min="0" max="1000" value="0" aria-label="Position in the chapter">'+
   '<div class="plr plt"><span id="plnow">0:00</span><span id="plleft"></span></div>'+
-  '<div class="plb"><button data-a="aback" aria-label="Back 15 seconds">−15s</button><button class="plp" data-a="aplay" id="plgo"></button><button data-a="afwd" aria-label="Forward 15 seconds">+15s</button></div>';
+  '<div class="plb"><button data-a="aback" aria-label="Back 15 seconds">−15s</button><button class="plp" data-a="aplay" id="plgo"></button><button data-a="afwd" aria-label="Forward 15 seconds">+15s</button><select id="plspd" data-spd aria-label="Reading speed"></select></div>';
 document.body.appendChild(PL);
 const plq=id=>document.getElementById(id);let plDrag=false;
+function spdOpts(){const c=+cfg('sp');return SPEEDS.map(x=>'<option value="'+x+'"'+(x===c?' selected':'')+'>'+x+'×</option>').join('');}
+// Loading a new recording puts the speed back to normal, so set both.
+function spdSet(){const r=+cfg('sp')||1;AUD.defaultPlaybackRate=r;if(AUD.playbackRate!==r)AUD.playbackRate=r;AUD.preservesPitch=true;AUD.webkitPreservesPitch=true;}
 function plPaint(){
   const on=!!AUDS.ref&&AUDS.st!=='err'&&!(SYNC&&!A);
   PL.hidden=!on;document.body.classList.toggle('playing',on);if(!on)return;
   const nav=document.querySelector('nav');if(nav)PL.style.bottom=(nav.offsetHeight-2)+'px';
   const d=AUD.duration,ok=AUDS.st==='ok'&&isFinite(d)&&d>0,c=ok?(plDrag?plq('plbar').value/1000*d:AUD.currentTime):0;
+  spdSet();const rt=AUD.playbackRate||1,so=plq('plspd');if(document.activeElement!==so&&(!so.options.length||+so.value!==+cfg('sp')))so.innerHTML=spdOpts();
   plq('plref').textContent=AUDS.ref+' ('+AUDS.ver+')';
   plq('plnow').textContent=fmtClock(Math.floor(c)*1000);
-  plq('plleft').textContent=ok?fmtClock((Math.floor(d)-Math.floor(c))*1000)+' left':'Loading…';
+  plq('plleft').textContent=ok?fmtClock((Math.floor(d)-Math.floor(c))*1000/rt)+' left':'Loading…';
   if(!plDrag)plq('plbar').value=ok?Math.round(c/d*1000):0;
   plq('plbar').disabled=!ok;
   plq('plbar').style.setProperty('--p',(ok?c/d*100:0)+'%');
@@ -2416,7 +2535,7 @@ function playAudio(hold){
   const r=U.reader;if(!r)return;
   const ref=BMAP[r.code].name+' '+r.ch;
   AUDS.ref=ref;AUDS.st='load';AUDS.ver=audVer();
-  AUD.src=audSrc(AUDS.ver,r.code,r.ch);
+  AUD.src=audSrc(AUDS.ver,r.code,r.ch);spdSet();
   render();plPaint();if(hold!==true)safePlay();
 }
 AUD.addEventListener('loadedmetadata',()=>{if(AUDS.st==='load'){AUDS.st='ok';plPaint();}});
@@ -2433,6 +2552,7 @@ function vHeader(){
   const s=streak();
   const sub=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   return '<header><h1>Abide</h1><div class="sub">'+sub+'</div>'+(UNDO.length?'<button class="undo" data-a="undo" aria-label="Undo: '+esc(UNDO[UNDO.length-1].label)+'">↺ Undo</button>':'')+
+    '<button class="gear" data-a="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>'+
     '<div class="ribbon" aria-label="'+s+' week streak"><div class="n">'+s+'</div><div class="l">'+(s===1?'week':'weeks')+'</div></div></header>';
 }
 
@@ -2445,27 +2565,27 @@ function vToday(){
       '<div class="ref">'+b.name+' '+nx+'</div>'+
       '<div class="ctx">Chapter '+nx+' of '+b.n+(cnt?', '+cnt+' read so far':'')+'</div>'+
       '<div class="bar"><i style="width:'+(cnt/b.n*100)+'%"></i></div>'+
-      '<div class="actions"><button class="btn primary" data-a="read" data-p="'+c+'.'+nx+'">Read now</button>'+
-      '<button class="btn ghost" data-a="markNext">Mark as read</button></div>'+
-      '<button class="link" data-a="tab" data-p="bible">Change book</button></section>';
+      '<div class="actions"><button class="btn primary" data-a="read" data-p="'+c+'.'+nx+'">Read</button>'+
+      '<button class="btn ghost" data-a="listen" data-p="'+c+'.'+nx+'">Listen</button></div>'+
+      '<div style="display:flex;gap:22px"><button class="link" data-a="markNext">Mark as read</button><button class="link" data-a="books">Change book</button></div></section>';
   }else{
     const nb=nextBook(b.i)||'GEN';
     hero='<section class="hero"><div class="ref">'+b.name+' finished</div>'+
       '<div class="ctx">All '+b.n+' chapters read.</div><div class="bar"><i style="width:100%"></i></div>'+
       '<div class="actions"><button class="btn primary" data-a="setCur" data-p="'+nb+'">Start '+BMAP[nb].name+'</button>'+
-      '<button class="btn ghost" data-a="tab" data-p="bible">Pick another book</button></div></section>';
+      '<button class="btn ghost" data-a="books">Pick another book</button></div></section>';
   }
 
-  const ws=weekStart(new Date()),tk=today();
+  const ws=weekStart(new Date()),tk=today(),GOAL=goalN(),gd=goalDays();
   let wk='',wc=0;
   for(let i=0;i<7;i++){
     const d=new Date(ws);d.setDate(ws.getDate()+i);const k=dk(d),on=!!S.days[k];if(on)wc++;
-    const goal=GOAL_DAYS.includes(d.getDay());
+    const goal=gd.includes(d.getDay());
     wk+='<div class="day'+(goal?' goal':'')+'"><div class="dot'+(on?' on':'')+(k===tk?' today':'')+(goal&&!on?' target':'')+'">'+(on?'✓':d.getDate())+'</div>'+'SMTWTFS'[d.getDay()]+'</div>';
   }
   const s=streak(),lg=longest(),need=Math.max(0,GOAL-wc);
   let msg=(wc>=GOAL?'Goal met this week. ':wc+' of '+GOAL+' this week. ')+
-    (s?s+(s===1?' week':' weeks in a row')+' at 3 or more. Longest: '+lg+'.':'Read 3 days this week to start a streak.');
+    (s?s+(s===1?' week':' weeks in a row')+' at '+GOAL+' or more. Longest: '+lg+'.':'Read '+GOAL+(GOAL===1?' day':' days')+' this week to start a streak.')+(gd.length?' Gold rings are your reading days.':'');
 
   const rt=readToday();
   const todayEntry=entries().find(e=>e.date===today()&&(r=>r===topRef().toLowerCase()||r.startsWith(topRef().toLowerCase()+':'))(String(e.ref||'').trim().toLowerCase()));
@@ -2477,44 +2597,112 @@ function vToday(){
   const daysLeft=7-((new Date().getDay()+6)%7);
   const with_=nx?' with '+b.name+' '+nx:'';
   let nudge='';
-  if(wc<GOAL&&!S.days[tk]){
+  if(cfg('w_week')&&hasData()&&wc<GOAL&&!S.days[tk]){
     let h='',t='';
-    if(need>daysLeft){h='This week’s goal is out of reach.';t='Reading today still counts. Take '+S.timer+' minutes'+with_+'.';}
+    if(need>daysLeft){h='Today still counts.';t='You can’t reach '+GOAL+' days this week, but every day matters. Take '+S.timer+' minutes'+with_+'.';}
     else if(need===daysLeft){h='You need '+need+' more this week.';t=(daysLeft===1?'Today is the last day.':'That’s every day left, starting today.')+' Take '+S.timer+' minutes'+with_+'.';}
-    else if(GOAL_DAYS.includes(new Date().getDay())){h='Today is a reading day.';t=wc+' of '+GOAL+' done this week. Take '+S.timer+' minutes'+with_+'.';}
+    else if(gd.includes(new Date().getDay())){h='Today is a reading day.';t=wc+' of '+GOAL+' done this week. Take '+S.timer+' minutes'+with_+'.';}
     if(h)nudge='<div class="nudge"><strong>'+h+'</strong><p>'+t+'</p></div>';
   }
   const ctx=todayCtx(),evening=new Date().getHours()>=17,fam=vFamily(ctx),mem=vMemToday(ctx);
   const todaySec='<section class="section"><h2>Today’s reading</h2>'+
       (rt.length?'<div class="chips">'+rt.map(r=>'<span class="chip">'+r+'</span>').join('')+'</div>':'<p class="note">Nothing read yet today.</p>')+
       '<div class="actions">'+journalBtn+'</div></section>';
+  const W=k=>cfg('w_'+k),famF=W('fam')?fold('fam',fam):'';
   return nudge+hero+
-    '<section class="section"><div class="week" style="margin-top:0">'+wk+'</div><p class="note">'+msg+'</p></section>'+
-    vLookBack()+
-    (evening?fold('fam',fam):'')+
-    fold('timer',vTimer(),!!(T.end||T.left||T.done))+
-    (nx?fold('about',vAbout(c,nx)):'')+
-    fold('today',todaySec)+
-    (mem?fold('mem',mem,dueIds().length>0):'')+
-    (evening?'':fold('fam',fam));
+    (W('dev')?vSteps():'')+
+    (W('week')?'<section class="section"><div class="week" style="margin-top:0">'+wk+'</div><p class="note">'+msg+'</p></section>':'')+
+    (W('look')?vLookBack():'')+
+    (evening?famF:'')+
+    (W('timer')?fold('timer',vTimer(),!!(T.end||T.left||T.done||T.sw)):'')+
+    (nx&&W('about')?fold('about',vAbout(c,nx)):'')+
+    (W('today')?fold('today',todaySec):'')+
+    (mem&&W('mem')?fold('mem',mem,dueIds().length>0):'')+
+    (evening?'':famF)+
+    '<button class="link" data-a="settings" data-p="home">Choose what shows on this screen</button>';
+}
+
+// ── welcome, for a brand new account ──
+const STARTS=[['JHN','John','Meet Jesus'],['MRK','Mark','The shortest Gospel'],['PSA','Psalms','Prayers and songs'],['GEN','Genesis','The beginning']];
+function showWelcome(){return !!S.set.w||(!S.set.v&&!hasData()&&(!A||AS.live));}
+function numRow(a,cur){return '<div class="nums">'+[1,2,3,4,5,6,7].map(n=>'<button data-a="'+a+'" data-p="'+n+'" class="'+(n===cur?'on':'')+'" aria-pressed="'+(n===cur)+'">'+n+'</button>').join('')+'</div>';}
+function planRow(own){return Object.keys(PLANS).map(k=>'<button class="opt'+(cfg('plan')===k?' on':'')+'" data-a="plan" data-p="'+k+'" aria-pressed="'+(cfg('plan')===k)+'"><strong>'+PLANS[k][0]+'</strong><span>'+PLANS[k][1]+'. '+PLANS[k][2].map(x=>x[0]).join(', ')+'.</span></button>').join('')+
+  (own?'<button class="opt'+(cfg('plan')==='own'?' on':'')+'" data-a="plan" data-p="own" aria-pressed="'+(cfg('plan')==='own')+'"><strong>My own steps</strong><span>Write your own list.</span></button>':'');}
+function tog(k,t,sub){const on=!!cfg(k);return '<button class="set" role="switch" aria-checked="'+on+'" data-a="tog" data-p="'+k+'"><span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span><span class="sw2"></span></button>';}
+function vWelcome(){
+  return '<h2 class="title" style="padding-top:12px">Welcome</h2><p class="ctx">Three quick choices. You can change any of them later in Settings.</p>'+
+    '<section class="section"><h2>Where do you want to start?</h2>'+STARTS.map(x=>'<button class="opt'+(S.cur===x[0]?' on':'')+'" data-a="wstart" data-p="'+x[0]+'" aria-pressed="'+(S.cur===x[0])+'"><strong>'+x[1]+'</strong><span>'+x[2]+'</span></button>').join('')+'</section>'+
+    '<section class="section"><h2>How many days a week?</h2>'+numRow('goal',goalN())+'</section>'+
+    '<section class="section"><h2>What should your time look like?</h2><p class="note">These become a checklist on your home screen each day.</p>'+planRow(false)+'</section>'+
+    '<section class="section">'+tog('w_fam','Family devotion','Questions and a fun fact to use with kids')+'<div class="actions"><button class="btn primary" data-a="wdone">Start</button></div></section>';
+}
+
+// ── settings ──
+function vSettings(){
+  const gd=goalDays(),k=esvKey();
+  return '<button class="back" data-a="setclose">‹ Back</button><h2 class="title">Settings</h2>'+
+    '<section class="section" id="set-plan"><h2>Devotion steps</h2><p class="note">A checklist that starts fresh every day.</p>'+planRow(true)+
+      (cfg('plan')==='own'?'<label class="lbl">Your steps, one on each line<textarea data-own rows="6" placeholder="Pray&#10;Read a chapter&#10;Write in my journal">'+esc(U.own==null?cfg('steps'):U.own)+'</textarea></label><p class="note">Steps that say read, journal or memorize get a button that takes you there.</p>':'')+'</section>'+
+    '<section class="section"><h2>Weekly goal</h2><p class="note">Days you want to read each week. Changing this also refigures your streak.</p>'+numRow('goal',goalN())+
+      '<p class="lbl" style="margin-top:18px">Reading days (optional)</p><div class="wdays">'+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>'<button data-a="gday" data-p="'+i+'" class="'+(gd.includes(i)?'on':'')+'" aria-pressed="'+gd.includes(i)+'" aria-label="'+d+'">'+d[0]+'</button>').join('')+'</div><p class="note">These get a gold ring on your home screen until you read.</p></section>'+
+    '<section class="section" id="set-home"><h2>Home screen</h2>'+tog('w_dev','Devotion steps')+tog('w_week','This week')+tog('w_timer','Timer and stopwatch')+tog('w_look','Look back','A verse you highlighted before')+tog('w_mem','Memory verse')+tog('w_about','About this chapter')+tog('w_today','Today’s reading')+tog('w_fam','Family devotion','Questions and a fun fact to use with kids')+'</section>'+
+    '<section class="section" id="set-esv"><h2>Bible</h2>'+verSel()+
+      '<label class="ver">Reading speed for audio<select data-spd>'+spdOpts()+'</select></label>'+
+      (k?'<p class="note">The ESV is on. Your key is saved to your private account.</p><button class="link" data-a="esvoff">Remove my ESV key</button>':vEsvAsk())+'</section>'+
+    '<section class="section"><h2>Your data</h2><p class="note">Save a copy of everything: reading, journal, highlights, verses and settings.</p><div class="actions"><button class="btn ghost" data-a="bkdown">Save a copy</button><button class="btn ghost" data-a="bkup">Restore a copy</button></div><p class="note">Restoring adds back what’s missing. It never deletes anything.</p></section>'+
+    vAccount();
+}
+function vEsvAsk(){
+  return '<div class="confirm"><strong>Turn on the ESV</strong><p class="note">Crossway gives each person a free key. You only do this once, and it works on every device you sign in on.</p>'+
+    '<ol class="qs" style="font-size:15px"><li><a href="https://api.esv.org/account/create-application/" target="_blank" rel="noopener" style="color:var(--accent)">Open the ESV key page</a> and create a free account.</li><li>Create an application. For the name, put Abide, and say it’s for personal Bible reading.</li><li>Copy the key it gives you and paste it here.</li></ol>'+
+    '<input class="t" id="esvk" aria-label="ESV key" placeholder="Paste your key" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'+(U.esvErr?'<p class="lgerr" role="alert">'+esc(U.esvErr)+'</p>':'')+
+    '<div class="actions">'+(U.esvAsk?'<button class="btn ghost" data-a="esvask">Cancel</button>':'')+'<button class="btn primary" data-a="esvsave">'+(U.esvBusy?'Checking…':'Turn on the ESV')+'</button></div></div>';
+}
+function backupNow(){
+  const o=JSON.parse(JSON.stringify(S));if(o.set)delete o.set.esv;
+  const name='abide-backup-'+today()+'.json',body=JSON.stringify({app:'abide',saved:new Date().toISOString(),data:o});
+  try{const f=new File([body],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return;}}catch(e){}
+  const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([body],{type:'application/json'}));l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),5000);
+}
+function say(t){U.toast=t;render();clearTimeout(U.tt);U.tt=setTimeout(()=>{U.toast=null;const el=document.querySelector('.toast:not(.snack)');if(el)el.remove();},3200);}
+function restoreFrom(file){
+  file.text().then(t=>{
+    const j=JSON.parse(t),d=j&&j.app==='abide'?j.data:null;if(!d||typeof d!=='object')throw 0;
+    // What is here now wins; the copy only fills gaps.
+    commit(()=>{S=norm(mergeIn(norm(d),S));},'Copy restored');
+  }).catch(()=>say('That isn’t an Abide backup file.'));
 }
 
 function vBible(){
   if(U.book)return vBook();
   const t=totalRead(),nt=U.test==='nt';
   const list=BOOKS.filter(b=>BMAP[b[0]].nt===nt).map(b=>{
-    const c=b[0],cnt=countRead(c),done=cnt===b[2];
-    return '<button class="row" data-a="book" data-p="'+c+'"><span class="nm">'+(S.cur===c?'<span class="mark" aria-label="Current book"></span>':'')+b[1]+(done?'<span class="ok">✓</span>':'')+'</span>'+
+    const c=b[0],cnt=countRead(c),done=cnt===b[2],op=U.exp===c;let g='';
+    if(op){const nx=nextCh(c);for(let i=1;i<=b[2];i++){const on=isRead(c,i);g+='<button class="ch'+(on?' on':'')+(i===nx?' next':'')+'" data-a="read" data-p="'+c+'.'+i+'" aria-label="'+b[1]+' '+i+(on?', read':'')+'">'+i+'</button>';}}
+    return '<button class="row" style="'+(op?'border-bottom:0':'')+'" data-a="exp" data-p="'+c+'" aria-expanded="'+op+'"><span class="nm">'+(S.cur===c?'<span class="mark" aria-label="Current book"></span>':'')+b[1]+(done?'<span class="ok">✓</span>':'')+'</span>'+
       '<span class="mini"><span class="bar" style="display:block"><i style="width:'+(cnt/b[2]*100)+'%"></i></span></span>'+
-      '<span class="ct">'+cnt+'/'+b[2]+'</span></button>';
+      '<span class="ct">'+cnt+'/'+b[2]+'</span></button>'+
+      (op?'<div class="pick"><div class="grid">'+g+'</div><button class="link" data-a="book" data-p="'+c+'">About '+b[1]+(S.cur===c?'':', or make it my current book')+'</button></div>':'');
   }).join('');
+  const rc=recents();
   return '<form class="find" id="find" role="search"><input class="t" id="fq" type="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="John 3:16, or words from a verse" aria-label="Search by reference or by words in a verse" value="'+esc(U.q||'')+'"><div id="sres"></div></form>'+
-    '<div id="brest"><div class="total" style="padding-top:20px"><div class="big">'+t.toLocaleString()+' <span>of 1,189 chapters</span></div>'+
-      '<div class="bar"><i style="width:'+(t/TOTAL*100)+'%"></i></div><p class="note">'+(t/TOTAL*100).toFixed(1)+'% of the whole Bible</p></div>'+
-    '<div class="seg"><button data-a="test" data-p="ot" class="'+(!nt?'on':'')+'">Old Testament</button><button data-a="test" data-p="nt" class="'+(nt?'on':'')+'">New Testament</button></div>'+
-    verSel()+
-    list+'</div>';
+    '<div id="brest">'+(rc.length?'<div class="recent" aria-label="Recent chapters">'+rc.map(x=>'<button data-a="read" data-p="'+x[0]+'.'+x[1]+'">'+chName(x[0],x[1])+'</button>').join('')+'</div>':'')+
+    '<div class="seg" style="margin-top:16px"><button data-a="test" data-p="ot" class="'+(!nt?'on':'')+'">Old Testament</button><button data-a="test" data-p="nt" class="'+(nt?'on':'')+'">New Testament</button></div>'+
+    list+'<p class="note" style="margin-top:18px">'+t.toLocaleString()+' of 1,189 chapters read, '+(t/TOTAL*100).toFixed(1)+'% of the whole Bible.</p></div>';
 }
+// The last chapters opened, and the spot reached in the newest one. Kept on this device only.
+function lastL(){try{const l=JSON.parse(lsGet('abide_place')||'[]');return Array.isArray(l)?l.filter(x=>x&&BMAP[x[0]]&&x[1]>=1&&x[1]<=BMAP[x[0]].n):[];}catch(e){return[];}}
+function recents(){return lastL().slice(0,5);}
+function placeSet(c,ch,y){const l=lastL().filter(x=>!(x[0]===c&&x[1]===ch));l.unshift([c,ch,Math.round(y||0)]);lsSet('abide_place',JSON.stringify(l.slice(0,6)));}
+let placeT=null;
+window.addEventListener('scroll',()=>{if(!U.reader||U.hopen||U.reader.st!=='ok')return;clearTimeout(placeT);const r=U.reader;placeT=setTimeout(()=>{if(U.reader===r&&!U.hopen)placeSet(r.code,r.ch,window.scrollY);},250);},{passive:true});
+// Bible opens to the page you were on. If you finished that chapter, it opens the next one.
+function openBible(){
+  const l=lastL()[0];U.tab='bible';U.book=null;
+  if(l){const b=BMAP[l[0]];if(isRead(l[0],l[1])&&l[1]<b.n&&!isRead(l[0],l[1]+1))openReader(l[0],l[1]+1);else openReader(l[0],l[1],null,l[2]);}
+  else openReader(S.cur,nextCh(S.cur)||1);
+}
+function stepCh(d){const r=U.reader,b=BMAP[r.code];if(r.ch+d>=1&&r.ch+d<=b.n)return[r.code,r.ch+d];const n=BOOKS[b.i+d];return n?[n[0],d>0?1:n[2]]:null;}
 
 function vBook(){
   const b=BMAP[U.book],cnt=countRead(b.code),nx=nextCh(b.code);
@@ -2524,7 +2712,7 @@ function vBook(){
     grid+='<button class="ch'+(on?' on':'')+(i===nx?' next':'')+'" data-a="ch" data-p="'+i+'" aria-label="Chapter '+i+(on?', read':'')+'">'+i+'</button>';
   }
   const cur=S.cur===b.code;
-  return '<button class="back" data-a="back">‹ All books</button>'+
+  return '<button class="back" data-a="back">‹ Books</button>'+
     '<h2 class="title">'+b.name+'</h2><div class="ctx">'+cnt+' of '+b.n+' chapters read</div>'+
     '<div class="bar"><i style="width:'+(cnt/b.n*100)+'%"></i></div>'+
     vIntro(b.code)+'<div class="actions">'+(cur?'<div class="btn gilt">Your current book</div>':'<button class="btn primary" data-a="setCur" data-p="'+b.code+'">Make this my current book</button>')+
@@ -2583,7 +2771,8 @@ function vNav(){
     progress:'<svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10M3 20h18"/></svg>'
   };
   const t=[['today','Today'],['bible','Bible'],['journal','Journal'],['verses','Verses'],['progress','Progress']];
-  return '<nav>'+t.map(x=>'<button data-a="tab" data-p="'+x[0]+'" class="'+(U.tab===x[0]?'on':'')+'" aria-current="'+(U.tab===x[0]?'page':'false')+'">'+ic[x[0]]+x[1]+'</button>').join('')+'</nav>';
+  const cur=U.setv?'':U.reader?'bible':U.tab;
+  return '<nav>'+t.map(x=>'<button data-a="tab" data-p="'+x[0]+'" class="'+(cur===x[0]?'on':'')+'" aria-current="'+(cur===x[0]?'page':'false')+'">'+ic[x[0]]+x[1]+'</button>').join('')+'</nav>';
 }
 
 function render(){
@@ -2591,10 +2780,11 @@ function render(){
   if(SYNC&&!A){r.innerHTML='<div id="scr">'+vLogin()+'</div>';plPaint();return;}
   if(!U.synced){r.innerHTML='<div class="loading"><div class="serif">Abide</div><p>Loading your reading…</p></div>';return;}
   if(U.hopen&&!S.hl[U.hopen]){U.hopen=null;U.hn=null;}
-  const body=U.reader?vReader():U.hopen&&(U.tab==='journal'||U.tab==='today')?vHlOne():(U.tab==='today'?vToday():U.tab==='bible'?vBible():U.tab==='verses'?vVerses():U.tab==='progress'?vProgress()+vAccount():vJournal());
+  document.documentElement.style.setProperty('--fs',(+cfg('fs')||20)+'px');
+  const body=U.setv?vSettings():U.reader?vReader():U.hopen&&(U.tab==='journal'||U.tab==='today')?vHlOne():(U.tab==='today'?(showWelcome()?vWelcome():vToday()):U.tab==='bible'?vBible():U.tab==='verses'?vVerses():U.tab==='progress'?vProgress():vJournal());
   const y=window.scrollY;
-  const hb=U.hopen?'':vHlBar();document.body.classList.toggle('picking',!!hb);
-  r.innerHTML='<div id="scr">'+vHeader()+'<main>'+body+'</main></div>'+hb+vNav()+(U.toast?'<div class="toast" role="status">'+esc(U.toast)+'</div>':U.snack?'<div class="toast snack" role="status"><span>'+esc(U.snack)+'</span><button data-a="undo">Undo</button></div>':'');
+  const hb=U.hopen||U.setv?'':vHlBar();document.body.classList.toggle('picking',!!hb);
+  r.innerHTML='<div id="scr">'+(U.reader&&!U.hopen&&!U.setv?vRbar():vHeader())+'<main>'+(U.newer&&!U.draft&&!U.hopen?'<div class="nudge" style="margin:0 0 14px"><strong>A new version of Abide is ready.</strong><p>Everything you’ve saved stays.</p><div class="actions" style="margin-top:12px"><button class="btn ghost" data-a="update">Update now</button></div></div>':'')+body+'</main></div>'+hb+vNav()+(U.toast?'<div class="toast" role="status">'+esc(U.toast)+'</div>':U.snack?'<div class="toast snack" role="status"><span>'+esc(U.snack)+'</span><button data-a="undo">Undo</button></div>':'');
   if(window.scrollY!==y)window.scrollTo(0,y);
   if(U.q)findPaint();
   document.querySelectorAll('main textarea').forEach(t=>{if(t.scrollHeight>t.clientHeight+2)t.style.height=Math.min(t.scrollHeight+4,420)+'px';});
@@ -2609,11 +2799,39 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]');if(!el||el.tagName==='SELECT')return;
   const a=el.dataset.a,p=el.dataset.p;
   if(a!=='read')U.opening=null;
-  hnSave();
+  hnSave();ownSave();
   if(!/^(hv|hc|hnote|hmem|hrm|hx|undo|a(play|back|fwd|close|ud))$/.test(a)&&U.sel)U.sel=null;
-  if(a==='tab'){U.hopen=null;U.hn=null;U.q='';U.tab=p;U.book=null;U.open=null;U.del=false;U.reader=null;render();toTop();}
+  if(a==='tab'&&p==='bible'&&!(U.reader&&!U.setv)){U.hopen=null;U.hn=null;U.q='';U.open=null;U.del=false;openBible();}
+  else if(a==='tab'){U.setv=false;U.exp=null;U.hopen=null;U.hn=null;U.q='';U.tab=p;U.book=null;U.open=null;U.del=false;U.reader=null;render();toTop();}
   else if(a==='read'){const i=p.lastIndexOf('.');openReader(p.slice(0,i),+p.slice(i+1));}
   else if(a==='undo')undo();
+  else if(a==='update'){saveLocal();fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.reload());}
+  else if(a==='books'){const r=U.reader,c=r?r.code:S.cur;U.setv=false;U.reader=null;U.book=null;U.tab='bible';U.exp=c;U.test=BMAP[c].nt?'nt':'ot';render();toTop();
+    if(p==='find'){const f=document.getElementById('fq');if(f)f.focus();}
+    else{const el=document.querySelector('.row[data-p="'+c+'"]');if(el&&el.getBoundingClientRect().top>window.innerHeight*.55)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-90);}}
+  else if(a==='exp'){const y0=el.getBoundingClientRect().top;U.exp=U.exp===p?null:p;render();const n=document.querySelector('.row[data-p="'+p+'"]');if(n)window.scrollBy(0,n.getBoundingClientRect().top-y0);}
+  else if(a==='listen'){const i=p.lastIndexOf('.');U.play=true;openReader(p.slice(0,i),+p.slice(i+1));}
+  else if(a==='fs'){const v=Math.max(16,Math.min(32,(+cfg('fs')||20)+(+p)));commit(st=>{st.set.fs=v;});}
+  else if(a==='settings'){U.sback=window.scrollY;U.setv=true;U.own=null;render();toTop();const t=p&&document.getElementById('set-'+p);if(t)window.scrollTo(0,t.getBoundingClientRect().top+window.scrollY-10);}
+  else if(a==='setclose'){U.setv=false;U.own=null;render();window.scrollTo(0,U.sback||0);}
+  else if(a==='tog'){const v=!cfg(p);commit(st=>{st.set[p]=v;});}
+  else if(a==='goal'){commit(st=>{st.set.goal=+p;});}
+  else if(a==='gday'){const l=goalDays().filter(x=>x!==0||String(cfg('days')).includes('0')),n=+p,v=(l.includes(n)?l.filter(x=>x!==n):l.concat(n)).sort().join('');commit(st=>{st.set.days=v;});}
+  else if(a==='plan'){commit(st=>{st.set.plan=p;if(p==='own'&&!st.set.steps)st.set.steps='Pray\nRead a chapter\nWrite in my journal\nPray again';});}
+  else if(a==='wstart'){U.test=BMAP[p].nt?'nt':'ot';commit(st=>{st.cur=p;});}
+  else if(a==='wdone'){commit(st=>{const g=goalN();Object.assign(st.set,{goal:g,w_fam:!!cfg('w_fam'),v:2});delete st.set.w;});toTop();}
+  else if(a==='step'){const x=stepList().find(q=>q.id===p);if(x)commit(st=>{const t=today();st.dev[t]=Object.assign({},st.dev[t],{[p]:!x.on});devCheck(st);});}
+  else if(a==='stepgo'){
+    if(p==='read'){const n=nextCh(S.cur),t=todayCtx().list.filter(x=>x.code===S.cur).pop();if(t)openReader(t.code,t.ch);else openReader(S.cur,n||1);}
+    else if(p==='journal'){const e=entries().find(q=>q.date===today());if(e){U.tab='journal';U.open=e.id;U.del=false;U.draft=null;}else{U.draft={id:null,date:today(),ref:topRef(),s:soapScripture(topRef()),o:'',a:'',p:''};U.tab='journal';U.open=null;}render();toTop();}
+    else{const ids=dueIds();U.tab='verses';U.rev=ids.length?{ids,i:0,stage:0}:null;U.revDone=false;U.vdraft=null;render();toTop();}
+  }
+  else if(a==='tmode'){T.mode=p;saveT();render();}
+  else if(a==='swgo'){T.mode='s';T.sw={at:Date.now(),acc:T.sw?T.sw.acc||0:0};saveT();render();}
+  else if(a==='swstop'){T.sw={at:0,acc:swMs()};saveT();render();}
+  else if(a==='swreset'){T.sw=null;saveT();render();}
+  else if(a==='bkdown')backupNow();
+  else if(a==='bkup'){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{if(f.files[0])restoreFrom(f.files[0]);};f.click();}
   else if(a==='fgo')findGo(p);
   else if(a==='fhit')findGo(p,true);
   else if(a==='fsc'){U.sc=p;WS.n=40;findPaint();}
@@ -2645,7 +2863,7 @@ document.addEventListener('click',e=>{
   else if(a==='hrm1'){const id=U.hopen;U.hopen=null;U.hn=null;commit(st=>{delete st.hl[id];},'Highlight removed');window.scrollTo(0,U.ry||0);}
   else if(a==='hmem1'){const h=S.hl[U.hopen];if(h)memAdd(hlRef(h),hlText(h),h.v);}
   else if(a==='hgo'){const h=S.hl[U.hopen];if(h)openReader(h.b,h.ch,hlVs(h));}
-  else if(a==='rclose'){U.reader=null;U.hopen=null;render();window.scrollTo(0,U.tab==='bible'&&U.q?U.sy||0:0);}
+  else if(a==='rclose'){U.reader=null;U.hopen=null;U.play=false;render();window.scrollTo(0,U.tab==='bible'&&U.q?U.sy||0:0);}
   else if(a==='rmark'){const r=U.reader;commit(()=>setRead(r.code,r.ch,true),BMAP[r.code].name+' '+r.ch+' marked read');}
   else if(a==='rre'){const r=U.reader;commit(()=>logReread(r.code,r.ch),BMAP[r.code].name+' '+r.ch+' re-read logged');}
   else if(a==='aud')playAudio();
@@ -2656,7 +2874,7 @@ document.addEventListener('click',e=>{
   else if(a==='shareEntry'){const e=S.journal[p];if(e)share([e.ref,e.s&&e.s.trim()?'“'+e.s.trim()+'”':'',e.a&&e.a.trim()?'What I’m taking from it: '+e.a.trim():''].filter(Boolean).join('\n\n'));}
   else if(a==='shareVerse'){const v=S.verses[p];if(v)share(v.ref+(v.src==='ESV'?' (ESV)':'')+'\n\n'+v.text);}
   else if(a==='markNext'){const n=nextCh(S.cur);if(n)commit(()=>setRead(S.cur,n,true),BMAP[S.cur].name+' '+n+' marked read');}
-  else if(a==='setCur'){U.test=BMAP[p].nt?'nt':'ot';U.tab='today';U.book=null;commit(st=>{st.cur=p;},'Current book changed to '+BMAP[p].name);toTop();}
+  else if(a==='setCur'){U.reader=null;U.test=BMAP[p].nt?'nt':'ot';U.tab='today';U.book=null;commit(st=>{st.cur=p;},'Current book changed to '+BMAP[p].name);toTop();}
   else if(a==='test'){U.test=p;render();}
   else if(a==='book'){U.book=p;U.chSel=null;render();toTop();}
   else if(a==='back'){U.book=null;render();toTop();}
@@ -2680,11 +2898,11 @@ document.addEventListener('click',e=>{
     toTop();
   }
   else if(a==='tmin'){const m=+p;commit(st=>{st.timer=m;});}
-  else if(a==='tstart'){unlockAudio();T={end:Date.now()+S.timer*60000,left:null,done:false};saveT();render();}
+  else if(a==='tstart'){unlockAudio();T=Object.assign(T0(),{end:Date.now()+S.timer*60000});saveT();render();}
   else if(a==='tpause'){T.left=Math.max(0,T.end-Date.now());T.end=null;saveT();render();}
   else if(a==='tresume'){unlockAudio();T.end=Date.now()+T.left;T.left=null;saveT();render();}
-  else if(a==='treset'){T={end:null,left:null,done:false};saveT();render();}
-  else if(a==='tdone'){const n=nextCh(S.cur);T={end:null,left:null,done:false};saveT();if(p==='mark'&&n)commit(()=>setRead(S.cur,n,true),BMAP[S.cur].name+' '+n+' marked read');else render();}
+  else if(a==='treset'){T=T0();saveT();render();}
+  else if(a==='tdone'){const n=nextCh(S.cur);T=T0();saveT();if(p==='mark'&&n)commit(()=>setRead(S.cur,n,true),BMAP[S.cur].name+' '+n+' marked read');else render();}
   else if(a==='vnew'){U.vdraft={ref:'',text:''};U.rev=null;U.revDone=false;U.tab='verses';render();toTop();}
   else if(a==='vtoday'){const c=todayCtx();U.vdraft={ref:(c.entry&&c.entry.ref)||(c.last?BMAP[c.last.code].name+' '+c.last.ch+':':''),text:(c.entry&&c.entry.s)||''};U.rev=null;U.tab='verses';render();toTop();}
   else if(a==='vfromentry'){const j=S.journal[p];U.vdraft={ref:j.ref||'',text:j.s||''};U.rev=null;U.tab='verses';render();toTop();}
@@ -2716,8 +2934,16 @@ document.addEventListener('click',e=>{
   else if(a==='famdone'){commit(st=>{st.fam[today()]=true;},'Family devotion marked done');}
   else if(a==='famundo'){commit(st=>{delete st.fam[today()];},'Family devotion unchecked');}
   else if(a==='vlookup'){lookup(true);}
-  else if(a==='pbook'){U.tab='bible';U.book=p;render();toTop();}
-  else if(a==='esvsave'){const el=document.getElementById('esvk'),v=el?el.value.trim():'';if(v){try{localStorage.setItem('abide_esv',v);}catch(x){}U.esvAsk=false;if(U.reader){openReader(U.reader.code,U.reader.ch);return;}}render();}
+  else if(a==='pbook'){U.tab='bible';U.reader=null;U.book=null;U.exp=p;U.test=BMAP[p].nt?'nt':'ot';render();toTop();}
+  else if(a==='esvsave'){
+    const el=document.getElementById('esvk'),v=el?el.value.trim().replace(/^Token\s+/i,''):'';if(!v||U.esvBusy)return;
+    U.esvBusy=true;U.esvErr='';el.blur();render();
+    fetch('https://api.esv.org/v3/passage/text/?q=John+11:35&include-headings=false&include-footnotes=false',{headers:{Authorization:'Token '+v}}).then(r=>{
+      U.esvBusy=false;if(r.status===401||r.status===403)throw new Error('The ESV site didn’t accept that key. Copy it again and paste the whole thing.');if(!r.ok)throw new Error('The ESV site had a problem. Try again in a minute.');
+      U.esvAsk=false;commit(st=>{st.set.esv=v;st.ver='ESV';});say('The ESV is on');if(U.reader)openReader(U.reader.code,U.reader.ch);
+    }).catch(x=>{U.esvBusy=false;U.esvErr=x instanceof TypeError?'Couldn’t reach the ESV site. Check your connection.':x.message;render();const n=document.getElementById('esvk');if(n)n.value=v;});
+  }
+  else if(a==='esvoff'){lsSet('abide_esv',null);commit(st=>{delete st.set.esv;});say('ESV key removed');}
   else if(a==='esvask'){U.esvAsk=!U.esvAsk;render();}
   else if(a==='augo')auSubmit(false);
   else if(a==='aureset')auSubmit(true);
@@ -2731,22 +2957,25 @@ document.addEventListener('click',e=>{
   else if(a==='doDel'){const id=U.open;U.open=null;U.del=false;commit(st=>{const d=(st.journal[id]||{}).date;delete st.journal[id];dayCheck(d);},'Journal entry deleted');toTop();}
 });
 // A note saves itself when you leave it, so nothing typed is lost.
+function ownSave(){if(U.own==null)return;const v=U.own.trim();U.own=null;if(v!==cfg('steps'))commit(st=>{st.set.steps=v;st.set.plan='own';});}
 function hnSave(){
   const id=U.hopen;if(!id||U.hn==null||!S.hl[id]||U.hn===(S.hl[id].n||''))return;
   const n=U.hn;U.hn=null;commit(st=>{st.hl[id]=Object.assign({},st.hl[id],{n});},'Note saved');
 }
-document.addEventListener('visibilitychange',()=>{const id=U.hopen;if(document.hidden&&id&&U.hn!=null&&S.hl[id]&&U.hn!==(S.hl[id].n||'')){S.hl[id]=Object.assign({},S.hl[id],{n:U.hn});persist();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&U.own!=null){S.set.steps=U.own.trim();persist();}const id=U.hopen;if(document.hidden&&id&&U.hn!=null&&S.hl[id]&&U.hn!==(S.hl[id].n||'')){S.hl[id]=Object.assign({},S.hl[id],{n:U.hn});persist();}});
 document.addEventListener('focusin',e=>{if(e.target.id==='fq'){const v=searchVer();loadBible(v==='ESV'?'BSB':v).catch(()=>{});}});
 document.addEventListener('submit',e=>{if(e.target.id!=='find')return;e.preventDefault();const x=findRef(U.q||'').l[0];if(!x||!x.ch&&WS.hits.length){const a=document.activeElement;if(a)a.blur();return;}findGo([x.c,x.ch,x.v||0,x.to||0].join('.'));});
 document.addEventListener('input',e=>{
   if(e.target.id==='fq'){U.q=e.target.value;findPaint();}
   if(e.target.dataset&&'hn' in e.target.dataset)U.hn=e.target.value;
+  if(e.target.dataset&&'own' in e.target.dataset)U.own=e.target.value;
   const f=e.target.dataset&&e.target.dataset.f;
   if(f&&U.draft)U.draft[f]=e.target.value;
   const vf=e.target.dataset&&e.target.dataset.vf;
   if(vf&&U.vdraft){U.vdraft[vf]=e.target.value;if(vf==='text')U.vdraft.auto=false;}
 });
 document.addEventListener('change',e=>{
+  if(e.target.dataset&&'spd' in e.target.dataset){const v=+e.target.value;e.target.blur();commit(st=>{st.set.sp=v;});spdSet();plPaint();}
   if(e.target.dataset&&e.target.dataset.a==='ver'){const v=e.target.value,r=U.reader;e.target.blur();WS.q=null;WS.want=null;commit(st=>{st.ver=v;});if(r){openReader(r.code,r.ch);if(AUDS.ref===BMAP[r.code].name+' '+r.ch&&AUDS.st!=='err'&&AUDS.ver!==audVer())playAudio(AUD.paused);}}
   if(e.target.dataset&&e.target.dataset.vf==='ref')lookup(false);
   if(e.target.dataset&&'tmin' in e.target.dataset){
@@ -2775,7 +3004,7 @@ function mergeIn(r,l){
 }
 function auStop(){AS.conn++;AS.live=false;AS.seq++;clearTimeout(AS.timer);if(AS.es){AS.es.close();AS.es=null;}}
 function auRetry(){auStop();auPaint();AS.timer=setTimeout(auConnect,20000);}
-function auPaint(){if(U.tab==='progress'&&U.synced&&!editing())render();}
+function auPaint(){if(U.setv&&U.synced&&!editing())render();}
 function auConnect(){
   if(!SYNC||!A)return;
   auStop();
@@ -2793,7 +3022,7 @@ function auConnect(){
         else if(dirty){S=norm(mergeIn(norm(data),S));persist();}
         else applyRemote('/',data);
       }else if(lsGet(DK)!=='1')applyRemote(path,data);
-      if(!U.fixed){U.fixed=true;fixDays();}
+      if(!U.fixed){U.fixed=true;fixDays();const k=lsGet('abide_esv');if(k&&!S.set.esv){S.set.esv=k;persist();}}
       U.synced=true;
       if(!editing())render();
     };
@@ -2829,11 +3058,12 @@ function auSubmit(reset){
       const owner=lsGet(OK),oem=lsGet('abide_owner_email'),em=(j.email||email).toLowerCase();
       // Same email after an account reset is the same person: keep this phone's entries and upload them.
       if(owner&&owner!==j.localId&&(!oem||oem===em)){if(lsGet(SK))lsSet(DK,'1');}
-      else if(owner&&owner!==j.localId){S=blank();saveLocal();lsSet(DK,null);}
+      else if(owner&&owner!==j.localId){T={end:null,left:null,done:false};saveT();U.fold={};U.q='';lsSet('abide_esv',null);lsSet('abide_place',null);Object.keys(localStorage).filter(k=>/^abide_copy_/.test(k)).forEach(k=>lsSet(k,null));S=blank();saveLocal();lsSet(DK,null);}
       else if(!owner&&lsGet(SK))lsSet(DK,'1');
       lsSet(OK,j.localId);lsSet('abide_owner_email',em);
       A={uid:j.localId,email:j.email||email,key,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};saveA();
-      AS.mode='in';U.tab='today';U.reader=null;toTop();
+      if(AS.mode==='up'&&!hasData()&&!S.set.v){S.set={v:2,w:true};saveLocal();lsSet(DK,'1');}
+      AS.mode='in';U.tab='today';U.setv=false;U.reader=null;toTop();
       if(!lsGet(SK)){U.synced=false;setTimeout(()=>{if(!U.synced){U.synced=true;render();}},5000);}
       auConnect();
     });
@@ -2862,10 +3092,21 @@ function vLogin(){
     (up?'':'<button type="button" class="link" data-a="aureset">Forgot password</button>')+'</div></form></div>';
 }
 document.addEventListener('submit',e=>e.preventDefault());
+// Tells people when a newer version is up, so nobody has to be told to reopen the app.
+let upAt=0;
+function checkUpdate(){
+  if(!SYNC||Date.now()-upAt<6e5)return;upAt=Date.now();
+  fetch('abide-version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.build&&j.build>BUILD){U.newer=true;if(!editing())render();}}).catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();});
 function init(){
+  setTimeout(checkUpdate,3000);
   let local=null;
   try{const l=localStorage.getItem(SK);if(l)local=norm(JSON.parse(l));}catch(e){}
   if(local)S=local;
+  // Once a day, before anything can change it, keep a copy of what this device has. The last three days are kept.
+  try{const raw=localStorage.getItem(SK),bk='abide_copy_'+today();if(raw&&!lsGet(bk)){lsSet(bk,raw);Object.keys(localStorage).filter(k=>/^abide_copy_/.test(k)).sort().slice(0,-3).forEach(k=>localStorage.removeItem(k));}}catch(e){}
+  setTimeout(()=>{if(!(SYNC&&!A)&&FREE[S.ver])loadBible(S.ver).catch(()=>{});},2500);
   U.test=BMAP[S.cur].nt?'nt':'ot';
   if(local||!SYNC||!A)U.synced=true;
   render();
