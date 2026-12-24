@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abide</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Abide">
+<meta name="theme-color" content="#6B2233">
+<link rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' fill='%236B2233'/><path d='M70 0h40v118l-20-16-20 16z' fill='%23D2AE5E'/><text x='90' y='160' font-family='Georgia,serif' font-size='30' fill='%23F3EAD6' text-anchor='middle'>Abide</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F4F1;--paper:#FFFFFF;--ink:#2A2320;--muted:#776B62;--line:#E6DFD6;
+  --wine:#6B2233;--on-wine:#FBF3F0;--accent:#6B2233;
+  --gilt:#A88232;--gilt-hi:#C9A24B;--gilt-soft:#F3EAD6;--on-gilt:#2B1F0E;
+  --serif:'EB Garamond',Georgia,'Times New Roman',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#15100E;--paper:#201916;--ink:#EEE6DB;--muted:#A69A8E;--line:#382E28;
+    --wine:#5A1C2A;--on-wine:#F6EAE6;--accent:#D2AE5E;
+    --gilt:#D2AE5E;--gilt-hi:#E2C27A;--gilt-soft:#33291A;--on-gilt:#21170A;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--sans);font-size:16px;line-height:1.5;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px));overscroll-behavior-y:none}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;text-align:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--gilt);outline-offset:2px}
+
+header{background:var(--wine);color:var(--on-wine);padding:calc(env(safe-area-inset-top,0px) + 14px) 104px 18px 20px;position:relative;z-index:5}
+header h1{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.1}
+header .sub{font-size:13px;opacity:.75;margin-top:2px}
+.ribbon{position:absolute;right:22px;top:0;width:64px;padding:calc(env(safe-area-inset-top,0px) + 14px) 0 30px;background:linear-gradient(var(--gilt-hi),var(--gilt));color:var(--on-gilt);text-align:center;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 14px),0 100%);margin-bottom:-40px}
+.ribbon .n{font-family:var(--serif);font-size:32px;font-weight:600;line-height:1}
+.ribbon .l{font-size:11px;font-weight:600;margin-top:3px}
+
+main{max-width:560px;margin:0 auto;padding:22px 18px 10px}
+h2{font-family:var(--serif);font-weight:500;font-size:24px;line-height:1.2}
+.ctx{font-size:14px;color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin-top:8px}
+.bar{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:12px}
+.bar>i{display:block;height:100%;background:var(--gilt)}
+
+.hero{padding:14px 0 24px;border-bottom:1px solid var(--line)}
+.hero .ref{font-family:var(--serif);font-size:54px;line-height:1.02;font-weight:500;margin:10px 0 6px;padding-right:60px}
+.actions{display:flex;gap:10px;margin-top:18px}
+.btn{flex:1;display:block;padding:14px 12px;border-radius:12px;font-weight:600;font-size:15px;text-align:center;text-decoration:none}
+.btn.primary{background:var(--wine);color:var(--on-wine)}
+.btn.ghost{background:var(--paper);border:1px solid var(--line)}
+.btn.gilt{background:var(--gilt-soft);border:1px solid var(--gilt)}
+.link{display:inline-block;margin-top:14px;font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+
+.tmin{width:76px;margin-right:6px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:16px;text-align:center;color:var(--ink)}
+.actions.col{flex-direction:column}
+.fam h3{font-size:13px;font-weight:700;color:var(--muted);margin:18px 0 6px}
+.fam p{font-family:var(--serif);font-size:18px;line-height:1.55}
+.fam a{color:var(--accent)}
+.qs{padding-left:22px;font-family:var(--serif);font-size:18px;line-height:1.5}
+.qs li{margin-bottom:8px}
+.card{margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--paper);min-height:110px}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:16px}
+.lbl textarea{margin-top:4px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat .v{font-family:var(--serif);font-size:34px;line-height:1}
+.stat .k{font-size:13px;color:var(--muted);margin-top:4px}
+.bars{position:relative;display:flex;gap:6px;align-items:flex-end;margin-top:16px}
+.bars .goal{position:absolute;left:0;right:0;bottom:73px;border-top:1.5px dashed var(--gilt);pointer-events:none}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.colbar{width:100%;height:120px;display:flex;align-items:flex-end}
+.colbar i{display:block;width:100%;background:var(--line);border-radius:5px 5px 0 0;min-height:3px}
+.colbar i.met{background:var(--gilt)}
+.col span{font-size:11px;color:var(--muted);margin-top:6px;line-height:16px;white-space:nowrap}
+.col b{font-size:12px;font-weight:600;line-height:16px;height:16px}
+.tline{margin-top:14px}
+.tline .ctx{display:flex;justify-content:space-between}
+.sum{font-family:var(--serif);font-size:18px;line-height:1.55;margin-top:10px}
+.fact{margin-top:14px;padding:12px 14px;border-left:3px solid var(--gilt);background:var(--gilt-soft);border-radius:0 10px 10px 0}
+.fact strong{font-size:13px}
+.fact p{font-family:var(--serif);font-size:17px;line-height:1.5;margin-top:2px}
+.golinks{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.golinks a{color:var(--accent);font-size:15px;font-weight:600;text-decoration:none}
+.golinks a::after{content:" ↗"}
+.card.intro{min-height:0;margin-top:18px}
+.card.intro .ctx{margin:0}
+.ch.sel{outline:3px solid var(--accent);outline-offset:2px}
+details.fold{padding:16px 0}
+details.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .2s}
+details.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.scripture{font-family:var(--serif);font-size:20px;line-height:1.7;margin-top:18px}
+.scripture p{margin-bottom:14px}
+.scripture sup{font-family:var(--sans);font-size:11px;color:var(--gilt);font-weight:700;margin-right:3px;line-height:0}
+.rtop{display:flex;justify-content:space-between;align-items:center}
+.minitimer{font-size:14px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.aurow{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.aurow .btn{flex:0 0 auto;padding:10px 16px}
+.audpos{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
+.clock{font-family:var(--serif);font-size:68px;font-weight:500;line-height:1;text-align:center;margin:18px 0 4px;font-variant-numeric:tabular-nums}
+.nudge{margin-top:30px;padding:14px 16px;border-radius:12px;background:var(--gilt-soft);border:1px solid var(--gilt)}
+.nudge strong{font-family:var(--serif);font-size:19px;font-weight:600;display:block;line-height:1.3}
+.nudge p{font-size:14px;color:var(--muted);margin-top:4px}
+.section{padding:22px 0;border-bottom:1px solid var(--line)}
+.section:last-child{border-bottom:none}
+.week{display:flex;justify-content:space-between;margin:14px 0 4px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.dot{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink);background:var(--paper)}
+.dot.on{background:var(--gilt);border-color:var(--gilt);color:var(--on-gilt);font-weight:700}
+.dot.target{border:1.5px dashed var(--gilt)}
+.day.goal{color:var(--ink);font-weight:600}
+.dot.today{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{padding:6px 12px;border-radius:999px;background:var(--gilt-soft);font-family:var(--serif);font-size:16px}
+
+.total .big{font-family:var(--serif);font-size:40px;line-height:1}
+.total .big span{font-size:18px;color:var(--muted)}
+.seg{display:flex;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:3px;margin:20px 0 6px}
+.seg button{flex:1;padding:8px;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted);text-align:center}
+.seg button.on{background:var(--wine);color:var(--on-wine)}
+.ver{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted);padding:10px 2px;border-bottom:1px solid var(--line)}
+.ver select{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:15px;color:var(--ink)}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 2px;border-bottom:1px solid var(--line)}
+.row .nm{font-family:var(--serif);font-size:20px;flex:1;display:flex;align-items:center;gap:8px}
+.row .ct{font-size:13px;color:var(--muted);min-width:48px;text-align:right}
+.row .mini{width:54px}.row .mini .bar{margin-top:0}
+.row .ok{color:var(--gilt);font-size:15px}
+.mark{display:inline-block;width:9px;height:15px;background:var(--gilt);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+
+.back{font-size:15px;color:var(--muted);padding:4px 0;margin-bottom:10px}
+.title{font-size:34px;margin-bottom:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:8px;margin-top:16px}
+.ch{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--paper);font-family:var(--serif);font-size:19px;text-align:center}
+.ch.on{background:var(--gilt);border-color:var(--gilt);color:var(--on-gilt)}
+.ch.next{border:2px solid var(--accent)}
+
+.entry{display:block;width:100%;padding:16px 0;border-bottom:1px solid var(--line)}
+.entry .d{font-size:13px;color:var(--muted)}
+.entry .r{font-family:var(--serif);font-size:22px;margin:1px 0 2px}
+.entry .x{font-family:var(--serif);font-size:16px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{padding:28px 0;font-family:var(--serif);font-size:18px;color:var(--muted);line-height:1.55}
+
+.two{display:grid;grid-template-columns:150px 1fr;gap:10px;margin:16px 0 4px}
+.two label{font-size:13px;font-weight:600;color:var(--muted)}
+.t{display:block;width:100%;margin-top:4px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+.field{display:grid;grid-template-columns:40px 1fr;gap:10px;padding:16px 0;border-bottom:1px solid var(--line)}
+.letter{font-family:var(--serif);font-size:46px;line-height:.9;color:var(--gilt)}
+.field label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+textarea{display:block;width:100%;min-height:90px;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 12px;font-family:var(--serif);font-size:18px;line-height:1.55;resize:vertical}
+textarea::placeholder,.t::placeholder{color:var(--muted);opacity:.8}
+.body{font-family:var(--serif);font-size:19px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.confirm{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+nav button{flex:1;padding:9px 0 7px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+nav button.on{color:var(--accent)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.loading{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--wine);color:var(--on-wine)}
+.loading .serif{font-family:var(--serif);font-size:40px}
+.loading p{font-size:14px;opacity:.75}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading"><div class="serif">Abide</div><p>Starting…</p></div></div>
+<script>
+window.onerror=function(m,s,l){var a=document.getElementById('app');if(a&&a.querySelector('.loading'))a.innerHTML='<div style="padding:60px 20px;font-family:sans-serif;color:#b00">App error: '+String(m).replace(/</g,'&lt;')+' (line '+l+')</div>';};
+</script>
+<script>
+const SK='abide_v1';
+const FB='https://family-fit-79ca0-default-rtdb.firebaseio.com/abide';
+
+const BOOKS=[
+['GEN','Genesis',50],['EXO','Exodus',40],['LEV','Leviticus',27],['NUM','Numbers',36],['DEU','Deuteronomy',34],
+['JOS','Joshua',24],['JDG','Judges',21],['RUT','Ruth',4],['1SA','1 Samuel',31],['2SA','2 Samuel',24],
+['1KI','1 Kings',22],['2KI','2 Kings',25],['1CH','1 Chronicles',29],['2CH','2 Chronicles',36],['EZR','Ezra',10],
+['NEH','Nehemiah',13],['EST','Esther',10],['JOB','Job',42],['PSA','Psalms',150],['PRO','Proverbs',31],
+['ECC','Ecclesiastes',12],['SNG','Song of Solomon',8],['ISA','Isaiah',66],['JER','Jeremiah',52],['LAM','Lamentations',5],
+['EZK','Ezekiel',48],['DAN','Daniel',12],['HOS','Hosea',14],['JOL','Joel',3],['AMO','Amos',9],
+['OBA','Obadiah',1],['JON','Jonah',4],['MIC','Micah',7],['NAM','Nahum',3],['HAB','Habakkuk',3],
+['ZEP','Zephaniah',3],['HAG','Haggai',2],['ZEC','Zechariah',14],['MAL','Malachi',4],
+['MAT','Matthew',28],['MRK','Mark',16],['LUK','Luke',24],['JHN','John',21],['ACT','Acts',28],
+['ROM','Romans',16],['1CO','1 Corinthians',16],['2CO','2 Corinthians',13],['GAL','Galatians',6],['EPH','Ephesians',6],
+['PHP','Philippians',4],['COL','Colossians',4],['1TH','1 Thessalonians',5],['2TH','2 Thessalonians',3],['1TI','1 Timothy',6],
+['2TI','2 Timothy',4],['TIT','Titus',3],['PHM','Philemon',1],['HEB','Hebrews',13],['JAS','James',5],
+['1PE','1 Peter',5],['2PE','2 Peter',3],['1JN','1 John',5],['2JN','2 John',1],['3JN','3 John',1],
+['JUD','Jude',1],['REV','Revelation',22]
+];
+const BMAP={};
+BOOKS.forEach((b,i)=>{BMAP[b[0]]={code:b[0],name:b[1],n:b[2],i,nt:i>=39};});
+const TOTAL=1189;
+const VERS={ESV:59,NIV:111,NLT:116,NKJV:114,CSB:1713,KJV:1};
+const GOAL=3,GOAL_DAYS=[1,3,5],TMINS=[15,30,45,60];
+const SOAP=[
+  ['s','Scripture','Write out the verse that stood out to you.'],
+  ['o','Observation','What is this passage saying? What do you notice?'],
+  ['a','Application','How does this apply to your life today? What will you do?'],
+  ['p','Prayer','Write a short prayer in response.']
+];
+
+let S=blank();
+let U={tab:'today',test:'nt',book:null,draft:null,open:null,del:false,synced:false};
+
+function blank(){return{cur:'JHN',ver:'ESV',timer:15,read:{},days:{},journal:{},verses:{},fam:{},re:{},passes:{}};}
+function norm(v){
+  const b=blank();
+  if(!v||typeof v!=='object')return b;
+  return{cur:BMAP[v.cur]?v.cur:b.cur,ver:VERS[v.ver]?v.ver:b.ver,timer:(v.timer>=1&&v.timer<=180)?Math.round(v.timer):b.timer,read:v.read||{},days:v.days||{},journal:v.journal||{},verses:v.verses||{},fam:v.fam||{},re:v.re||{},passes:v.passes||{}};
+}
+function saveLocal(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
+const SYNC=/github\.io$/.test(location.hostname);
+// Sync only runs after sign-in, and only to this account's own private folder.
+const AK='abide_auth',DK='abide_dirty',OK='abide_owner';
+let A=null,AS={live:false,es:null,seq:0,timer:null,conn:0,mode:'in',email:'',msg:'',err:'',busy:false};
+try{A=JSON.parse(localStorage.getItem(AK)||'null');}catch(e){}
+function lsSet(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function saveA(){lsSet(AK,A?JSON.stringify(A):null);}
+function auUrl(tok){return FB+'/'+encodeURIComponent(A.uid)+'.json?auth='+encodeURIComponent(tok);}
+function auToken(){
+  if(!A)return Promise.reject(new Error('signed out'));
+  if(A.exp-Date.now()>120000)return Promise.resolve(A.tok);
+  const who=A;
+  return fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(A.key),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(A.ref)})
+    .then(r=>r.json().then(j=>{
+      if(A!==who)throw new Error('account changed');
+      if(!r.ok){
+        if(r.status===400){AS.err='Please sign in again to keep backing up. Everything is still on this phone.';AS.email=A.email;auStop();A=null;saveA();if(!editing())render();}
+        throw new Error('refresh failed');
+      }
+      A.tok=j.id_token;A.ref=j.refresh_token;A.exp=Date.now()+(+j.expires_in)*1000;saveA();return A.tok;
+    }));
+}
+function persist(){
+  saveLocal();
+  if(!SYNC)return;
+  lsSet(DK,'1');
+  if(!A||!AS.live)return;
+  const n=++AS.seq,body=JSON.stringify(S);
+  auToken().then(t=>{
+    if(n!==AS.seq)return null;
+    return fetch(auUrl(t),{method:'PUT',headers:{'Content-Type':'application/json'},body});
+  }).then(r=>{
+    if(!r)return;
+    if(!r.ok)throw new Error('save '+r.status);
+    if(n===AS.seq){lsSet(DK,null);auPaint();}
+  }).catch(()=>{if(A)auRetry();});
+}
+function commit(fn){fn(S);persist();render();}
+
+// ── helpers ─────────────────────────────────
+const pad=n=>String(n).padStart(2,'0');
+function dk(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function today(){return dk(new Date());}
+function parseDk(k){const p=k.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function isRead(c,ch){return !!(S.read[c]&&S.read[c]['c'+ch]);}
+function countRead(c){return S.read[c]?Object.keys(S.read[c]).length:0;}
+function nextCh(c){const b=BMAP[c];for(let i=1;i<=b.n;i++)if(!isRead(c,i))return i;return null;}
+function totalRead(){return Object.keys(S.read).reduce((a,c)=>a+(BMAP[c]?countRead(c):0),0);}
+function link(c,ch){return 'https://www.bible.com/bible/'+VERS[S.ver]+'/'+c+'.'+ch+'.'+S.ver;}
+function setRead(c,ch,on){
+  if(!S.read[c])S.read[c]={};
+  if(on){S.read[c]['c'+ch]=today();S.days[today()]=true;}
+  else{delete S.read[c]['c'+ch];if(!Object.keys(S.read[c]).length)delete S.read[c];}
+}
+function weekStart(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+function weekCount(ws){let n=0;for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);if(S.days[dk(d)])n++;}return n;}
+function streak(){
+  const ws=weekStart(new Date());
+  let n=weekCount(ws)>=GOAL?1:0;
+  ws.setDate(ws.getDate()-7);
+  while(weekCount(ws)>=GOAL){n++;ws.setDate(ws.getDate()-7);}
+  return n;
+}
+function longest(){
+  const ks=Object.keys(S.days).filter(k=>S.days[k]).sort();
+  if(!ks.length)return 0;
+  const ws=weekStart(parseDk(ks[0])),end=weekStart(new Date());
+  let best=0,run=0;
+  while(ws<=end){run=weekCount(ws)>=GOAL?run+1:0;if(run>best)best=run;ws.setDate(ws.getDate()+7);}
+  return best;
+}
+function gapDays(){
+  const ks=Object.keys(S.days).filter(k=>S.days[k]).sort();
+  if(!ks.length)return null;
+  return Math.round((parseDk(today())-parseDk(ks[ks.length-1]))/864e5);
+}
+function reKey(c,ch){return c+'-'+ch;}
+function reCount(c,ch){const r=S.re[reKey(c,ch)];return r?Object.keys(r).reduce((a,k)=>a+r[k],0):0;}
+function logReread(c,ch){const k=reKey(c,ch),t=today();S.re[k]=Object.assign({},S.re[k]);S.re[k][t]=(S.re[k][t]||0)+1;S.days[t]=true;}
+function rereadTotal(){return Object.keys(S.re).reduce((a,k)=>a+Object.keys(S.re[k]).reduce((x,d)=>x+S.re[k][d],0),0);}
+function passList(){return Object.keys(S.passes).sort().map(k=>S.passes[k]);}
+function lifetime(){return totalRead()+rereadTotal()+passList().reduce((a,p)=>a+(p.chapters||0),0);}
+function readSpan(){let a=null,b=null;Object.keys(S.read).forEach(c=>Object.keys(S.read[c]).forEach(k=>{const d=S.read[c][k];if(!a||d<a)a=d;if(!b||d>b)b=d;}));return{start:a,end:b};}
+function nextBook(i){for(let j=1;j<=66;j++){const c=BOOKS[(i+j)%66][0];if(nextCh(c))return c;}return null;}
+function shortDate(k){return parseDk(k).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function vComplete(){
+  const sp=readSpan(),n=passList().length+1;
+  const days=sp.start&&sp.end?Math.round((parseDk(sp.end)-parseDk(sp.start))/864e5)+1:0;
+  return '<section class="hero"><div class="ref">You read the whole Bible.</div>'+
+    '<div class="ctx">'+(n>1?'Time through number '+n+'. ':'')+'All 1,189 chapters'+(sp.start?', from '+shortDate(sp.start)+' to '+shortDate(sp.end)+(days?' ('+days.toLocaleString()+' days)':''):'')+'.</div>'+
+    '<div class="bar"><i style="width:100%"></i></div>'+
+    (U.again?'<div class="confirm"><strong>Start a new time through?</strong><p class="note">Every chapter’s checkmark clears. This time through is saved on your Progress tab, and your journal, verses, and devotions stay.</p><div class="actions"><button class="btn ghost" data-a="againno">Not yet</button><button class="btn primary" data-a="againyes">Start again</button></div></div>':
+      '<div class="actions"><button class="btn primary" data-a="again">Read through again</button></div>')+'</section>';
+}
+function readToday(){
+  const t=today(),out=[];
+  BOOKS.forEach(b=>{
+    const r=S.read[b[0]];if(!r)return;
+    Object.keys(r).filter(k=>r[k]===t).map(k=>+k.slice(1)).sort((x,y)=>x-y).forEach(ch=>out.push(b[1]+' '+ch));
+  });
+  Object.keys(S.re).forEach(k=>{if(S.re[k][t]){const i=k.lastIndexOf('-'),c=k.slice(0,i);if(BMAP[c])out.push(BMAP[c].name+' '+k.slice(i+1)+' (again)');}});
+  return out;
+}
+function entries(){
+  return Object.keys(S.journal).map(id=>Object.assign({id},S.journal[id]))
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.updated||0)-(a.updated||0));
+}
+function fmtDate(k,long){return parseDk(k).toLocaleDateString('en-US',long?{weekday:'long',month:'long',day:'numeric',year:'numeric'}:{weekday:'short',month:'short',day:'numeric'});}
+
+// ── views ───────────────────────────────────
+// ── reading timer (kept on this device) ──
+const TK='abide_timer';
+let T={end:null,left:null,done:false};
+try{const t=JSON.parse(localStorage.getItem(TK)||'null');if(t)T=t;}catch(e){}
+function saveT(){try{localStorage.setItem(TK,JSON.stringify(T));}catch(e){}}
+function fmtClock(ms){const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+pad(s%60);}
+let AC=null;
+function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();}catch(e){}}
+function chime(){
+  if(!AC)return;
+  try{[659,784,988].forEach((f,i)=>{const t=AC.currentTime+i*0.35,o=AC.createOscillator(),g=AC.createGain();
+    o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+1.2);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+1.3);});}catch(e){}
+}
+function tick(){
+  if(!T.end)return;
+  const rem=T.end-Date.now();
+  if(rem<=0){T.end=null;T.done=true;saveT();chime();if(U.synced&&!editing())render();return;}
+  document.querySelectorAll('#tclock,.tclk').forEach(el=>{el.textContent=fmtClock(rem);});
+}
+setInterval(tick,500);
+function vTimer(){
+  let inner;
+  if(T.done){
+    const n=nextCh(S.cur);
+    inner='<h2>Time’s up</h2><p class="note">Well done. Mark your chapter or write down what stood out.</p><div class="actions">'+
+      (n?'<button class="btn primary" data-a="tdone" data-p="mark">Mark '+BMAP[S.cur].name+' '+n+' read</button>':'')+
+      '<button class="btn ghost" data-a="tdone">Close timer</button></div>';
+  }else if(T.end||T.left){
+    const rem=T.end?T.end-Date.now():T.left;
+    inner='<h2>Reading timer</h2><div class="clock" id="tclock">'+fmtClock(rem)+'</div><div class="actions">'+
+      (T.end?'<button class="btn ghost" data-a="tpause">Pause</button>':'<button class="btn primary" data-a="tresume">Resume</button>')+
+      '<button class="btn ghost" data-a="treset">Stop</button></div>';
+  }else{
+    inner='<h2>Reading timer</h2><div class="seg">'+TMINS.map(m=>'<button data-a="tmin" data-p="'+m+'" class="'+(S.timer===m?'on':'')+'">'+(m===60?'1 hour':m+' min')+'</button>').join('')+'</div>'+
+      '<label class="ver">Or set your own<span><input class="tmin" type="number" inputmode="numeric" min="1" max="180" value="'+S.timer+'" data-tmin aria-label="Timer length in minutes"> min</span></label>'+
+      '<div class="actions"><button class="btn gilt" data-a="tstart">Start '+S.timer+'-minute timer</button></div>';
+  }
+  return '<section class="section">'+inner+'</section>';
+}
+
+// ── today’s reading context ──
+function todayCtx(){
+  const t=today(),list=[];
+  BOOKS.forEach(b=>{const r=S.read[b[0]];if(!r)return;Object.keys(r).filter(k=>r[k]===t).forEach(k=>list.push({code:b[0],ch:+k.slice(1)}));});
+  Object.keys(S.re).forEach(k=>{if(S.re[k][t]){const i=k.lastIndexOf('-'),c=k.slice(0,i);if(BMAP[c])list.push({code:c,ch:+k.slice(i+1)});}});
+  list.sort((x,y)=>BMAP[x.code].i-BMAP[y.code].i||x.ch-y.ch);
+  return{list,last:list[list.length-1]||null,entry:entries().find(e=>e.date===t)||null};
+}
+function addDays(k,n){const d=parseDk(k);d.setDate(d.getDate()+n);return dk(d);}
+
+// ── memory verses ──
+const INT=[1,2,4,7,14,30];
+function dueIds(){const t=today();return Object.keys(S.verses).filter(id=>(S.verses[id].due||t)<=t);}
+function hint(s){return String(s).split(/\s+/).map(w=>w.replace(/^([^A-Za-z]*)([A-Za-z])[A-Za-z’'\-]*/,'$1$2')).join(' ');}
+function level(b){return b>=5?'Memorized':b>=3?'Getting there':b>=1?'Learning':'New';}
+function vMemToday(c){
+  const due=dueIds().length,addedToday=Object.keys(S.verses).some(id=>S.verses[id].added===today());
+  let body='';
+  if(due)body+='<button class="btn primary" data-a="vreview">Review '+due+(due===1?' verse':' verses')+'</button>';
+  if(c.last&&!addedToday)body+='<button class="btn gilt" data-a="vtoday">Memorize a verse from '+BMAP[c.last.code].name+' '+c.last.ch+'</button>';
+  if(!body)return'';
+  return '<section class="section"><h2>Memory verse</h2><div class="actions col">'+body+'</div></section>';
+}
+function vVerses(){
+  if(U.vdraft){
+    const d=U.vdraft;
+    return '<button class="back" data-a="vcancel">‹ Cancel</button><h2 class="title">New memory verse</h2>'+
+      '<label class="lbl">Reference<input class="t" data-vf="ref" value="'+esc(d.ref)+'" placeholder="John 4:14" autocomplete="off"></label>'+
+      '<button class="link" data-a="vlookup">Look up verse</button>'+(d.status?'<p class="note">'+esc(d.status)+'</p>':'')+
+      '<label class="lbl">Verse<textarea data-vf="text" placeholder="Enter the reference above and the verse fills in, or type it yourself.">'+esc(d.text)+'</textarea></label>'+
+      '<div class="actions"><button class="btn primary" data-a="vsave">Save verse</button></div>'+esvNote();
+  }
+  if(U.rev){
+    const r=U.rev,id=r.ids[r.i],v=S.verses[id];
+    if(!v){U.rev=null;return vVerses();}
+    const face=r.stage===0?'<p class="note" style="margin:0">Say it from memory, then check yourself.</p>':'<div class="body">'+esc(r.stage===1?hint(v.text):v.text)+'</div>';
+    const btns=r.stage<2?
+      (r.stage===0?'<button class="btn ghost" data-a="vhint">First-letter hint</button>':'')+'<button class="btn primary" data-a="vshow">Show verse</button>':
+      '<button class="btn ghost" data-a="vgrade" data-p="again">Still learning</button><button class="btn primary" data-a="vgrade" data-p="good">Got it</button>';
+    return '<button class="back" data-a="vexit">‹ Memory verses</button><div class="ctx">'+(r.ids.length>1?(r.i+1)+' of '+r.ids.length+'. ':'')+level(v.box||0)+'</div>'+
+      '<h2 class="title">'+esc(v.ref)+'</h2><div class="card">'+face+'</div><div class="actions">'+btns+'</div>'+
+      (r.del?'<div class="confirm"><strong>Remove this verse?</strong><div class="actions"><button class="btn ghost" data-a="vdelno">Keep it</button><button class="btn primary" data-a="vdelyes">Remove</button></div></div>':
+        '<div style="display:flex;gap:20px"><button class="link" data-a="shareVerse" data-p="'+id+'">Share this verse</button><button class="link" data-a="vdel">Remove this verse</button></div>');
+  }
+  const ids=Object.keys(S.verses).sort((a,b)=>(S.verses[b].added||'').localeCompare(S.verses[a].added||'')),due=dueIds();
+  const list=ids.length?ids.map(id=>{const v=S.verses[id];return '<button class="entry" data-a="vone" data-p="'+id+'"><div class="d">'+level(v.box||0)+'</div><div class="r">'+esc(v.ref)+'</div><div class="x">'+esc(v.text)+'</div></button>';}).join(''):
+    '<p class="empty">No memory verses yet. When a verse stands out in your reading, save it here. A few short reviews a week will lock it in.</p>';
+  return '<div style="display:flex;align-items:baseline;justify-content:space-between;padding-top:12px"><h2>Memory verses</h2><span class="ctx">'+ids.length+' saved</span></div>'+
+    (U.revDone?'<p class="note">Review finished. Nice work.</p>':'')+
+    '<div class="actions">'+(due.length?'<button class="btn primary" data-a="vreview">Review '+due.length+' due</button>':'')+'<button class="btn ghost" data-a="vnew">Add verse</button></div>'+
+    (ids.length&&!due.length?'<p class="note">Nothing due today. Tap a verse to practice it anyway.</p>':'')+list+esvNote();
+}
+
+// ── family devotion ──
+const QS={
+  story:['Who are the main people in this chapter, and what did they do?','What did God (or Jesus) do in this chapter?','Was there someone who trusted God? Someone who didn’t? What happened to them?','If you had been there, how would you have felt?','What does this chapter teach us about who God is?','What is one way we can follow God like this tomorrow?'],
+  poetry:['How was the writer feeling? Happy, sad, scared, or thankful?','What words in this chapter describe God?','Have you ever felt the way the writer felt? When?','What picture came to your mind when we read it?','What is one thing we can thank God for tonight?'],
+  wisdom:['What does this chapter say is wise? What does it say is foolish?','Can you think of a time you made a wise choice?','Why do you think God wants us to live this way?','What is one wise thing we can do tomorrow?'],
+  prophets:['What was God warning his people about?','What promise did God make in this chapter?','How does this show that God keeps his promises?','What did God want his people to turn away from, and what should they turn toward?'],
+  letters:['What did the writer want the church to know or do?','What does this chapter teach us about Jesus?','Is there something here we can obey this week? How?','Who is someone we can love or encourage the way this chapter says?']
+};
+function genre(code){
+  const i=BMAP[code].i;
+  if(['PSA','LAM','SNG'].includes(code))return'poetry';
+  if(['JOB','PRO','ECC'].includes(code))return'wisdom';
+  if((i>=22&&i<=38)||code==='REV')return'prophets';
+  if(i>=44&&i<=64)return'letters';
+  return'story';
+}
+function vFamily(c){
+  if(!c.last)return '<section class="section fam"><h2>Family devotion</h2><p class="note">Read a chapter today and tonight’s family devotion will be built from it.</p></section>';
+  const b=BMAP[c.last.code],ref=b.name+' '+c.last.ch,e=c.entry,Q=QS[genre(b.code)];
+  const cn=chNote(b.code,c.last.ch);
+  const qs=(cn?[cn[2]]:[]).concat([0,1,2].map(i=>Q[(c.last.ch+i)%Q.length])).slice(0,3);
+  const has=k=>e&&e[k]&&e[k].trim();
+  return '<section class="section fam"><h2>Family devotion</h2><div class="ctx">From '+ref+'</div>'+
+    '<h3>Read together</h3>'+(has('s')?'<div class="body">'+esc(e.s)+'</div><p class="note">The verse you wrote in today’s journal.</p>':
+      '<p>Read '+ref+' aloud, or pick one verse from it. <button class="link" style="margin:0;color:var(--accent)" data-a="read" data-p="'+b.code+'.'+c.last.ch+'">Open '+ref+'</button></p>')+
+    '<h3>Talk about it</h3><ol class="qs">'+qs.map(q=>'<li>'+q+'</li>').join('')+'</ol>'+
+    (cn&&cn[1]?'<h3>Fun fact for the kids</h3><p>'+cn[1]+'</p>':'')+
+    (has('a')?'<h3>Your takeaway to share</h3><div class="body">'+esc(e.a)+'</div>':'')+
+    '<h3>Pray</h3><p>'+(has('p')?'Pray together. The prayer in today’s journal is a good place to start.':'Take turns thanking God for one thing from tonight’s reading.')+'</p>'+
+    '<div class="actions">'+(S.fam[today()]?'<div class="btn gilt">Done tonight ✓</div>':'<button class="btn primary" data-a="famdone">We did it tonight</button>')+'</div></section>';
+}
+
+// ── verse lookup (public-domain text) ──
+function esvKey(){try{return localStorage.getItem('abide_esv')||'';}catch(e){return'';}}
+function esvNote(){return '<p class="note" style="margin-top:24px;font-size:12px">ESV text is from the ESV® Bible, © 2001 Crossway. <a href="https://www.esv.org" target="_blank" rel="noopener">esv.org</a></p>';}
+function lookup(force){
+  const d=U.vdraft;if(!d)return;
+  const ref=d.ref.trim();
+  if(!/\d+\s*:\s*\d+/.test(ref))return;
+  if(!force&&d.text.trim()&&!d.auto)return;
+  const key=esvKey();
+  d.status='Looking up '+ref+'…';render();
+  const req=key?
+    fetch('https://api.esv.org/v3/passage/text/?q='+encodeURIComponent(ref)+'&include-passage-references=false&include-verse-numbers=false&include-first-verse-numbers=false&include-footnotes=false&include-headings=false&include-short-copyright=false',{headers:{Authorization:'Token '+key}})
+      .then(r=>r.ok?r.json():Promise.reject()).then(j=>({text:(j.passages||[])[0]||'',reference:j.canonical}))
+    :fetch('https://bible-api.com/'+encodeURIComponent(ref)+'?translation='+(S.ver==='KJV'?'kjv':'web')).then(r=>r.ok?r.json():Promise.reject());
+  req
+    .then(j=>{
+      if(!U.vdraft||U.vdraft.ref.trim()!==ref)return;
+      const txt=String(j.text||'').replace(/\s+/g,' ').trim();
+      if(!txt)throw 0;
+      U.vdraft.text=txt;U.vdraft.auto=true;U.vdraft.src=key?'ESV':'';
+      if(j.reference)U.vdraft.ref=j.reference;
+      U.vdraft.status=(key?'Filled in from the ESV.':'Filled in from the '+(j.translation_name||'World English Bible')+'. Add your ESV key in the Bible tab to get ESV.')+' You can edit it.';
+      if(!editing())render();
+    })
+    .catch(()=>{if(U.vdraft){U.vdraft.status='Couldn’t find that verse. Check the reference, or type it in.';if(!editing())render();}});
+}
+
+// ── progress ──
+function vProgress(){
+  let ot=0,nt=0;const fin=[],inprog=[],months={};
+  BOOKS.forEach(b=>{
+    const r=S.read[b[0]];if(!r)return;
+    const n=Object.keys(r).length;
+    if(BMAP[b[0]].nt)nt+=n;else ot+=n;
+    if(n>=b[2])fin.push(b[1]);else inprog.push([b[0],n]);
+    Object.keys(r).forEach(k=>{const m=String(r[k]).slice(0,7);months[m]=(months[m]||0)+1;});
+  });
+  Object.keys(S.re).forEach(k=>Object.keys(S.re[k]).forEach(dd=>{const m=dd.slice(0,7);months[m]=(months[m]||0)+S.re[k][dd];}));
+  const tot=ot+nt,vs=Object.keys(S.verses),mem=vs.filter(id=>(S.verses[id].box||0)>=5).length;
+  const ws0=weekStart(new Date()),weeks=[];
+  for(let i=7;i>=0;i--){const w=new Date(ws0);w.setDate(w.getDate()-i*7);weeks.push({d:w,n:weekCount(w)});}
+  const wbars=weeks.map(w=>'<div class="col"><div class="colbar"><i class="'+(w.n>=GOAL?'met':'')+'" style="height:'+(w.n/7*100)+'%"></i></div><span>'+(w.d.getMonth()+1)+'/'+w.d.getDate()+'</span></div>').join('');
+  const now=new Date(),ms=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push({l:d.toLocaleDateString('en-US',{month:'short'}),n:months[d.getFullYear()+'-'+pad(d.getMonth()+1)]||0});}
+  const mmax=Math.max(1,...ms.map(m=>m.n));
+  const mbars=ms.map(m=>'<div class="col"><b>'+(m.n||'')+'</b><div class="colbar"><i class="met" style="height:'+(m.n/mmax*100)+'%"></i></div><span>'+m.l+'</span></div>').join('');
+  const stat=(v,k)=>'<div class="stat"><div class="v">'+v+'</div><div class="k">'+k+'</div></div>';
+  const tl=(name,n,of)=>'<div class="tline"><div class="ctx"><span>'+name+'</span><span>'+n+' of '+of+'</span></div><div class="bar"><i style="width:'+(n/of*100)+'%"></i></div></div>';
+  const prog=inprog.map(x=>{const b=BMAP[x[0]];return '<button class="row" data-a="pbook" data-p="'+b.code+'"><span class="nm">'+b.name+'</span><span class="mini"><span class="bar" style="display:block"><i style="width:'+(x[1]/b.n*100)+'%"></i></span></span><span class="ct">'+x[1]+'/'+b.n+'</span></button>';}).join('');
+  return '<h2 style="padding-top:12px">Progress</h2>'+
+    '<div class="stats">'+stat(tot.toLocaleString(),'chapters this time through, '+(tot/TOTAL*100).toFixed(1)+'% of the Bible')+stat(lifetime().toLocaleString(),'chapters read all time, including re-reads')+stat(passList().length,'times through the whole Bible')+stat(fin.length,'of 66 books finished')+
+      stat(streak(),'week streak. Longest: '+longest())+stat(Object.keys(S.journal).length,'journal entries')+
+      stat(mem,'verses memorized, '+vs.length+' saved')+stat(Object.keys(S.fam).length,'family devotions')+'</div>'+
+    '<section class="section"><h2>Weekly goal</h2><div class="bars"><div class="goal"></div>'+wbars+'</div><p class="note">Days read each week. Gold weeks hit your goal of 3, shown by the dashed line.</p></section>'+
+    '<section class="section"><h2>Chapters per month</h2><div class="bars">'+mbars+'</div></section>'+
+    '<section class="section"><h2>Old and New Testament</h2>'+tl('Old Testament',ot,929)+tl('New Testament',nt,260)+'</section>'+
+    (prog?'<section class="section"><h2>In progress</h2>'+prog+'</section>':'')+
+    '<section class="section"><h2>Books finished</h2>'+(fin.length?'<div class="chips">'+fin.map(n=>'<span class="chip">'+n+'</span>').join('')+'</div>':'<p class="note">Your first finished book will show up here.</p>')+'</section>'+
+    (passList().length?'<section class="section"><h2>Times through the Bible</h2>'+passList().map((p,i)=>'<div class="row"><span class="nm">Time '+(i+1)+'</span><span class="ctx">'+(p.start?shortDate(p.start)+' to '+shortDate(p.end):'')+'</span></div>').join('')+'</section>':'');
+}
+
+// ── book introductions [author, overview, fun fact] ──
+const INTRO={
+GEN:['Traditionally Moses','Beginnings: creation, the fall, the flood, and God’s promises to Abraham, Isaac, Jacob, and Joseph’s family.','Genesis covers more time than the rest of the Bible combined, from creation to Joseph’s death in Egypt.'],
+EXO:['Traditionally Moses','God rescues Israel from slavery in Egypt, gives the Law at Mount Sinai, and comes to live among His people in the tabernacle.','Chapters 25–40, almost half the book, describe the tabernacle, showing how much God cared about dwelling with His people.'],
+LEV:['Traditionally Moses','Instructions for sacrifices, priests, and holy living, so a holy God could live among His people.','“Love your neighbor as yourself,” which Jesus called the second greatest commandment, comes from Leviticus 19:18.'],
+NUM:['Traditionally Moses','Israel’s 40 years in the wilderness, from Mount Sinai to the edge of the Promised Land, including their refusal to go in.','The blessing “The LORD bless you and keep you” comes from Numbers 6:24–26.'],
+DEU:['Traditionally Moses','Moses’ farewell sermons on the plains of Moab, retelling the Law for a new generation about to enter the land.','All three times Jesus answered Satan in the wilderness, He quoted Deuteronomy (Matthew 4).'],
+JOS:['Traditionally Joshua','Israel crosses the Jordan, takes the land of Canaan, and divides it among the twelve tribes.','Joshua’s Hebrew name is the same name as Jesus. Both mean “the LORD saves.”'],
+JDG:['Author unknown','A repeating cycle: Israel turns from God, suffers under enemies, cries out, and God raises up a judge to rescue them.','The book ends by saying everyone did what was right in his own eyes (21:25), a summary of the whole era.'],
+RUT:['Author unknown','A Moabite widow’s loyalty to her mother-in-law Naomi leads to her marriage to Boaz and a place in King David’s family line.','Ruth was King David’s great-grandmother, and she is named in Jesus’ genealogy in Matthew 1.'],
+'1SA':['Author unknown','Israel moves from judges to kings: the prophet Samuel, the rise and fall of King Saul, and the anointing of young David.','In most Hebrew manuscripts, Goliath stands six cubits and a span, roughly nine and a half feet tall.'],
+'2SA':['Author unknown','David’s reign: his victories, God’s covenant with him, his sin with Bathsheba, and the painful fallout in his family.','In chapter 7, God promises David a throne that will last forever, a promise the New Testament sees fulfilled in Jesus, the Son of David.'],
+'1KI':['Author unknown','Solomon’s wisdom and temple, then the kingdom splits in two, and Elijah confronts King Ahab and the prophets of Baal.','Solomon spent seven years building the temple (6:38) and thirteen years building his own palace (7:1).'],
+'2KI':['Author unknown','Elisha’s ministry and the slow decline of both kingdoms, ending with Israel’s fall to Assyria and Judah’s exile to Babylon.','Elijah never died. He was taken up to heaven in a whirlwind (2:11).'],
+'1CH':['Traditionally Ezra','Israel’s history retold from Adam to David, focused on David’s line and his preparations for the temple.','The first nine chapters are almost entirely family records, starting with Adam.'],
+'2CH':['Traditionally Ezra','Judah’s kings from Solomon to the exile, highlighting the temple and the kings who sought God.','It ends with King Cyrus of Persia telling the exiles they can go home and rebuild the temple.'],
+EZR:['Ezra','Exiles return from Babylon, rebuild the temple, and Ezra leads the people back to God’s Law.','Ezra 7:10 describes Ezra setting his heart to study God’s Law, to do it, and to teach it, in that order.'],
+NEH:['Nehemiah','Nehemiah leaves the Persian court to rebuild Jerusalem’s walls despite opposition, and the people renew their covenant with God.','The wall was finished in just 52 days (6:15).'],
+EST:['Author unknown','A Jewish queen in Persia risks her life to save her people from a plot to destroy them.','God is never mentioned by name in Esther, yet His hand is behind every turn of the story.'],
+JOB:['Author unknown','A righteous man loses everything, wrestles with his friends over why, and finally hears from God Himself.','Job may be one of the oldest stories in the Bible. It never mentions the Law, the temple, or the nation of Israel.'],
+PSA:['David and others','150 songs and prayers of praise, lament, thanksgiving, and trust. It was Israel’s hymnbook.','Psalm 117 is the shortest chapter in the Bible, and Psalm 119 is the longest.'],
+PRO:['Mostly Solomon','Short, practical sayings about wisdom, work, money, words, and relationships, rooted in the fear of the LORD.','With 31 chapters, many people read one chapter a day, matching the day of the month.'],
+ECC:['Traditionally Solomon','A search for meaning “under the sun” that ends with this: fear God and keep His commandments.','The word often translated “vanity” literally means “breath” or “vapor.”'],
+SNG:['Traditionally Solomon','A poem celebrating love and marriage between a bride and her beloved.','Jewish tradition reads the Song of Solomon during Passover.'],
+ISA:['Isaiah','Prophecies of judgment and hope, with some of the clearest pictures of the coming Messiah, including the Suffering Servant of chapter 53.','A complete scroll of Isaiah found among the Dead Sea Scrolls is about 1,000 years older than the earliest copies known before it.'],
+JER:['Jeremiah','The “weeping prophet” warns Judah of coming judgment for about 40 years and also promises a new covenant.','The new covenant promise in 31:31–34 is quoted in Hebrews 8, the longest Old Testament quotation in the New Testament.'],
+LAM:['Traditionally Jeremiah','Five poems of grief over Jerusalem’s destruction, with hope in God’s faithfulness right at the center.','Four of its five chapters are acrostics, with verses that start with each letter of the Hebrew alphabet in order.'],
+EZK:['Ezekiel','A priest in exile sees visions of God’s glory and hears promises of a new heart and a restored people.','In chapter 37, Ezekiel watches a valley of dry bones come back to life.'],
+DAN:['Daniel','Stories of faithfulness in Babylon, like the fiery furnace and the lions’ den, and visions of God’s coming kingdom.','Part of Daniel (2:4 through 7:28) is written in Aramaic instead of Hebrew.'],
+HOS:['Hosea','God tells Hosea to marry an unfaithful wife as a living picture of His faithful love for unfaithful Israel.','Matthew applies Hosea 11:1, “Out of Egypt I called my son,” to Jesus.'],
+JOL:['Joel','A locust plague becomes a call to repentance and a promise that God will pour out His Spirit.','Peter quoted Joel 2 in his sermon on the day of Pentecost (Acts 2).'],
+AMO:['Amos','A shepherd and fig farmer calls Israel out for injustice and empty religion.','Amos said he wasn’t a professional prophet, just a herdsman God called from the flock (7:14–15).'],
+OBA:['Obadiah','A one-chapter prophecy against Edom for turning on its relative, Judah.','Obadiah is the shortest book in the Old Testament, at 21 verses.'],
+JON:['Jonah','A prophet runs from God, is swallowed by a great fish, and then watches God show mercy to his enemies in Nineveh.','Jesus compared His three days in the grave to Jonah’s three days in the fish (Matthew 12:40).'],
+MIC:['Micah','Judgment on injustice, hope for a coming ruler, and a summary of what God asks: do justice, love kindness, and walk humbly.','Micah 5:2 named Bethlehem as the Messiah’s birthplace about 700 years before Jesus was born.'],
+NAM:['Nahum','Announces the fall of Nineveh, the capital of Assyria.','Nahum’s name means “comfort,” and Nineveh fell in 612 BC.'],
+HAB:['Habakkuk','A prophet questions God about injustice and learns to trust Him even when everything fails.','“The righteous shall live by his faith” (2:4) is quoted three times in the New Testament.'],
+ZEP:['Zephaniah','Warns of the coming day of the LORD and ends with God rejoicing over His people with singing.','Zephaniah traces his family back four generations to Hezekiah, probably the king.'],
+HAG:['Haggai','Calls the returned exiles to stop neglecting God’s house and finish rebuilding the temple.','Its four messages are precisely dated, all within about four months in 520 BC.'],
+ZEC:['Zechariah','Visions to encourage the temple rebuilders, with many prophecies about the coming King.','Zechariah 9:9 foretells the King coming humble and riding on a donkey, fulfilled on Palm Sunday.'],
+MAL:['Malachi','God confronts careless worship and promises a messenger who will prepare the way for the Lord.','After Malachi, about 400 years passed before the next prophet, John the Baptist.'],
+MAT:['Matthew','Jesus as the promised King and Messiah, with His teaching gathered into five great sermons, including the Sermon on the Mount.','Matthew quotes the Old Testament more than any other Gospel, showing Jesus fulfills its promises.'],
+MRK:['Traditionally John Mark, from Peter’s preaching','The fast-moving story of Jesus as the servant who came to give His life as a ransom for many.','Mark uses the word often translated “immediately” around 40 times.'],
+LUK:['Luke, a doctor','A careful, orderly account of Jesus’ life, with special attention to the poor, women, outsiders, and prayer.','Counting Luke and Acts together, Luke wrote more of the New Testament by word count than anyone else.'],
+JHN:['John the apostle','Written so readers would believe Jesus is the Christ, the Son of God, and have life in His name (20:31).','John records seven “I am” sayings, like “I am the bread of life” and “I am the good shepherd.”'],
+ACT:['Luke','The risen Jesus sends His Spirit, and the church spreads from Jerusalem to Rome through Peter and Paul.','Acts is part two of Luke’s Gospel. Both are addressed to a man named Theophilus.'],
+ROM:['Paul','Paul’s fullest explanation of the gospel: all have sinned, and all are made right with God by grace through faith in Jesus.','Paul dictated Romans to a scribe named Tertius, who adds his own greeting in 16:22.'],
+'1CO':['Paul','Paul writes to a gifted but divided church about unity, purity, worship, and the resurrection.','Chapter 13 is the famous love chapter, often read at weddings.'],
+'2CO':['Paul','Paul’s most personal letter, defending his ministry and showing God’s power in weakness.','Paul says he was shipwrecked three times, beaten with rods three times, and stoned once (11:25).'],
+GAL:['Paul','A passionate defense of the gospel: we are made right with God by faith in Christ, not by keeping the law.','Paul wrote the end of the letter in large letters with his own hand (6:11).'],
+EPH:['Paul, from prison','Everything believers have in Christ, and how to live it out in the church, at home, and in spiritual battle.','The armor of God passage is in chapter 6.'],
+PHP:['Paul, from prison','A joyful thank-you letter written from prison about finding contentment and joy in Christ.','Joy and rejoicing come up more than a dozen times in just four chapters.'],
+COL:['Paul, from prison','Jesus is supreme over all creation and is all we need. Nothing has to be added to Him.','Paul asked for this letter to be read in the church at Laodicea too (4:16).'],
+'1TH':['Paul','Encouragement to a young, persecuted church, with teaching about Jesus’ return.','It is likely one of Paul’s earliest letters, written around AD 50.'],
+'2TH':['Paul','Clears up confusion about the day of the Lord and tells believers to keep working while they wait.','This is where Paul says that anyone unwilling to work shouldn’t eat (3:10).'],
+'1TI':['Paul','Instructions to a young pastor about leadership, worship, sound teaching, and godly living.','It warns that the love of money is a root of all kinds of evil (6:10).'],
+'2TI':['Paul','Paul’s last letter before his execution, urging Timothy to guard the gospel and keep going.','It includes Paul’s words about fighting the good fight, finishing the race, and keeping the faith (4:7).'],
+TIT:['Paul','Instructions for putting the churches on Crete in order with godly leaders and good works.','Paul quotes a Cretan poet who said Cretans were always liars (1:12).'],
+PHM:['Paul','A short, personal letter asking Philemon to welcome back his runaway slave Onesimus as a brother in Christ.','Onesimus means “useful,” and Paul makes a pun on his name in verse 11.'],
+HEB:['Author unknown','Jesus is greater than the angels, Moses, and the old priesthood, so hold fast to Him.','Chapter 11 is the “hall of faith,” listing heroes from Abel to the prophets.'],
+JAS:['James, the brother of Jesus','Practical wisdom: real faith shows up in how we treat people, control our words, and endure trials.','James grew up with Jesus but didn’t believe in Him until after the resurrection (John 7:5, 1 Corinthians 15:7).'],
+'1PE':['Peter','Hope and encouragement for believers suffering for their faith.','Peter wrote from “Babylon” (5:13), likely a code name for Rome.'],
+'2PE':['Peter','A warning against false teachers and a reminder that the Lord’s return is certain.','This is where we read that with the Lord one day is as a thousand years (3:8).'],
+'1JN':['John the apostle','How to know you have eternal life: believe in Jesus, obey Him, and love one another.','It contains the short sentence “God is love” (4:8).'],
+'2JN':['John the apostle','A short note urging love and warning against welcoming false teachers.','It is addressed to “the elect lady and her children,” probably a church and its members.'],
+'3JN':['John the apostle','A personal letter praising Gaius for his hospitality and correcting a proud leader named Diotrephes.','In the original Greek, it is the shortest book in the Bible.'],
+JUD:['Jude, brother of James and Jesus','A short, urgent call to contend for the faith against false teachers.','It ends with one of the best-loved blessings in Scripture, praising the One who is able to keep you from stumbling.'],
+REV:['John the apostle','Visions given to John on the island of Patmos revealing Jesus’ victory, the end of evil, and the new heavens and new earth.','It opens with letters to seven real churches in what is now Turkey.']
+};
+
+// ── chapter notes [summary, fun fact, family question] ──
+const CH={
+MAT:[
+'Matthew traces Jesus’ family line from Abraham through David. An angel tells Joseph to take Mary as his wife, and Jesus is born.|Matthew’s family list includes four women besides Mary: Tamar, Rahab, Ruth, and the wife of Uriah.|Joseph obeyed God even when it was hard to understand. When is it hard for you to obey?',
+'Wise men follow a star to worship Jesus. Herod tries to kill Him, so Joseph takes the family to Egypt and later settles in Nazareth.|The Bible never says there were three wise men, only that they brought three kinds of gifts.|The wise men traveled a long way to worship Jesus. How can we worship Him this week?',
+'John the Baptist calls people to repent and baptizes Jesus. The Spirit comes down like a dove, and the Father calls Jesus His beloved Son.|John the Baptist wore camel’s hair and ate locusts and wild honey.|What does it mean to turn away from sin and turn toward God?',
+'Satan tempts Jesus in the wilderness, and Jesus answers every time with Scripture. Then He starts preaching and calls fishermen to follow Him.|Jesus fasted for 40 days before He was tempted.|Jesus fought temptation with God’s Word. What verse could help you when you’re tempted?',
+'The Sermon on the Mount begins: the Beatitudes, salt and light, and Jesus’ teaching on anger, honesty, and loving your enemies.|The word blessed in the Beatitudes means deeply happy and favored by God.|Jesus said to love our enemies. Who is hard for you to love right now?',
+'Jesus teaches about giving, praying, and fasting in secret, gives the Lord’s Prayer, and says not to worry because the Father knows what we need.|Jesus points to the birds and the flowers as proof that God takes care of His creation.|God feeds the birds. What are you worried about that you can give to Him?',
+'Jesus warns against judging others, tells us to ask, seek, and knock, gives the Golden Rule, and ends with the wise and foolish builders.|The crowds were amazed because Jesus taught with His own authority (7:28–29).|Are you building your life on the rock? What does that look like?',
+'Jesus heals a leper, a soldier’s servant, and Peter’s mother-in-law, calms a storm, and sends demons into a herd of pigs.|Jesus said He hadn’t found faith like the Roman centurion’s anywhere in Israel (8:10).|The disciples were scared in the storm. What storm do you need Jesus to calm?',
+'Jesus forgives and heals a paralyzed man, calls Matthew the tax collector, raises a girl, heals a woman who touched His cloak, and opens blind eyes.|This is where Matthew tells the story of his own call to follow Jesus (9:9).|Jesus ate with people others avoided. Who could we include this week?',
+'Jesus sends out the twelve apostles, warns them of hard times, and tells them not to fear because God knows every hair on their heads.|The twelve apostles are listed by name in verses 2–4.|God knows how many hairs are on your head. How does that make you feel?',
+'Jesus honors John the Baptist, warns towns that saw His miracles but didn’t repent, and invites everyone who is weary to come to Him for rest.||Jesus said, Come to me, all who are weary. What makes you tired, and how can Jesus give you rest?',
+'Jesus is Lord of the Sabbath, heals a man’s hand, answers the charge that He works by Satan’s power, and says His family is whoever does God’s will.|Jesus used Jonah’s three days in the fish as a picture of His own death and resurrection (12:40).|Jesus said our words show what’s in our hearts. What kind of words do you want to say?',
+'Jesus teaches in parables: the sower, the weeds, the mustard seed, the yeast, the hidden treasure, the pearl, and the net.|A mustard seed is tiny, but the plant can grow taller than a grown man.|In the parable of the sower, what kind of soil do you want your heart to be?',
+'John the Baptist is killed. Jesus feeds 5,000, and Peter walks on the water until he looks at the wind and starts to sink.|The 5,000 counted only the men, so the crowd was probably much bigger (14:21).|Peter sank when he looked at the waves. How can we keep our eyes on Jesus?',
+'Jesus confronts empty traditions, heals a Canaanite woman’s daughter after her persistent faith, and feeds 4,000.|The leftovers filled seven baskets (15:37).|The woman kept asking Jesus for help. What should we keep praying about?',
+'Peter says Jesus is the Christ, the Son of the living God. Jesus says He will build His church, then begins to tell them He must die.|Peter’s name means rock, which is part of Jesus’ wordplay in verse 18.|Jesus asked, Who do you say that I am? How would you answer?',
+'Jesus shines with glory on a mountain with Moses and Elijah, heals a boy, and pays the temple tax with a coin from a fish’s mouth.|The coin was enough to pay the tax for both Jesus and Peter (17:27).|Jesus said faith as small as a mustard seed can move mountains. What do you need faith for?',
+'Jesus teaches about humility, the lost sheep, settling conflict, and forgiving seventy-seven times, with the story of the unforgiving servant.|The servant owed ten thousand talents, a debt he could never pay back in a lifetime.|Jesus said to forgive over and over. Is there someone you need to forgive?',
+'Jesus teaches about marriage, blesses little children, and tells a rich young man to sell everything and follow Him.|Jesus said it’s easier for a camel to go through the eye of a needle than for a rich man to enter the kingdom (19:24).|Jesus welcomed children. Why do you think kids matter so much to Him?',
+'The parable of the workers in the vineyard, another prediction of Jesus’ death, a mother’s request for the best seats, and two blind men healed.|Jesus said He came not to be served but to serve and give His life as a ransom (20:28).|How can you be a servant at home this week?',
+'Jesus rides into Jerusalem on a donkey, clears the temple, curses a fig tree, and tells parables about two sons and wicked tenants.|Hosanna, the word the crowds shouted, means save us.|The crowds praised Jesus as King. How can we praise Him today?',
+'The parable of the wedding feast, tricky questions about taxes and the resurrection, and the greatest commandments: love God and love your neighbor.|Jesus said to give Caesar what belongs to Caesar and God what belongs to God (22:21).|What is one way you can love God and one way you can love a neighbor this week?',
+'Jesus warns against the religious leaders who look good on the outside but aren’t clean inside, and He grieves over Jerusalem.|Jesus compares Himself to a hen gathering her chicks under her wings (23:37).|What’s the difference between looking good and being good?',
+'Jesus predicts the temple’s destruction and teaches about the signs before His return, telling His followers to stay ready.|The Romans destroyed the temple in AD 70, about 40 years later.|Jesus said no one knows the day He will return. How can we be ready?',
+'Three stories about being ready: the ten bridesmaids, the talents, and the sheep and goats, where serving the least is serving Jesus.|A talent was a huge amount of money, worth many years of wages.|Jesus said helping others is like helping Him. Who can we help this week?',
+'Jesus is anointed, Judas agrees to betray Him, Jesus shares the Last Supper, prays in Gethsemane, is arrested, and Peter denies Him.|Judas was paid thirty pieces of silver (26:15).|Jesus prayed for God’s will, not His own. What does it mean to trust God’s plan?',
+'Jesus is tried before Pilate, mocked, crucified, and buried. When He dies, the temple curtain tears in two from top to bottom.|The torn curtain showed that the way into God’s presence was now open.|Why do you think Jesus was willing to die for us?',
+'Jesus rises from the dead, appears to the women and the disciples, and sends them to make disciples of all nations.|Matthew ends with Jesus’ promise to be with us always, to the end of the age.|Jesus told us to make disciples. Who can we tell about Jesus?'
+],
+MRK:[
+'John the Baptist prepares the way. Jesus is baptized and tempted, calls fishermen, and heals many, including a man with leprosy.|Mark skips Jesus’ birth and starts right with John the Baptist.|Jesus got up early to pray (1:35). When is a good time for you to pray?',
+'Friends lower a paralyzed man through a roof, Jesus calls Levi, and He teaches that the Sabbath was made for people.|The friends dug a hole through the roof to get their friend to Jesus (2:4).|Those friends brought someone to Jesus. Who could you bring?',
+'Jesus heals on the Sabbath, chooses the twelve, is accused of working by Satan’s power, and names His true family.|Jesus nicknamed James and John the Sons of Thunder (3:17).|Jesus said His family are those who do God’s will. What does that mean for us?',
+'Parables of the sower, the lamp, and the mustard seed, then Jesus calms a storm with a word.|Jesus was asleep on a cushion in the back of the boat during the storm (4:38).|Jesus said, Peace, be still. What do you need His peace for?',
+'Jesus frees a man from a legion of demons, heals a woman who touched His cloak, and raises Jairus’s daughter.|Jesus spoke to the girl in Aramaic: Talitha cumi, meaning Little girl, arise (5:41).|The woman reached out to Jesus in faith. How can we reach out to Him?',
+'Jesus is rejected in His hometown, sends out the twelve, John the Baptist is killed, and Jesus feeds 5,000 and walks on water.|People in Nazareth knew Jesus as the carpenter (6:3).|Even people who knew Jesus growing up didn’t believe. Why is it sometimes hard to believe?',
+'Jesus teaches that evil comes from the heart, not from unwashed hands, heals a Gentile woman’s daughter, and opens a deaf man’s ears.|Jesus said Ephphatha, meaning Be opened (7:34).|Jesus said what comes out of our hearts matters most. How can we keep our hearts clean?',
+'Jesus feeds 4,000, heals a blind man in two stages, Peter says He is the Christ, and Jesus calls His followers to take up their cross.|The blind man first saw people who looked like trees walking (8:24).|What does it mean to take up your cross and follow Jesus?',
+'Jesus shines with glory on the mountain, heals a boy whose father cries out for help with his unbelief, and teaches that the greatest is the servant of all.||The father said, I believe, help my unbelief. Is it okay to tell God when we have doubts?',
+'Teaching on marriage, Jesus blesses children, a rich young man walks away sad, James and John ask for honor, and blind Bartimaeus receives his sight.|Bartimaeus threw off his cloak and jumped up when Jesus called him (10:50).|Bartimaeus wouldn’t stop calling to Jesus. What do you want to ask Jesus for?',
+'Jesus enters Jerusalem, curses a fig tree, clears the temple, and teaches about faith and forgiveness in prayer.||Jesus said to forgive when we pray. Why does forgiving others matter to God?',
+'The parable of the tenants, questions about taxes and the resurrection, the greatest commandment, and a poor widow who gives everything she has.|The widow gave two small copper coins, worth less than a penny (12:42).|The widow gave all she had. What can we give to God?',
+'Jesus predicts the temple’s fall and tells His followers to stay awake and watch for His return.||How can we stay ready for Jesus every day?',
+'Jesus is anointed, shares the Last Supper, prays in Gethsemane, is arrested, and Peter denies Him three times.|Only Mark mentions a young man who ran away and left his linen cloth behind when Jesus was arrested (14:51–52).|Peter failed, but Jesus didn’t give up on him. How does that encourage you?',
+'Jesus is tried before Pilate, crucified, and buried. A Roman centurion says, Truly this man was the Son of God.|Simon of Cyrene, who carried Jesus’ cross, is named as the father of Alexander and Rufus (15:21).|The soldier realized who Jesus was. Who do you believe Jesus is?',
+'Women find the empty tomb, and an angel tells them Jesus has risen. Jesus appears and sends His followers into all the world.|The earliest manuscripts end at verse 8, which is why many Bibles add a note before verses 9–20.|The angel told them to go tell others. Who can you tell that Jesus is alive?'
+],
+LUK:[
+'Luke writes an orderly account. Angels announce the births of John the Baptist and Jesus, Mary visits Elizabeth, and Zechariah praises God.|Zechariah couldn’t speak until his son was born and named John (1:20, 64).|Mary said yes to God’s plan. How can we say yes to God?',
+'Jesus is born in Bethlehem, angels tell shepherds, Simeon and Anna recognize Him, and at twelve He stays behind at the temple.|Baby Jesus was laid in a manger, a feeding trough for animals.|The shepherds hurried to see Jesus and then told everyone. How can we share good news?',
+'John the Baptist preaches, Jesus is baptized, and Luke traces Jesus’ family line all the way back to Adam.|Luke says Jesus was about thirty when He began His ministry (3:23).|John told people to share and be honest. What is one way we can do that?',
+'Jesus is tempted, announces His mission in the Nazareth synagogue by reading Isaiah, is rejected, and heals many.|The crowd in Nazareth tried to throw Jesus off a cliff (4:29).|Jesus came to bring good news to the poor. How can we help people in need?',
+'A miraculous catch of fish, Peter’s call, a leper and a paralyzed man healed, and the call of Levi.|After the catch, Peter fell at Jesus’ knees and said he was a sinful man (5:8).|Jesus called ordinary fishermen. What might He be calling you to do?',
+'Jesus chooses the twelve and preaches about blessings and woes, loving enemies, and the wise and foolish builders.|Luke’s version of this sermon happens on a level place (6:17).|Jesus said to do good to people who are mean to us. How could you do that?',
+'Jesus heals a centurion’s servant, raises a widow’s son, encourages John the Baptist, and forgives a sinful woman who anoints His feet.||The woman loved much because she was forgiven much. How does forgiveness make us love God?',
+'Women support Jesus’ ministry, the parable of the sower, a storm calmed, a man freed from demons, and Jairus’s daughter raised.|Luke names women who supported Jesus with their own money, like Joanna and Susanna (8:3).|Jesus calmed the wind and waves. What does that show us about Him?',
+'The twelve are sent out, 5,000 are fed, Peter confesses Jesus as the Christ, Jesus shines with glory, and He calls followers to count the cost.||Jesus said not to look back once we follow Him. What might make someone look back?',
+'Seventy-two are sent out, Jesus tells the parable of the good Samaritan, and Mary sits at Jesus’ feet while Martha is busy.|Jews and Samaritans usually avoided each other, so a Samaritan hero was a surprise.|Are you more like Mary or Martha? How can we slow down with Jesus?',
+'Jesus teaches the Lord’s Prayer and persistent prayer, answers His critics, and warns the religious leaders.|Jesus said the Father gives the Holy Spirit to those who ask Him (11:13).|Jesus taught us to keep asking. What can we pray for together?',
+'Warnings against hypocrisy and greed, the parable of the rich fool, don’t worry, and be ready for the master’s return.||Jesus said life is more than our stuff. What matters more than things?',
+'Jesus calls for repentance, heals a bent-over woman on the Sabbath, tells of the mustard seed and yeast, and weeps over Jerusalem.|The woman had been bent over for eighteen years (13:11).|Jesus noticed someone others ignored. Who can you notice this week?',
+'Jesus heals at a Sabbath dinner, teaches humility and inviting the poor, tells the parable of the great banquet, and says to count the cost.||Jesus said to invite people who can’t pay you back. Who could we invite?',
+'Three stories of lost things: a lost sheep, a lost coin, and a lost son whose father runs to welcome him home.|All three stories end with a celebration when the lost is found.|The father ran to his son. What does that show about how God loves us?',
+'The parable of the shrewd manager, teaching about money, and the story of the rich man and Lazarus.|Lazarus is the only character given a name in any of Jesus’ parables.|Jesus said we can’t serve both God and money. What does that mean?',
+'Teaching on forgiveness and faith, ten lepers healed with only one coming back to thank Jesus, and the coming of the kingdom.|The one who came back to say thank you was a Samaritan (17:16).|Only one leper said thank you. What can we thank Jesus for today?',
+'The persistent widow, the Pharisee and the tax collector, Jesus blesses children, a rich ruler, and a blind beggar healed.|The tax collector simply asked God to have mercy on him, a sinner (18:13).|Why did God love the tax collector’s humble prayer?',
+'Zacchaeus climbs a tree to see Jesus and is changed, the parable of the ten minas, and Jesus enters Jerusalem and weeps over the city.|Zacchaeus was short, so he climbed a sycamore tree (19:4).|Zacchaeus paid people back after meeting Jesus. How does Jesus change us?',
+'Leaders challenge Jesus’ authority, He tells the parable of the tenants, and He answers questions about taxes and the resurrection.||Jesus answered tricky questions wisely. How can we ask God for wisdom?',
+'A poor widow’s offering, then Jesus warns of the temple’s destruction and the signs before His return.||Jesus said to stay alert and pray. How can we pray together every day?',
+'The Last Supper, an argument about who is greatest, prayer on the Mount of Olives, Jesus’ arrest, and Peter’s denial.|Luke, a doctor, notes that Jesus’ sweat became like drops of blood (22:44).|Jesus looked at Peter after he denied Him (22:61). How do you think Peter felt?',
+'Jesus is tried before Pilate and Herod, crucified between two criminals, promises one of them paradise, and is buried.|Only Luke records Jesus praying for His executioners to be forgiven (23:34).|Jesus forgave the people hurting Him. What does that teach us?',
+'The empty tomb, Jesus walks with two disciples to Emmaus, appears to the eleven, and is taken up to heaven.|The Emmaus disciples recognized Jesus when He broke the bread (24:30–31).|Their hearts burned when Jesus explained the Bible. How can we understand the Bible better?'
+],
+ACT:[
+'Jesus promises the Holy Spirit and is taken up to heaven. The disciples pray and choose Matthias to replace Judas.|Jesus spent 40 days with His followers after He rose (1:3).|Jesus said His followers would be His witnesses. What does a witness do?',
+'The Holy Spirit comes at Pentecost, Peter preaches, about 3,000 believe, and the new church shares life together.|People from many nations heard the apostles speaking in their own languages (2:6–11).|The first church shared meals and prayed together. How can our family do that?',
+'Peter and John heal a man at the temple gate who had never walked, and Peter preaches about Jesus.|The man had been unable to walk since birth and was more than forty years old (4:22).|Peter gave what he had: Jesus. What can you give someone today?',
+'Peter and John are arrested and refuse to stop speaking about Jesus. The believers pray for boldness and share everything they have.|The leaders were amazed that ordinary, untrained men spoke so boldly (4:13).|They prayed for courage. When do you need courage to talk about Jesus?',
+'Ananias and Sapphira lie and die. The apostles are jailed, freed by an angel, and say they must obey God rather than men.|A respected teacher, Gamaliel, warned the council they might be fighting against God (5:39).|Why is honesty so important to God?',
+'Seven men, including Stephen, are chosen to serve food to widows so the apostles can focus on prayer and teaching.|The seven were picked for being full of the Spirit and wisdom (6:3).|Some people serve by teaching, others by helping. How can you serve at church?',
+'Stephen retells Israel’s history before the council, is stoned to death, and prays for his killers while Saul watches.|Stephen saw Jesus standing at the right hand of God (7:56).|Stephen forgave the people hurting him. How can we forgive like that?',
+'Persecution scatters the church. Philip preaches in Samaria, and an Ethiopian official believes and is baptized.|The Ethiopian was reading Isaiah 53 when Philip met him (8:32).|Philip explained the Bible to someone who didn’t understand. How can we help others understand?',
+'Saul meets the risen Jesus on the road to Damascus, is blinded, then healed and baptized. Peter heals Aeneas and raises Tabitha.|Something like scales fell from Saul’s eyes when he could see again (9:18).|God changed Saul completely. Is anyone too far from God to be changed?',
+'God gives Peter a vision, and he visits a Roman soldier named Cornelius, whose whole household receives the Spirit.|Peter saw a sheet full of animals and was told not to call unclean what God has made clean (10:15).|God loves people from every nation. How can we welcome everyone?',
+'Peter explains to the Jerusalem church that God has welcomed Gentiles, and the church grows in Antioch.|Believers were first called Christians in Antioch (11:26).|What does it mean to be called a Christian?',
+'James is killed. Peter is freed from prison by an angel while the church prays, and King Herod dies.|When Peter knocked, the servant girl Rhoda was so excited she forgot to open the door (12:14).|The church prayed and God answered. What are we praying for?',
+'Barnabas and Saul are sent on their first missionary journey, and Paul preaches in Pisidian Antioch.|This is where Saul starts being called Paul (13:9).|The church sent out missionaries. How can we support missionaries?',
+'Paul and Barnabas preach in Iconium, Lystra, and Derbe. People in Lystra think they are gods, then Paul is stoned.|The people of Lystra called Barnabas Zeus and Paul Hermes (14:12).|Paul kept going even after being hurt. What helps us keep going?',
+'The Jerusalem council decides Gentiles don’t need to follow the law of Moses to be saved. Paul and Barnabas part ways over John Mark.||The church solved a big disagreement by talking and praying. How can we handle disagreements?',
+'Timothy joins Paul, Lydia believes, and Paul and Silas sing in prison until an earthquake opens the doors and the jailer believes.|Paul and Silas were praying and singing hymns at midnight in prison (16:25).|Paul and Silas praised God in a hard place. How can we praise God when things are hard?',
+'Paul preaches in Thessalonica and Berea, where people check the Scriptures every day, then speaks in Athens about the unknown god.|Athens had an altar labeled To an unknown god (17:23).|The Bereans checked the Bible every day. How can we be like them?',
+'Paul works as a tentmaker in Corinth with Priscilla and Aquila, stays a year and a half, and Apollos learns the way of God more fully.|Paul made tents to support himself while he preached (18:3).|Priscilla and Aquila helped Apollos learn. Who has helped you learn about God?',
+'In Ephesus, God does unusual miracles through Paul, people burn their magic books, and silversmiths start a riot.|The burned books were worth 50,000 pieces of silver (19:19).|People got rid of things that pulled them away from God. Is there anything we should get rid of?',
+'Paul raises Eutychus, who fell from a window during a long sermon, and says an emotional goodbye to the Ephesian elders.|Eutychus fell asleep and dropped from a third-story window (20:9).|Paul said it is more blessed to give than to receive. How can we give this week?',
+'Paul goes to Jerusalem despite warnings, is attacked by a crowd at the temple, and is arrested by Roman soldiers.|A prophet named Agabus tied his own hands and feet with Paul’s belt as a warning (21:11).|Paul was ready to suffer for Jesus. What does it mean to be brave for Jesus?',
+'Paul tells the angry crowd how he met Jesus, and when they riot, he reveals he is a Roman citizen.|Paul was born a Roman citizen, which protected him from being whipped without a trial (22:25–28).|Paul told his story of meeting Jesus. What is your story with Jesus?',
+'Paul stands before the council, the Lord encourages him at night, and his nephew uncovers a plot to kill him.|More than forty men swore not to eat until they had killed Paul (23:12–13).|God used Paul’s nephew to protect him. How can kids help too?',
+'Paul defends himself before Governor Felix, who keeps putting off a decision and leaves him in prison for two years.||Felix kept putting off deciding about Jesus. Why is it important not to wait?',
+'Paul appears before Governor Festus, appeals to Caesar, and is brought before King Agrippa.||Paul trusted God even when he was stuck waiting. When do you have to wait?',
+'Paul tells King Agrippa his story, and Agrippa asks if Paul expects to make him a Christian so quickly.||Paul wanted everyone to know Jesus. Who would you like to know Jesus?',
+'Paul sails for Rome, a storm wrecks the ship, and all 276 people on board reach land safely.|There were 276 people on the ship (27:37).|God kept Paul safe in the storm. How has God kept you safe?',
+'On Malta, Paul survives a snake bite and heals the sick, then reaches Rome and preaches under house arrest for two years.|Acts ends with Paul still preaching boldly with no one stopping him (28:31).|Paul kept sharing Jesus wherever he was. Where can we share Jesus?'
+],
+ROM:[
+'Paul introduces the gospel as God’s power to save everyone who believes, and shows how people traded the truth about God for idols.|Paul says he is not ashamed of the gospel (1:16).|Why might someone be embarrassed about Jesus? Why should we be proud of Him?',
+'God judges fairly, and people who judge others are guilty of the same things. What matters is a heart changed by God.||Why is it easy to see other people’s wrongs and miss our own?',
+'Everyone has sinned and falls short of God’s glory, but we are made right with God as a free gift through faith in Jesus.|Romans 3:23 is the first stop on what many call the Romans Road.|What is grace? How is it a gift?',
+'Abraham was counted righteous because he believed God, before he was circumcised, so he is the father of all who believe.||Abraham believed God’s promise. What promises of God can we believe?',
+'Made right by faith, we have peace with God. Sin came through Adam, but grace through Jesus is far greater.|Romans 5:8 says God showed His love in that while we were still sinners, Christ died for us.|Jesus died for us before we loved Him. What does that tell you about God’s love?',
+'Believers have died to sin and been raised to new life with Christ, so we shouldn’t keep living in sin.|Romans 6:23 contrasts the wages of sin with the free gift of eternal life.|What does it mean to have a new life in Jesus?',
+'The law shows us our sin, and Paul describes the struggle of wanting to do right but doing wrong.||Paul struggled with doing wrong too. Who can help us when we struggle?',
+'There is no condemnation in Christ. The Spirit gives life, God works all things for good, and nothing can separate us from His love.|Many people call Romans 8 one of the greatest chapters in the Bible.|Nothing can separate us from God’s love. How does that help when we’re scared?',
+'Paul grieves for Israel and explains that God’s promises have not failed, because He chooses in mercy.|Paul says he would be willing to be cut off himself if it would save his people (9:3).|Who are people we should pray for to know Jesus?',
+'Whoever confesses Jesus as Lord and believes God raised Him will be saved, and people need someone to tell them.|Paul quotes Isaiah about how beautiful the feet of messengers with good news are (10:15).|How will people hear about Jesus if no one tells them?',
+'God has not rejected Israel. Gentiles are grafted in like branches, and Paul ends in praise of God’s wisdom.|Paul pictures wild olive branches grafted into a cultivated olive tree.|Paul praised God for being so wise. What amazes you about God?',
+'Offer your whole self to God, use your gifts, love sincerely, and overcome evil with good.||What gift has God given you that you can use to help others?',
+'Respect those in authority, love fulfills the law, and put on the Lord Jesus Christ.||Paul said love fulfills God’s law. How can we show love today?',
+'Don’t judge other believers over things like food or special days. Live to please the Lord.||How can we be kind to someone who does things differently than we do?',
+'Be patient with the weak, welcome one another as Christ welcomed you, and Paul shares his plans to visit Rome and Spain.||Jesus welcomed us. How can we welcome someone new?',
+'Paul greets many friends by name, warns against people who cause division, and closes with praise to God.|Paul greets more than two dozen people by name in this chapter.|Paul remembered his friends by name. Who can we thank this week?'
+],
+'1CO':[
+'Paul pleads for unity in a divided church and says the message of the cross looks foolish but is God’s power.|Church members were picking sides, saying they followed Paul or Apollos (1:12).|Why should Christians work to get along?',
+'Paul came with a simple message about Christ crucified, and the Spirit reveals God’s wisdom.|Paul says no eye has seen what God has prepared for those who love Him (2:9).|How does the Holy Spirit help us understand God?',
+'Paul calls their quarreling immature. Leaders are only servants, God gives the growth, and Christ is the foundation.|Paul says one planted and another watered, but God made it grow (3:6).|Who helps you grow in your faith?',
+'Paul describes apostles as servants and stewards and warns the proud Corinthians like a father warning his children.||Paul called himself a servant. How can we be servants like him?',
+'Paul confronts sexual sin the church was ignoring and tells them to deal with it.|Paul compares sin in a church to yeast spreading through dough (5:6).|Why does a little bit of wrong spread so easily?',
+'Believers shouldn’t sue each other in court, and their bodies are temples of the Holy Spirit.||Your body is a temple of the Holy Spirit. How can we take care of it?',
+'Paul answers questions about marriage and singleness and encourages each person to serve the Lord where they are.||How can we serve God right where we are, at home or at school?',
+'About food offered to idols: knowledge puffs up but love builds up, so don’t cause a weaker believer to stumble.||How can our choices help or hurt someone else’s faith?',
+'Paul gives up his rights to win more people to Christ and runs his race to win a prize that lasts forever.|Corinth hosted big athletic games, so Paul’s running and boxing pictures fit his readers.|Paul trained like an athlete. How can we train for God?',
+'Learn from Israel’s failures in the wilderness. God always provides a way out of temptation. Do everything for His glory.|Verse 13 promises God won’t let you be tempted beyond what you can bear.|What is one way to escape temptation?',
+'Instructions for worship, and Paul corrects how they were taking the Lord’s Supper.|Paul repeats Jesus’ words, Do this in remembrance of me (11:24).|What do we remember when we take Communion?',
+'The Spirit gives different gifts for the good of all, and the church is one body with many parts.|Paul jokes about a body that is all eye or all ear (12:17).|Every part of the body matters. What part do you play in our church?',
+'The love chapter: without love, every gift is worthless. Love is patient and kind, and it never ends.|Many couples have this chapter read at their weddings.|Love is patient and kind. Where can you show patience this week?',
+'Prophecy and tongues: everything in worship should build up the church and be done in an orderly way.||How can we make church a place that helps others grow?',
+'Christ’s resurrection is the center of the gospel, and because He rose, we will be raised too.|Paul says more than 500 people saw the risen Jesus at one time (15:6).|Jesus beat death. How does that give us hope?',
+'Paul gives instructions for a gift to the Jerusalem church and shares travel plans and final greetings.|Paul says to let all that you do be done in love (16:14).|How can we do everything in love this week?'
+],
+'2CO':[
+'God comforts us in our troubles so we can comfort others, and Paul explains why he changed his travel plans.||How can you comfort someone who is sad?',
+'Paul asks the church to forgive a man who caused pain, and says believers are the aroma of Christ.||We can be a sweet smell of Christ. How can people tell we follow Jesus?',
+'Believers are living letters from Christ, and the new covenant brings greater glory than the old.|Paul recalls how Moses covered his shining face with a veil (3:13).|If your life were a letter about Jesus, what would it say?',
+'We have this treasure in jars of clay: hard-pressed but not crushed, because what is unseen lasts forever.|Clay jars were cheap, everyday containers.|We’re like clay jars holding a treasure. What is the treasure?',
+'Believers long for their heavenly bodies. Anyone in Christ is a new creation, and we are His ambassadors.||What does it mean to be a new creation?',
+'Paul lists the hardships of ministry and urges them not to be yoked together with unbelievers.||Paul said now is the day of salvation. Why is it important not to wait?',
+'Paul rejoices that his earlier, painful letter led them to godly sorrow and real change.||What is the difference between feeling bad and truly turning back to God?',
+'The Macedonian churches gave generously out of their poverty, and Paul encourages the Corinthians to finish their gift.|Paul says Jesus became poor so we could become rich (8:9).|How can we give generously, even when we don’t have much?',
+'God loves a cheerful giver and gives us everything we need to be generous.||What makes giving fun?',
+'Paul defends his authority and says to take every thought captive to obey Christ.||How can we take our thoughts captive to Jesus?',
+'Paul reluctantly lists his sufferings: beatings, shipwrecks, dangers, and sleepless nights.|Paul once escaped Damascus by being lowered in a basket through a window in the wall (11:33).|Paul went through a lot for Jesus. Why do you think he kept going?',
+'Paul’s thorn in the flesh, and God’s answer: My grace is enough for you, because my power is made perfect in weakness.||God’s power shows up when we’re weak. When have you needed God’s help?',
+'Paul warns he will deal firmly with sin, urges them to examine themselves, and closes with a blessing.|The closing blessing names the Father, Son, and Holy Spirit (13:14).|Paul told them to check their own hearts. How can we do that?'
+],
+GAL:[
+'Paul is shocked they are turning to a different gospel and tells how Jesus called him.|Paul says he received the gospel by revelation from Jesus, not from people (1:12).|Why is it important to stick with the true message about Jesus?',
+'The Jerusalem leaders confirm Paul’s message, and Paul confronts Peter for pulling away from Gentile believers.|Paul writes that it is no longer he who lives, but Christ who lives in him (2:20).|What does it mean for Jesus to live in you?',
+'Abraham was blessed by faith, the law was a guardian until Christ came, and all believers are one in Him.|Paul says in Christ there is neither Jew nor Greek, slave nor free, male and female (3:28).|How does Jesus bring different people together?',
+'We are adopted as God’s children and heirs, and we can call God Abba, Father.|Abba is an Aramaic word for father.|What does it mean to be God’s child?',
+'Christ has set us free, so stand firm. Walk by the Spirit, whose fruit is love, joy, peace, and more.|The fruit of the Spirit lists nine qualities (5:22–23).|Which fruit of the Spirit do you want to grow in?',
+'Carry one another’s burdens, don’t grow tired of doing good, and boast only in the cross.|Paul wrote the end of this letter in large letters with his own hand (6:11).|How can you help carry someone’s burden?'
+],
+EPH:[
+'Every spiritual blessing is ours in Christ. We are chosen and sealed with the Spirit, and Paul prays they would know God’s power.||Paul thanked God for his friends. Who can we thank God for?',
+'Saved by grace through faith, not by works, we were made alive in Christ and brought together into one family.|Verses 8–9 are among the clearest verses in the Bible on grace.|Why can’t we earn our way to God?',
+'God reveals that Gentiles share in Christ, and Paul prays they would grasp how wide, long, high, and deep Christ’s love is.|Paul says God can do far more than all we ask or imagine (3:20).|How big is God’s love? Can you show with your arms?',
+'Live in unity, use your gifts to build up the church, put off the old self, and be kind and forgiving as God forgave you.||Paul said not to let the sun go down on your anger. Why is that wise?',
+'Imitate God, walk in love and light, be filled with the Spirit, and husbands love wives as Christ loves the church.||How can we be filled with the Spirit and sing together?',
+'Children obey your parents, instructions for families and workers, and put on the full armor of God.|The armor includes a belt, breastplate, shoes, shield, helmet, and sword (6:14–17).|Which piece of God’s armor do you need today?'
+],
+PHP:[
+'Paul thanks God for them, says to live is Christ and to die is gain, and urges them to live worthy of the gospel.|Paul’s imprisonment actually helped the gospel spread through the palace guard (1:13).|Paul was joyful even in prison. How can we have joy in hard times?',
+'Have the mind of Christ, who humbled Himself to death on a cross, and do everything without grumbling.|Verses 6–11 may be one of the earliest Christian hymns.|Jesus put others first. How can you put someone else first today?',
+'Paul counts everything as loss compared to knowing Christ, and he presses on toward the goal.|Paul lists his impressive background, then calls it rubbish compared to knowing Jesus (3:8).|What does it mean to press on toward Jesus?',
+'Rejoice always, pray instead of worrying, think about what is good, and find strength in Christ for every situation.|Paul learned to be content whether he had plenty or little (4:11–12).|Instead of worrying, Paul said to pray. What can we pray about?'
+],
+COL:[
+'Paul prays for them to grow and celebrates Christ as the image of God, the Creator of all things, and head of the church.||Jesus made everything. What is your favorite thing He made?',
+'Don’t be taken captive by empty ideas. In Christ we have everything, and our debt was nailed to the cross.||Jesus is enough. Why don’t we need anything else to be right with God?',
+'Set your minds on things above, put on compassion and love, and do everything in the name of Jesus.|Paul says to work at everything as if working for the Lord (3:23).|How can you do your chores for Jesus?',
+'Keep praying, speak graciously, and Paul sends greetings from his coworkers.|Luke is called the beloved doctor here (4:14).|Paul asked for prayer. Who can we pray for tonight?'
+],
+'1TH':[
+'Paul thanks God for their faith, love, and hope, and how word of their faith spread everywhere.||Their faith was talked about everywhere. How can our family’s faith encourage others?',
+'Paul reminds them he worked night and day so he wouldn’t be a burden while he shared the gospel.|Paul says he was gentle among them like a nursing mother (2:7).|How can we be gentle with others?',
+'Paul sent Timothy to strengthen them and is overjoyed by the good news of their faith.||Who encourages you in your faith?',
+'Live to please God, work quietly, and know that believers who have died will rise when Jesus returns.||How does Jesus’ return give us hope when someone dies?',
+'The day of the Lord will come like a thief, so stay alert, rejoice always, pray without ceasing, and give thanks in everything.||Paul said to give thanks in all circumstances. What can we thank God for today?'
+],
+'2TH':[
+'Paul encourages them in persecution, promising God will make things right when Jesus returns.||How can we stay faithful when others are unkind to us?',
+'The day of the Lord hasn’t come yet. Stand firm and hold on to what you were taught.||Why is it important to hold on to what the Bible says?',
+'Pray for the message to spread, don’t be idle, and don’t grow tired of doing good.||How can we keep doing good even when we’re tired?'
+],
+'1TI':[
+'Paul warns against false teaching and calls himself the worst of sinners, saved by Jesus’ mercy.||If God saved Paul, can He save anyone?',
+'Pray for everyone, including leaders, because God wants all people to be saved through the one mediator, Jesus.||Who are some leaders we should pray for?',
+'Qualifications for church leaders and deacons, and a short hymn about Jesus.||What makes someone a good leader?',
+'Train yourself in godliness, and don’t let anyone look down on you for being young. Set an example.|Timothy was young, so Paul tells him to set an example in speech, conduct, love, faith, and purity (4:12).|How can kids be an example to adults?',
+'Instructions for caring for widows, honoring elders, and treating others in the church like family.||How can we care for older people in our church?',
+'Godliness with contentment is great gain, and the love of money is a root of all kinds of evil. Fight the good fight of faith.||What does it mean to be content?'
+],
+'2TI':[
+'Paul encourages Timothy not to be ashamed and to fan into flame his gift, remembering the faith of his mother and grandmother.|Timothy’s mother Eunice and grandmother Lois are named (1:5).|Who passed faith down to you?',
+'Be strong in grace, endure like a soldier, an athlete, and a farmer, and handle God’s word rightly.||How can we be strong for Jesus like a soldier?',
+'Hard times will come, but all Scripture is breathed out by God and equips us for every good work.||Why is the Bible so important?',
+'Preach the word whether it’s convenient or not. Paul has fought the good fight and finished the race.|Paul asks Timothy to bring his cloak and his books (4:13).|Paul finished well. What does it mean to finish well?'
+],
+TIT:[
+'Paul tells Titus to appoint godly leaders in every town and to correct false teachers.||What does it mean to be trustworthy?',
+'Teach sound teaching to every age group, because God’s grace trains us to live godly lives.||How does God’s grace help us say no to wrong things?',
+'Be ready for every good work. God saved us not because of our good deeds but because of His mercy.||God was kind to us first. How can we be kind to others?'
+],
+PHM:[
+'Paul asks Philemon to welcome Onesimus back, no longer as a slave but as a dear brother, and offers to pay anything he owes.|Onesimus means useful, and Paul makes a pun on his name in verse 11.|Paul stood up for Onesimus. Who can you stand up for?'
+],
+HEB:[
+'God has spoken through His Son, who shows exactly what God is like and is far greater than the angels.||Jesus shows us what God is like. What do you learn about God from Jesus?',
+'Don’t drift away. Jesus became like us, tasted death for everyone, and helps us when we’re tempted.||Jesus was tempted too. How does that help us?',
+'Jesus is greater than Moses. Don’t harden your hearts like Israel did in the wilderness.||What does it mean to have a hard heart?',
+'A rest remains for God’s people. God’s word is living and active, and we can come to His throne with confidence.|God’s word is called sharper than any two-edged sword (4:12).|We can come to God with confidence. What do you want to bring to Him?',
+'Jesus is our great high priest, who learned obedience through suffering, and the readers need to grow up in their faith.||How can we grow up in our faith?',
+'Press on to maturity. God’s promise to Abraham is sure, and our hope is an anchor for the soul.||Hope is like an anchor. How does an anchor help a boat?',
+'Jesus is a priest like Melchizedek, and He lives forever to pray for us.|Melchizedek appears in Genesis 14 as a king and priest who blessed Abraham.|Jesus prays for us. How does that make you feel?',
+'Jesus brings a better covenant, the new covenant God promised through Jeremiah.|This chapter quotes Jeremiah 31, the longest Old Testament quotation in the New Testament.|What is a promise, and why do God’s promises matter?',
+'The earthly tabernacle was only a copy. Christ entered heaven itself with His own blood, once for all.||Jesus’ sacrifice was once for all. Why don’t we need any other sacrifice?',
+'Christ’s one sacrifice makes us holy, so draw near to God, hold on to hope, and keep meeting together.|Verses 24–25 tell believers not to give up meeting together.|Why is going to church together important?',
+'The hall of faith: Abel, Noah, Abraham, Moses, Rahab, and many others lived by faith.|Faith is described as the assurance of things hoped for (11:1).|Which person in this chapter would you most like to meet?',
+'Run the race with endurance, looking to Jesus, and accept God’s discipline as a loving Father’s training.|The great cloud of witnesses pictures a crowd cheering in a stadium (12:1).|How does God help us when we feel like giving up?',
+'Show hospitality, be content, and remember that Jesus Christ is the same yesterday, today, and forever.|Some people have welcomed angels without knowing it (13:2).|How can our family show hospitality?'
+],
+JAS:[
+'Count trials as joy, ask God for wisdom, and be doers of the word, not hearers only.||What is one thing from the Bible you can do this week, not just hear?',
+'Don’t play favorites with the rich. Faith without works is dead.||How can we treat everyone the same?',
+'The tongue is small but powerful, like a ship’s rudder or a spark. Wisdom from above is peaceful and gentle.|James compares the tongue to a tiny spark that can set a whole forest on fire (3:5).|Our words can help or hurt. How can we use kind words?',
+'Fights come from selfish desires. Draw near to God and He will draw near to you. Life is a mist.||What does it mean to draw near to God?',
+'Warnings to the rich, be patient like a farmer, and the prayer of a righteous person is powerful.|Elijah prayed and it didn’t rain for three and a half years (5:17).|What do we believe about the power of prayer?'
+],
+'1PE':[
+'Believers have a living hope through Jesus’ resurrection and an inheritance that can never fade, so be holy.||What is a living hope?',
+'Believers are living stones and God’s chosen people. Follow Jesus’ example when you suffer unfairly.||Jesus didn’t fight back when He was hurt. What can we learn from that?',
+'Instructions for wives and husbands, don’t repay evil for evil, and always be ready to explain your hope.||If someone asked why you love Jesus, what would you say?',
+'Don’t be surprised by suffering, love covers many sins, and use your gifts to serve one another.||How can we use what God gave us to serve others?',
+'Leaders shepherd the flock. Humble yourselves, cast your worries on God, and resist the devil.|Peter compares the devil to a roaring lion (5:8).|What worries can we give to God tonight?'
+],
+'2PE':[
+'God’s power gives us everything we need. Add goodness to your faith, and remember Scripture came from God through people.|Peter remembers being on the mountain when Jesus shone with glory (1:16–18).|How can we grow a little more like Jesus each day?',
+'False teachers will come, but God knows how to rescue the godly, as He did with Noah and Lot.||How can we tell if someone is teaching something wrong about God?',
+'People will mock, but the Lord is patient and doesn’t want anyone to perish. The day of the Lord will come.|Peter admits some things in Paul’s letters are hard to understand (3:16).|God is patient. How can we be patient with others?'
+],
+'1JN':[
+'God is light. If we confess our sins, He is faithful to forgive us.||What does it mean to confess our sins?',
+'Jesus speaks to the Father for us. People who know God keep His commands and love others. Don’t love the world.||How can you tell if someone really loves God?',
+'See how much the Father loves us, that we are called His children. Love with actions, not just words.||How can we love with actions, not just words?',
+'Test what you hear. God is love, we love because He loved us first, and perfect love drives out fear.||God loved us first. How does that change how we love?',
+'Whoever has the Son has life, and we can know for sure that we have eternal life.||How can we know we belong to God?'
+],
+'2JN':[
+'John urges a church to walk in truth and love and not to welcome teachers who deny Jesus came in the flesh.|It is one of the shortest books in the Bible, at just 13 verses.|How do truth and love go together?'
+],
+'3JN':[
+'John praises Gaius for welcoming traveling teachers, warns about proud Diotrephes, and commends Demetrius.|In the original Greek, it is the shortest book in the Bible.|Gaius helped people serving God. How can our family help missionaries or pastors?'
+],
+JUD:[
+'Jude urges believers to contend for the faith against false teachers, and ends praising God, who is able to keep us from stumbling.|Jude mentions the archangel Michael arguing with the devil over Moses’ body (verse 9).|God can keep us from stumbling. How does He help us?'
+],
+REV:[
+'John sees a vision of the risen Jesus in blazing glory, standing among seven golden lampstands.|Jesus calls Himself the Alpha and the Omega, the first and last letters of the Greek alphabet.|John fell down when he saw Jesus. What would you do if you saw Jesus?',
+'Letters to the churches in Ephesus, Smyrna, Pergamum, and Thyatira, with praise, warnings, and promises.|Jesus tells Ephesus they have left the love they had at first (2:4).|How can we keep loving Jesus with all our hearts?',
+'Letters to Sardis, Philadelphia, and Laodicea, and Jesus stands at the door and knocks.|Laodicea was known for lukewarm water, which fits Jesus’ warning (3:16).|Jesus knocks at the door of our hearts. How do we open the door?',
+'John sees God’s throne in heaven, surrounded by creatures and elders worshiping: holy, holy, holy.|A rainbow that looks like an emerald circles the throne (4:3).|What do you think worship in heaven sounds like?',
+'Only the Lamb who was slain is worthy to open the scroll, and all creation sings His praise.|Jesus is called both the Lion of the tribe of Judah and the Lamb (5:5–6).|Why is Jesus called both a Lion and a Lamb?',
+'The Lamb opens six seals, bringing conquest, war, famine, death, martyrs crying out, and the sky shaking.||Why do people need God when the world feels scary?',
+'God seals His servants, and a huge crowd from every nation stands before the throne.|The crowd is too big for anyone to count (7:9).|People from every nation will worship Jesus. Who might we meet in heaven?',
+'The seventh seal brings silence in heaven, then four trumpets sound judgments on the earth.|There is silence in heaven for about half an hour (8:1).|Why do you think heaven went silent?',
+'The fifth and sixth trumpets bring terrible plagues, yet people still refuse to turn from their sin.||Why do you think some people still won’t turn to God?',
+'A mighty angel gives John a little scroll to eat. It tastes sweet but turns bitter in his stomach.||God’s word can be sweet and hard. When is it hard to obey?',
+'Two witnesses prophesy, are killed, and rise again. The seventh trumpet announces that Christ will reign forever.||Jesus will reign forever. What does that mean for us?',
+'A woman, a child, and a dragon. Michael defeats the dragon, and believers conquer by the blood of the Lamb.||How do believers win against evil?',
+'A beast from the sea and another from the earth deceive the world and demand worship.|666 is called the number of the beast (13:18).|How can we stay loyal to Jesus when others don’t?',
+'The Lamb stands with His people on Mount Zion, angels announce the gospel and judgment, and the earth is harvested.||Angels announce the good news. How can we share it too?',
+'Those who overcame sing the song of Moses and the Lamb, and seven angels receive the last plagues.||What song would you sing to praise God?',
+'Seven bowls of God’s judgment are poured out, and the kings of the earth gather at Armageddon.||God will make every wrong thing right. Why is that good news?',
+'A woman called Babylon the great rides a scarlet beast, a picture of a world system set against God.||Why do people chase things that don’t last?',
+'Babylon falls, and kings and merchants mourn the loss of her wealth.||What lasts forever, and what doesn’t?',
+'Heaven celebrates the marriage supper of the Lamb, and Jesus rides out on a white horse as King of kings.|Jesus’ robe bears the name King of kings and Lord of lords (19:16).|Jesus is King of kings. What does it look like to follow our King?',
+'Satan is bound for a thousand years, then finally defeated forever, and the dead are judged.||Satan loses in the end. How does that give us courage?',
+'A new heaven and new earth: God lives with His people, and there is no more death, crying, or pain.|Each of the city’s gates is made from a single pearl (21:21).|There will be no more tears. What are you looking forward to?',
+'The river of life and the tree of life, and Jesus promises He is coming soon.|The tree of life, last seen in Genesis, returns at the end of Revelation.|Jesus said He is coming soon. How should we live while we wait?'
+],
+JHN:[
+['John opens with Jesus as the eternal Word who became flesh. John the Baptist calls Him the Lamb of God, and the first disciples begin to follow Him.','The opening words, “In the beginning,” echo Genesis 1:1 on purpose.','John the Baptist kept pointing people to Jesus. Who can you point to Jesus this week?'],
+['Jesus turns water into wine at a wedding in Cana, His first sign, and drives the money changers out of the temple.','The six stone jars held 20 to 30 gallons each, so Jesus made well over 100 gallons of wine.','Mary told the servants, “Do whatever he tells you.” What is Jesus asking you to do right now?'],
+['Nicodemus visits Jesus at night and learns he must be born again. This chapter includes John 3:16 and John the Baptist saying Jesus must increase while he decreases.','Nicodemus shows up again at the end of the Gospel, helping bury Jesus’ body (19:39).','Where in your life does Jesus need to become bigger and you smaller?'],
+['Jesus talks with a Samaritan woman at a well and offers her living water. Many in her town believe, and Jesus heals an official’s son from miles away.','Jews usually avoided Samaritans, so Jesus talking with a Samaritan woman broke two social barriers at once.','Who is someone outside your usual group that Jesus might want you to be kind to?'],
+['Jesus heals a man who had been disabled for 38 years at the pool of Bethesda, then explains His authority as the Son sent by the Father.','Archaeologists have uncovered the pool of Bethesda in Jerusalem, matching John’s description of five covered porches.','Jesus asked the man, “Do you want to be healed?” What do you need to ask Jesus for?'],
+['Jesus feeds 5,000 with five loaves and two fish, walks on water, and teaches that He is the bread of life. Many walk away, but Peter says only Jesus has the words of eternal life.','Besides the resurrection, feeding the 5,000 is the only miracle recorded in all four Gospels.','When following Jesus is hard, what keeps you from walking away?'],
+['At the Feast of Booths, crowds argue about who Jesus is. On the last day He stands and invites anyone who is thirsty to come to Him and drink.','At this point even Jesus’ own brothers didn’t believe in Him (7:5).','Jesus invited thirsty people to come to Him. What do you need from Him today?'],
+['Jesus calls Himself the light of the world, says the truth will set people free, and declares, “Before Abraham was, I am.”','The story of the woman caught in adultery (7:53–8:11) isn’t in the earliest manuscripts, which is why many Bibles set it apart in brackets.','Jesus is the light of the world. How can you shine His light at school or at work?'],
+['Jesus heals a man born blind. The religious leaders question him and throw him out, but the man comes to believe in Jesus.','Jesus sent the man to wash in the pool of Siloam, which was rediscovered in Jerusalem in 2004.','The man said, “I was blind, now I see.” What has Jesus done in your life?'],
+['Jesus is the good shepherd who knows His sheep by name and lays down His life for them. He is also the door through which they find life.','Shepherds sometimes slept across the opening of the sheep pen, so they were literally the door.','How has Jesus taken care of you like a shepherd?'],
+['Lazarus dies, Jesus weeps with his sisters, and then raises him after four days in the tomb, saying, “I am the resurrection and the life.”','“Jesus wept” (11:35) is the shortest verse in most English Bibles.','Jesus cried with His friends even though He knew He would raise Lazarus. What does that tell you about how He feels when you are sad?'],
+['Mary pours expensive perfume on Jesus’ feet, crowds welcome Him into Jerusalem on a donkey, and Jesus says a grain of wheat must die to bear fruit.','Mary’s perfume was worth 300 denarii, about a year’s wages (12:5).','Mary gave Jesus her very best. What is something you can give Him this week?'],
+['At the Last Supper, Jesus washes His disciples’ feet, predicts Judas’s betrayal and Peter’s denial, and gives a new command: love one another as I have loved you.','Washing feet was normally the job of the lowest servant in the house.','Jesus served His friends. How can you serve someone in our family this week?'],
+['Jesus comforts His disciples. He is preparing a place for them, He is the way, the truth, and the life, and He will send the Holy Spirit as their Helper.','The word translated “Helper” means someone called to your side, like a lawyer who stands up for you.','Jesus said, “Let not your hearts be troubled.” What is worrying you right now?'],
+['Jesus is the true vine and His followers are the branches. Staying connected to Him produces fruit, and He calls them His friends.','This chapter is where this app gets its name: “Abide in me, and I in you” (15:4).','A branch has to stay connected to the vine. What helps you stay close to Jesus?'],
+['Jesus explains the Spirit’s work, warns of hard times ahead, and promises their sorrow will turn to joy. He tells them to take heart, because He has overcome the world.','Jesus compares the disciples’ coming grief to a mother in labor whose pain turns to joy when her baby is born (16:21).','Jesus said we would have trouble but He has overcome the world. What trouble can we trust Him with?'],
+['Jesus prays for Himself, for His disciples, and for everyone who will believe in Him later, asking that they would all be one.','In verse 20, Jesus prays for people who will believe through the disciples’ message. That includes us today.','Jesus prayed for us before we were born. What would you like to pray for someone else tonight?'],
+['Jesus is arrested in a garden, questioned by the high priest, denied three times by Peter, and brought before Pilate, who asks, “What is truth?”','Only John tells us the name of the servant whose ear Peter cut off: Malchus (18:10).','Peter was scared to say he knew Jesus. When is it hard for you to stand up for Jesus?'],
+['Pilate hands Jesus over to be crucified. Jesus says, “It is finished,” dies, and is buried by Joseph of Arimathea and Nicodemus.','The sign on the cross was written in Aramaic, Latin, and Greek so everyone could read it (19:20).','Jesus said, “It is finished.” What did Jesus finish for us on the cross?'],
+['Mary Magdalene finds the tomb empty and meets the risen Jesus. He appears to His disciples, and Thomas, who doubted, says, “My Lord and my God!”','Verse 31 tells us exactly why John wrote his Gospel: so that we would believe and have life in Jesus’ name.','Thomas had questions before he believed. What questions do you have about Jesus?'],
+['By the Sea of Galilee, Jesus gives the disciples a huge catch of fish, cooks them breakfast, and restores Peter by asking him three times, “Do you love me?”','The disciples counted exactly 153 large fish, and the net didn’t tear (21:11).','Jesus forgave Peter and gave him a fresh start. Is there someone you need to forgive?']
+]
+};
+function ewLink(code,ch){const n=BMAP[code].name.toLowerCase().replace(/^psalms$/,'psalm').replace(/\s+/g,'-');return 'https://enduringword.com/bible-commentary/'+n+'-'+ch+'/';}
+function bpLink(code){return 'https://www.youtube.com/results?search_query='+encodeURIComponent('BibleProject '+BMAP[code].name+' overview');}
+function chNote(code,ch){const c=CH[code],r=c&&c[ch-1];if(!r)return null;return Array.isArray(r)?r:r.split('|');}
+function vIntro(code){
+  const b=BMAP[code],it=INTRO[code];if(!it)return'';
+  return '<div class="card intro"><div class="ctx">Written by: '+it[0]+'</div><p class="sum">'+it[1]+'</p>'+
+    '<div class="fact"><strong>Fun fact</strong><p>'+it[2]+'</p></div>'+
+    '<div class="golinks"><a href="'+bpLink(code)+'" target="_blank" rel="noopener">Watch the BibleProject overview of '+b.name+'</a></div></div>';
+}
+function vAbout(code,ch){
+  const b=BMAP[code],n=chNote(code,ch),it=INTRO[code];
+  const body=n?'<p class="sum">'+n[0]+'</p>'+(n[1]?'<div class="fact"><strong>Fun fact</strong><p>'+n[1]+'</p></div>':''):
+    (it?'<p class="sum">'+it[1]+'</p><div class="fact"><strong>About '+b.name+'</strong><p>'+it[2]+'</p></div>':'');
+  return '<section class="section"><h2>About '+b.name+' '+ch+'</h2>'+body+
+    '<div class="golinks"><a href="'+ewLink(code,ch)+'" target="_blank" rel="noopener">Read the commentary on '+b.name+' '+ch+'</a>'+
+    '<a href="'+bpLink(code)+'" target="_blank" rel="noopener">Watch the BibleProject overview of '+b.name+'</a></div></section>';
+}
+
+// ── collapsible sections ──
+function fold(id,html,def){
+  const m=html.match(/^<section class="section( fam)?"><h2>([\s\S]*?)<\/h2>([\s\S]*)<\/section>$/);
+  if(!m)return html;
+  const F=U.fold||(U.fold={}),open=F[id]!==undefined?F[id]:!!def;
+  return '<details class="section fold'+(m[1]||'')+'" data-fold="'+id+'"'+(open?' open':'')+'><summary><h2>'+m[2]+'</h2></summary>'+m[3]+'</details>';
+}
+
+// ── in-app reader ──
+function fmtESV(t){return esc(String(t).trim()).split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\[(\d+)\]/g,'<sup>$1</sup>').replace(/\s+/g,' ').trim()+'</p>').join('');}
+function openReader(code,ch){
+  if(!BMAP[code]||!ch)return;
+  const my={code,ch,st:'load'};U.reader=my;render();toTop();
+  const key=esvKey(),q=BMAP[code].name+' '+ch;
+  const p=key?
+    fetch('https://api.esv.org/v3/passage/text/?q='+encodeURIComponent(q)+'&include-headings=false&include-footnotes=false&include-short-copyright=false&include-passage-references=false&include-verse-numbers=true&include-first-verse-numbers=true',{headers:{Authorization:'Token '+key}})
+      .then(r=>r.ok?r.json():Promise.reject()).then(j=>{const t=(j.passages||[])[0];if(!t)throw 0;return{src:'ESV',html:fmtESV(t)};})
+    :fetch('https://bible-api.com/'+encodeURIComponent(q)+'?translation='+(S.ver==='KJV'?'kjv':'web'))
+      .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.verses||!j.verses.length)throw 0;return{src:(j.translation_name||'World English Bible')+'. Add your ESV key in the Bible tab to read the ESV.',html:'<p>'+j.verses.map(v=>'<sup>'+v.verse+'</sup>'+esc(String(v.text).trim())).join(' ')+'</p>'};});
+  p.then(res=>{if(U.reader!==my)return;Object.assign(my,{st:'ok'},res);if(!editing())render();})
+   .catch(()=>{if(U.reader!==my)return;my.st='err';render();});
+}
+function reToday(c,ch){const r=S.re[reKey(c,ch)];return !!(r&&r[today()]);}
+function vReader(){
+  const r=U.reader,b=BMAP[r.code],ref=b.name+' '+r.ch,rd=isRead(r.code,r.ch),nx=r.ch<b.n?r.ch+1:null;
+  let body;
+  if(r.st==='load')body='<p class="note">Loading '+ref+'…</p>';
+  else if(r.st==='err')body='<p class="note">Couldn’t load the text'+(SYNC?'. Check your connection and try again.':'. In-app reading works once Abide is on your GitHub site.')+'</p>';
+  else body='<div class="scripture">'+r.html+'</div>';
+  const tm=(T.end||T.left)?'<div class="minitimer"><span class="tclk">'+fmtClock(T.end?T.end-Date.now():T.left)+'</span> left'+(T.left?', paused':'')+'</div>':(T.done?'<div class="minitimer">Time’s up</div>':'');
+  let au;
+  if(AUDS.ref===ref&&AUDS.st==='ok')au='<button class="btn ghost" data-a="aud">'+(AUD.paused?'Play':'Pause')+'</button><button class="btn ghost" data-a="aback">Back 15s</button><span class="audpos">'+audPos()+'</span>';
+  else if(AUDS.ref===ref&&AUDS.st==='load')au='<span class="note" style="margin:0">Loading audio…</span>';
+  else au='<button class="btn ghost" data-a="aud">Listen</button>'+
+    (AUDS.ref===ref&&AUDS.st==='err'?'<span class="note" style="margin:0">Couldn’t load the audio.</span>':AUDS.ref===ref&&AUDS.st==='nokey'?'<span class="note" style="margin:0">Add your ESV key in the Bible tab to listen.</span>':'');
+  const firstToday=rd&&S.read[r.code]['c'+r.ch]===today();
+  const nextBtn=nx?'<button class="btn primary" data-a="read" data-p="'+r.code+'.'+nx+'">Next: '+b.name+' '+nx+'</button>':'';
+  const done=!rd?'<div class="actions"><button class="btn primary" data-a="rmark">Mark '+ref+' read</button></div>':
+    '<div class="actions">'+(firstToday||reToday(r.code,r.ch)?'<div class="btn gilt">Read today ✓</div>':'<button class="btn ghost" data-a="rre">Log a re-read</button>')+nextBtn+'</div>';
+  return '<div class="rtop"><button class="back" data-a="rclose">‹ Done</button>'+tm+'</div>'+
+    '<h2 class="title">'+ref+'</h2>'+(r.src?'<div class="ctx">'+esc(r.src)+'</div>':'')+
+    '<div class="aurow">'+au+'</div>'+body+done+
+    '<div class="actions"><button class="btn ghost" data-a="newEntry" data-p="'+esc(ref)+'">Write a SOAP entry</button></div>'+
+    '<p class="note"><a href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener" style="color:var(--accent)">Open '+ref+' in YouVersion</a></p>'+
+    (r.src==='ESV'||AUDS.ref===ref?esvNote():'');
+}
+
+// ── ESV audio ──
+const AUD=new Audio();
+const AUDS={ref:null,st:null,url:null};
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+function safePlay(){try{const pr=AUD.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}}
+function audPos(){const c=AUD.currentTime||0,d=AUD.duration;return fmtClock(c*1000)+(isFinite(d)&&d>1?' / '+fmtClock(d*1000):'');}
+['play','pause','ended'].forEach(ev=>AUD.addEventListener(ev,()=>{if(U.reader&&U.synced&&!editing())render();}));
+AUD.addEventListener('timeupdate',()=>{const el=document.querySelector('.audpos');if(el)el.textContent=audPos();});
+function playAudio(){
+  const r=U.reader;if(!r)return;
+  const key=esvKey(),ref=BMAP[r.code].name+' '+r.ch;
+  AUDS.ref=ref;
+  if(!key){AUDS.st='nokey';render();return;}
+  AUD.src=SILENT;safePlay();
+  AUDS.st='load';render();
+  fetch('https://api.esv.org/v3/passage/audio/?q='+encodeURIComponent(ref),{headers:{Authorization:'Token '+key}})
+    .then(x=>x.ok?x.blob():Promise.reject())
+    .then(bl=>{if(AUDS.ref!==ref)return;if(AUDS.url)URL.revokeObjectURL(AUDS.url);AUDS.url=URL.createObjectURL(bl);AUD.src=AUDS.url;AUDS.st='ok';safePlay();render();})
+    .catch(()=>{if(AUDS.ref===ref){AUDS.st='err';render();}});
+}
+
+// ── sharing ──
+function share(text){
+  if(navigator.share){navigator.share({text}).catch(()=>{});return;}
+  const done=()=>{U.toast='Copied. Paste it into a message.';render();setTimeout(()=>{U.toast=null;render();},2200);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(()=>{});
+}
+
+function vHeader(){
+  const s=streak();
+  const sub=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  return '<header><h1>Abide</h1><div class="sub">'+sub+'</div>'+
+    '<div class="ribbon" aria-label="'+s+' week streak"><div class="n">'+s+'</div><div class="l">'+(s===1?'week':'weeks')+'</div></div></header>';
+}
+
+function vToday(){
+  const c=S.cur,b=BMAP[c],nx=nextCh(c),cnt=countRead(c);
+  let hero;
+  if(totalRead()>=TOTAL){hero=vComplete();}
+  else if(nx){
+    hero='<section class="hero">'+
+      '<div class="ref">'+b.name+' '+nx+'</div>'+
+      '<div class="ctx">Chapter '+nx+' of '+b.n+(cnt?', '+cnt+' read so far':'')+'</div>'+
+      '<div class="bar"><i style="width:'+(cnt/b.n*100)+'%"></i></div>'+
+      '<div class="actions"><button class="btn primary" data-a="read" data-p="'+c+'.'+nx+'">Read now</button>'+
+      '<button class="btn ghost" data-a="markNext">Mark as read</button></div>'+
+      '<button class="link" data-a="tab" data-p="bible">Change book</button></section>';
+  }else{
+    const nb=nextBook(b.i)||'GEN';
+    hero='<section class="hero"><div class="ref">'+b.name+' finished</div>'+
+      '<div class="ctx">All '+b.n+' chapters read.</div><div class="bar"><i style="width:100%"></i></div>'+
+      '<div class="actions"><button class="btn primary" data-a="setCur" data-p="'+nb+'">Start '+BMAP[nb].name+'</button>'+
+      '<button class="btn ghost" data-a="tab" data-p="bible">Pick another book</button></div></section>';
+  }
+
+  const ws=weekStart(new Date()),tk=today();
+  let wk='',wc=0;
+  for(let i=0;i<7;i++){
+    const d=new Date(ws);d.setDate(ws.getDate()+i);const k=dk(d),on=!!S.days[k];if(on)wc++;
+    const goal=GOAL_DAYS.includes(d.getDay());
+    wk+='<div class="day'+(goal?' goal':'')+'"><div class="dot'+(on?' on':'')+(k===tk?' today':'')+(goal&&!on?' target':'')+'">'+(on?'✓':d.getDate())+'</div>'+'SMTWTFS'[d.getDay()]+'</div>';
+  }
+  const s=streak(),lg=longest(),need=Math.max(0,GOAL-wc);
+  let msg=(wc>=GOAL?'Goal met this week. ':wc+' of '+GOAL+' this week. ')+
+    (s?s+(s===1?' week':' weeks in a row')+' at 3 or more. Longest: '+lg+'.':'Read 3 days this week to start a streak.');
+
+  const rt=readToday();
+  const todayEntry=entries().find(e=>e.date===today());
+  const suggestRef=rt.length?rt[rt.length-1]:(nx?b.name+' '+nx:'');
+  const journalBtn=todayEntry
+    ?'<button class="btn gilt" data-a="open" data-p="'+todayEntry.id+'">Open today’s entry</button>'
+    :'<button class="btn gilt" data-a="newEntry" data-p="'+esc(suggestRef)+'">Write a SOAP entry'+(rt.length?' on '+esc(suggestRef):'')+'</button>';
+
+  const daysLeft=7-((new Date().getDay()+6)%7);
+  const with_=nx?' with '+b.name+' '+nx:'';
+  let nudge='';
+  if(wc<GOAL&&!S.days[tk]){
+    let h='',t='';
+    if(need>daysLeft){h='This week’s goal is out of reach.';t='Reading today still counts. Take '+S.timer+' minutes'+with_+'.';}
+    else if(need===daysLeft){h='You need '+need+' more this week.';t=(daysLeft===1?'Today is the last day.':'That’s every day left, starting today.')+' Take '+S.timer+' minutes'+with_+'.';}
+    else if(GOAL_DAYS.includes(new Date().getDay())){h='Today is a reading day.';t=wc+' of '+GOAL+' done this week. Take '+S.timer+' minutes'+with_+'.';}
+    if(h)nudge='<div class="nudge"><strong>'+h+'</strong><p>'+t+'</p></div>';
+  }
+  const ctx=todayCtx(),evening=new Date().getHours()>=17,fam=vFamily(ctx),mem=vMemToday(ctx);
+  const todaySec='<section class="section"><h2>Today’s reading</h2>'+
+      (rt.length?'<div class="chips">'+rt.map(r=>'<span class="chip">'+r+'</span>').join('')+'</div>':'<p class="note">Nothing read yet today.</p>')+
+      '<div class="actions">'+journalBtn+'</div></section>';
+  return nudge+hero+
+    '<section class="section"><div class="week" style="margin-top:0">'+wk+'</div><p class="note">'+msg+'</p></section>'+
+    (evening?fold('fam',fam,true):'')+
+    fold('timer',vTimer(),!!(T.end||T.left||T.done))+
+    (nx?fold('about',vAbout(c,nx)):'')+
+    fold('today',todaySec)+
+    (mem?fold('mem',mem,dueIds().length>0):'')+
+    (evening?'':fold('fam',fam));
+}
+
+function vBible(){
+  if(U.book)return vBook();
+  const t=totalRead(),nt=U.test==='nt';
+  const list=BOOKS.filter(b=>BMAP[b[0]].nt===nt).map(b=>{
+    const c=b[0],cnt=countRead(c),done=cnt===b[2];
+    return '<button class="row" data-a="book" data-p="'+c+'"><span class="nm">'+(S.cur===c?'<span class="mark" aria-label="Current book"></span>':'')+b[1]+(done?'<span class="ok">✓</span>':'')+'</span>'+
+      '<span class="mini"><span class="bar" style="display:block"><i style="width:'+(cnt/b[2]*100)+'%"></i></span></span>'+
+      '<span class="ct">'+cnt+'/'+b[2]+'</span></button>';
+  }).join('');
+  const opts=Object.keys(VERS).map(v=>'<option'+(v===S.ver?' selected':'')+'>'+v+'</option>').join('');
+  return '<div class="total" style="padding-top:12px"><div class="big">'+t.toLocaleString()+' <span>of 1,189 chapters</span></div>'+
+      '<div class="bar"><i style="width:'+(t/TOTAL*100)+'%"></i></div><p class="note">'+(t/TOTAL*100).toFixed(1)+'% of the whole Bible</p></div>'+
+    '<div class="seg"><button data-a="test" data-p="ot" class="'+(!nt?'on':'')+'">Old Testament</button><button data-a="test" data-p="nt" class="'+(nt?'on':'')+'">New Testament</button></div>'+
+    '<label class="ver">Translation for reading links<select data-a="ver">'+opts+'</select></label>'+
+    (esvKey()?'<div class="ver"><span>ESV verse auto-fill is on</span><button class="link" style="margin:0" data-a="esvoff">Remove key</button></div>':
+      '<div class="ver" style="flex-wrap:wrap;gap:8px"><span>ESV verse auto-fill</span><span style="display:flex;gap:8px;width:100%"><input class="t" id="esvk" placeholder="Paste your ESV API key" autocomplete="off" style="margin:0"><button class="btn primary" style="flex:0 0 auto;padding:10px 16px" data-a="esvsave">Save</button></span><span class="note" style="margin:0">Get a free key at <a href="https://api.esv.org" target="_blank" rel="noopener">api.esv.org</a>. It’s saved on this phone only.</span></div>')+list;
+}
+
+function vBook(){
+  const b=BMAP[U.book],cnt=countRead(b.code),nx=nextCh(b.code);
+  let grid='';
+  for(let i=1;i<=b.n;i++){
+    const on=isRead(b.code,i);
+    grid+='<button class="ch'+(on?' on':'')+(i===nx?' next':'')+(on&&i===U.chSel?' sel':'')+'" data-a="ch" data-p="'+i+'" aria-label="Chapter '+i+(on?', read':'')+'">'+i+'</button>';
+  }
+  const cur=S.cur===b.code,sel=(U.chSel&&isRead(b.code,U.chSel))?U.chSel:null,rc=sel?reCount(b.code,sel):0;
+  return '<button class="back" data-a="back">‹ All books</button>'+
+    '<h2 class="title">'+b.name+'</h2><div class="ctx">'+cnt+' of '+b.n+' chapters read</div>'+
+    '<div class="bar"><i style="width:'+(cnt/b.n*100)+'%"></i></div>'+
+    vIntro(b.code)+'<div class="actions">'+(cur?'<div class="btn gilt">Your current book</div>':'<button class="btn primary" data-a="setCur" data-p="'+b.code+'">Make this my current book</button>')+
+      (nx?'<button class="btn ghost" data-a="read" data-p="'+b.code+'.'+nx+'">Read chapter '+nx+'</button>':'')+'</div>'+
+    '<p class="note" style="margin-top:18px">Tap a chapter to mark it read. Tap a read chapter to read it again or undo it.</p>'+
+    (sel?'<div class="confirm"><strong>'+b.name+' '+sel+'</strong><p class="note">First read '+fmtDate(S.read[b.code]['c'+sel])+(rc?', plus '+rc+(rc===1?' re-read':' re-reads'):'')+'.</p>'+
+      '<div class="actions"><button class="btn ghost" data-a="read" data-p="'+b.code+'.'+sel+'">Read it again</button><button class="btn primary" data-a="chre">Log a re-read</button></div>'+
+      '<div class="actions"><button class="btn ghost" data-a="chun">Mark unread</button><button class="btn ghost" data-a="chx">Close</button></div></div>':'')+
+    '<div class="grid">'+grid+'</div>';
+}
+
+function vJournal(){
+  if(U.draft)return vForm();
+  if(U.open&&S.journal[U.open])return vEntry();
+  const es=entries();
+  const list=es.length?es.map(e=>{
+    const ex=e.s||e.a||e.o||e.p||'';
+    return '<button class="entry" data-a="open" data-p="'+e.id+'"><div class="d">'+fmtDate(e.date)+'</div>'+
+      '<div class="r">'+(esc(e.ref)||'Untitled entry')+'</div>'+(ex?'<div class="x">'+esc(ex)+'</div>':'')+'</button>';
+  }).join(''):'<p class="empty">No entries yet. After you read, write down the verse that stood out and one thing you’ll do about it.</p>';
+  return '<div style="display:flex;align-items:baseline;justify-content:space-between;padding-top:12px"><h2>Journal</h2><span class="ctx">'+es.length+(es.length===1?' entry':' entries')+'</span></div>'+
+    '<div class="actions"><button class="btn primary" data-a="newEntry" data-p="">New entry</button></div>'+list;
+}
+
+function vForm(){
+  const d=U.draft,existing=d.id&&S.journal[d.id];
+  return '<button class="back" data-a="cancelDraft">‹ '+(existing?'Back':'Cancel')+'</button>'+
+    '<h2 class="title">'+(existing?'Edit entry':'New entry')+'</h2>'+
+    '<div class="two"><label>Date<input type="date" class="t" data-f="date" value="'+esc(d.date)+'" max="'+today()+'"></label>'+
+    '<label>Passage<input class="t" data-f="ref" value="'+esc(d.ref)+'" placeholder="John 15:4-5" autocomplete="off"></label></div>'+
+    SOAP.map(f=>'<div class="field"><div class="letter" aria-hidden="true">'+f[1][0]+'</div><div><label for="f-'+f[0]+'">'+f[1]+'</label>'+
+      '<textarea id="f-'+f[0]+'" data-f="'+f[0]+'" placeholder="'+f[2]+'">'+esc(d[f[0]])+'</textarea></div></div>').join('')+
+    '<div class="actions"><button class="btn primary" data-a="saveDraft">Save entry</button></div>';
+}
+
+function vEntry(){
+  const e=Object.assign({id:U.open},S.journal[U.open]);
+  const secs=SOAP.filter(f=>(e[f[0]]||'').trim()).map(f=>
+    '<div class="field"><div class="letter" aria-hidden="true">'+f[1][0]+'</div><div><label>'+f[1]+'</label><div class="body">'+esc(e[f[0]])+'</div></div></div>').join('');
+  return '<button class="back" data-a="closeEntry">‹ Journal</button>'+
+    '<div class="ctx">'+fmtDate(e.date,true)+'</div><h2 class="title">'+(esc(e.ref)||'Untitled entry')+'</h2>'+
+    (secs||'<p class="empty">This entry is empty.</p>')+
+    (e.s&&e.s.trim()?'<div class="actions"><button class="btn gilt" data-a="vfromentry" data-p="'+e.id+'">Memorize this verse</button></div>':'')+
+    '<div class="actions"><button class="btn ghost" data-a="shareEntry" data-p="'+e.id+'">Share</button><button class="btn primary" data-a="editEntry" data-p="'+e.id+'">Edit</button>'+
+    '<button class="btn ghost" data-a="askDel">Delete</button></div>'+
+    (U.del?'<div class="confirm"><strong>Delete this entry?</strong><p class="note">This can’t be undone.</p>'+
+      '<div class="actions"><button class="btn ghost" data-a="noDel">Keep it</button><button class="btn primary" data-a="doDel">Delete entry</button></div></div>':'');
+}
+
+function vNav(){
+  const ic={
+    today:'<svg viewBox="0 0 24 24"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 4v3M4.9 8.9l2 2M19.1 8.9l-2 2"/></svg>',
+    bible:'<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M12 6.5v5M9.8 8.5h4.4"/></svg>',
+    journal:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+    verses:'<svg viewBox="0 0 24 24"><rect x="4" y="7" width="13" height="13" rx="2"/><path d="M8 4h10a2 2 0 0 1 2 2v10"/></svg>',
+    progress:'<svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10M3 20h18"/></svg>'
+  };
+  const t=[['today','Today'],['bible','Bible'],['journal','Journal'],['verses','Verses'],['progress','Progress']];
+  return '<nav>'+t.map(x=>'<button data-a="tab" data-p="'+x[0]+'" class="'+(U.tab===x[0]?'on':'')+'" aria-current="'+(U.tab===x[0]?'page':'false')+'">'+ic[x[0]]+x[1]+'</button>').join('')+'</nav>';
+}
+
+function render(){
+  const r=document.getElementById('app');
+  if(!U.synced){r.innerHTML='<div class="loading"><div class="serif">Abide</div><p>Loading your reading…</p></div>';return;}
+  const body=U.reader?vReader():(U.tab==='today'?vToday():U.tab==='bible'?vBible():U.tab==='verses'?vVerses():U.tab==='progress'?vProgress()+vAccount():vJournal());
+  r.innerHTML=vHeader()+'<main>'+body+'</main>'+vNav()+(U.toast?'<div class="toast" role="status">'+esc(U.toast)+'</div>':'');
+}
+function editing(){const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')&&a.closest('#app');}
+function toTop(){window.scrollTo(0,0);}
+
+// ── events ──────────────────────────────────
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el||el.tagName==='SELECT')return;
+  const a=el.dataset.a,p=el.dataset.p;
+  if(a==='tab'){U.tab=p;U.book=null;U.open=null;U.del=false;U.reader=null;render();toTop();}
+  else if(a==='read'){const i=p.lastIndexOf('.');openReader(p.slice(0,i),+p.slice(i+1));}
+  else if(a==='rclose'){U.reader=null;render();toTop();}
+  else if(a==='rmark'){const r=U.reader;commit(()=>setRead(r.code,r.ch,true));}
+  else if(a==='rre'){const r=U.reader;commit(()=>logReread(r.code,r.ch));}
+  else if(a==='aud'){const r=U.reader,ref=r&&BMAP[r.code].name+' '+r.ch;if(AUDS.ref===ref&&AUDS.st==='ok'){if(AUD.paused)safePlay();else AUD.pause();}else playAudio();}
+  else if(a==='aback'){AUD.currentTime=Math.max(0,(AUD.currentTime||0)-15);}
+  else if(a==='shareEntry'){const e=S.journal[p];if(e)share([e.ref,e.s&&e.s.trim()?'“'+e.s.trim()+'”':'',e.a&&e.a.trim()?'What I’m taking from it: '+e.a.trim():''].filter(Boolean).join('\n\n'));}
+  else if(a==='shareVerse'){const v=S.verses[p];if(v)share(v.ref+(v.src==='ESV'?' (ESV)':'')+'\n\n'+v.text);}
+  else if(a==='markNext'){const n=nextCh(S.cur);if(n)commit(()=>setRead(S.cur,n,true));}
+  else if(a==='setCur'){S.cur=p;U.test=BMAP[p].nt?'nt':'ot';U.tab='today';U.book=null;persist();render();toTop();}
+  else if(a==='test'){U.test=p;render();}
+  else if(a==='book'){U.book=p;U.chSel=null;render();toTop();}
+  else if(a==='back'){U.book=null;render();toTop();}
+  else if(a==='ch'){const n=+p;if(isRead(U.book,n)){U.chSel=U.chSel===n?null:n;render();}else{U.chSel=null;commit(()=>setRead(U.book,n,true));}}
+  else if(a==='chre'){const n=U.chSel;U.chSel=null;if(n)commit(()=>logReread(U.book,n));}
+  else if(a==='chun'){const n=U.chSel;U.chSel=null;if(n)commit(()=>setRead(U.book,n,false));}
+  else if(a==='chx'){U.chSel=null;render();}
+  else if(a==='again'){U.again=true;render();}
+  else if(a==='againno'){U.again=false;render();}
+  else if(a==='againyes'){U.again=false;commit(st=>{const sp=readSpan();st.passes['p'+Date.now()]={start:sp.start,end:sp.end,chapters:totalRead()};st.read={};st.cur='GEN';});toTop();}
+  else if(a==='newEntry'){U.draft={id:null,date:today(),ref:p||'',s:'',o:'',a:'',p:''};U.tab='journal';U.open=null;U.reader=null;render();toTop();}
+  else if(a==='editEntry'){U.draft=Object.assign({s:'',o:'',a:'',p:'',ref:''},S.journal[p],{id:p});U.del=false;render();toTop();}
+  else if(a==='cancelDraft'){U.draft=null;render();toTop();}
+  else if(a==='saveDraft'){
+    const d=U.draft;
+    if(!(d.ref+d.s+d.o+d.a+d.p).trim())return;
+    const isNew=!d.id,id=d.id||('j'+Date.now()),date=d.date||today();
+    U.draft=null;U.open=id;U.del=false;
+    commit(st=>{
+      st.journal[id]={date,ref:d.ref.trim(),s:d.s,o:d.o,a:d.a,p:d.p,updated:Date.now()};
+      if(isNew&&date===today())st.days[today()]=true;
+    });
+    toTop();
+  }
+  else if(a==='tmin'){const m=+p;commit(st=>{st.timer=m;});}
+  else if(a==='tstart'){unlockAudio();T={end:Date.now()+S.timer*60000,left:null,done:false};saveT();render();}
+  else if(a==='tpause'){T.left=Math.max(0,T.end-Date.now());T.end=null;saveT();render();}
+  else if(a==='tresume'){unlockAudio();T.end=Date.now()+T.left;T.left=null;saveT();render();}
+  else if(a==='treset'){T={end:null,left:null,done:false};saveT();render();}
+  else if(a==='tdone'){const n=nextCh(S.cur);T={end:null,left:null,done:false};saveT();if(p==='mark'&&n)commit(()=>setRead(S.cur,n,true));else render();}
+  else if(a==='vnew'){U.vdraft={ref:'',text:''};U.rev=null;U.revDone=false;U.tab='verses';render();toTop();}
+  else if(a==='vtoday'){const c=todayCtx();U.vdraft={ref:(c.entry&&c.entry.ref)||(c.last?BMAP[c.last.code].name+' '+c.last.ch+':':''),text:(c.entry&&c.entry.s)||''};U.rev=null;U.tab='verses';render();toTop();}
+  else if(a==='vfromentry'){const j=S.journal[p];U.vdraft={ref:j.ref||'',text:j.s||''};U.rev=null;U.tab='verses';render();toTop();}
+  else if(a==='vcancel'){U.vdraft=null;render();}
+  else if(a==='vsave'){
+    const d=U.vdraft;if(!d.ref.trim()||!d.text.trim())return;
+    const id='v'+Date.now();U.vdraft=null;U.revDone=false;
+    commit(st=>{st.verses[id]={ref:d.ref.trim(),text:d.text.trim(),src:d.src||'',added:today(),box:0,due:today()};});toTop();
+  }
+  else if(a==='vreview'){const ids=dueIds();if(ids.length){U.rev={ids,i:0,stage:0};U.revDone=false;U.vdraft=null;U.tab='verses';render();toTop();}}
+  else if(a==='vone'){U.rev={ids:[p],i:0,stage:0};U.revDone=false;render();toTop();}
+  else if(a==='vhint'){U.rev.stage=1;render();}
+  else if(a==='vshow'){U.rev.stage=2;render();}
+  else if(a==='vgrade'){
+    const r=U.rev,id=r.ids[r.i],v=S.verses[id];
+    const box=p==='good'?Math.min((v.box||0)+1,5):0;
+    r.i++;r.stage=0;r.del=false;
+    if(r.i>=r.ids.length){U.rev=null;U.revDone=r.ids.length>1;}
+    commit(st=>{st.verses[id]=Object.assign({},v,{box,due:addDays(today(),p==='good'?INT[box]:1)});});
+  }
+  else if(a==='vexit'){U.rev=null;render();}
+  else if(a==='vdel'){U.rev.del=true;render();}
+  else if(a==='vdelno'){U.rev.del=false;render();}
+  else if(a==='vdelyes'){
+    const r=U.rev,id=r.ids[r.i];r.ids.splice(r.i,1);r.del=false;r.stage=0;
+    if(r.i>=r.ids.length)U.rev=null;
+    commit(st=>{delete st.verses[id];});
+  }
+  else if(a==='famdone'){commit(st=>{st.fam[today()]=true;});}
+  else if(a==='vlookup'){lookup(true);}
+  else if(a==='pbook'){U.tab='bible';U.book=p;render();toTop();}
+  else if(a==='esvsave'){const el=document.getElementById('esvk'),v=el?el.value.trim():'';if(v){try{localStorage.setItem('abide_esv',v);}catch(x){}}render();}
+  else if(a==='augo')auSubmit(false);
+  else if(a==='aureset')auSubmit(true);
+  else if(a==='aumode'){const el=document.getElementById('auem'),k=document.getElementById('aukey');if(el)AS.email=el.value;if(k)AS.key=k.value;AS.mode=AS.mode==='up'?'in':'up';AS.err=AS.msg='';render();}
+  else if(a==='aukeyx'){AS.key='';lsSet('abide_fbkey',null);render();}
+  else if(a==='auretry')auConnect();
+  else if(a==='auout'){AS.email=A?A.email:'';auStop();A=null;saveA();render();}
+  else if(a==='esvoff'){try{localStorage.removeItem('abide_esv');}catch(x){}render();}
+  else if(a==='open'){U.tab='journal';U.open=p;U.del=false;U.draft=null;render();toTop();}
+  else if(a==='closeEntry'){U.open=null;U.del=false;render();toTop();}
+  else if(a==='askDel'){U.del=true;render();}
+  else if(a==='noDel'){U.del=false;render();}
+  else if(a==='doDel'){const id=U.open;U.open=null;U.del=false;commit(st=>{delete st.journal[id];});toTop();}
+});
+document.addEventListener('input',e=>{
+  const f=e.target.dataset&&e.target.dataset.f;
+  if(f&&U.draft)U.draft[f]=e.target.value;
+  const vf=e.target.dataset&&e.target.dataset.vf;
+  if(vf&&U.vdraft){U.vdraft[vf]=e.target.value;if(vf==='text')U.vdraft.auto=false;}
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset&&e.target.dataset.a==='ver'){const v=e.target.value;commit(st=>{st.ver=v;});}
+  if(e.target.dataset&&e.target.dataset.vf==='ref')lookup(false);
+  if(e.target.dataset&&'tmin' in e.target.dataset){
+    const m=Math.round(+e.target.value);
+    if(m>=1&&m<=180)commit(st=>{st.timer=m;});else{e.target.value=S.timer;}
+  }
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.fold){(U.fold||(U.fold={}))[d.dataset.fold]=d.open;}},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&U.synced&&!editing())render();});
+
+// ── sync ────────────────────────────────────
+function applyRemote(path,data){
+  if(path==='/'){S=norm(data);}
+  else{
+    const raw=JSON.parse(JSON.stringify(S)),parts=path.split('/').filter(Boolean);
+    let o=raw;for(let i=0;i<parts.length-1;i++){o[parts[i]]=o[parts[i]]||{};o=o[parts[i]];}
+    const last=parts[parts.length-1];
+    if(data===null)delete o[last];else o[last]=data;
+    S=norm(raw);
+  }
+  saveLocal();
+}
+function mergeIn(r,l){
+  if(r&&l&&typeof r==='object'&&typeof l==='object'){const o=Object.assign({},r);Object.keys(l).forEach(k=>{o[k]=k in r?mergeIn(r[k],l[k]):l[k];});return o;}
+  return l===undefined?r:l;
+}
+function auStop(){AS.conn++;AS.live=false;AS.seq++;clearTimeout(AS.timer);if(AS.es){AS.es.close();AS.es=null;}}
+function auRetry(){auStop();auPaint();AS.timer=setTimeout(auConnect,20000);}
+function auPaint(){if(U.tab==='progress'&&U.synced&&!editing())render();}
+function auConnect(){
+  if(!SYNC||!A)return;
+  auStop();
+  const c=AS.conn;
+  auToken().then(t=>{
+    if(c!==AS.conn)return;
+    const es=AS.es=new EventSource(auUrl(t));
+    let first=true;
+    const handle=(path,data)=>{
+      if(c!==AS.conn)return;
+      if(first){
+        first=false;AS.live=true;AS.denied=false;
+        const dirty=lsGet(DK)==='1';
+        if(data===null){if(dirty)persist();}
+        else if(dirty){S=norm(mergeIn(norm(data),S));persist();}
+        else applyRemote('/',data);
+      }else if(lsGet(DK)!=='1')applyRemote(path,data);
+      U.synced=true;
+      if(!editing())render();
+    };
+    es.addEventListener('put',ev=>{const m=JSON.parse(ev.data);handle(m.path,m.data);});
+    es.addEventListener('patch',ev=>{const m=JSON.parse(ev.data);Object.keys(m.data||{}).forEach(k=>handle((m.path==='/'?'':m.path)+'/'+k,m.data[k]));});
+    es.addEventListener('auth_revoked',()=>{if(c===AS.conn){if(A){A.exp=0;}auConnect();}});
+    es.addEventListener('cancel',()=>{if(c===AS.conn)auRetry();});
+    es.onerror=()=>{if(c===AS.conn)auRetry();};
+  }).catch(()=>{if(c===AS.conn&&A)auRetry();});
+}
+const AUERR={EMAIL_EXISTS:'That email already has an account. Tap “I already have an account” and sign in.',
+  INVALID_LOGIN_CREDENTIALS:'That email and password don’t match.',INVALID_PASSWORD:'That email and password don’t match.',EMAIL_NOT_FOUND:'That email and password don’t match.',
+  INVALID_EMAIL:'Check the email address.',MISSING_PASSWORD:'Enter a password.',WEAK_PASSWORD:'Use at least 6 characters for the password.',
+  OPERATION_NOT_ALLOWED:'Email/Password sign-in isn’t turned on in Firebase yet.',CONFIGURATION_NOT_FOUND:'Authentication isn’t set up in Firebase yet.',
+  ADMIN_ONLY_OPERATION:'New accounts are turned off in Firebase.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes.'};
+function auCall(method,key,body){
+  return fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+method+'?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(r=>r.json().then(j=>{
+      if(r.ok)return j;
+      const m=(j.error&&j.error.message)||'';
+      throw new Error(/api key not valid/i.test(m)?'That Web API key isn’t right. Copy it again from Firebase.':AUERR[m.split(' ')[0]]||'Sign-in failed: '+(m||r.status));
+    }),()=>{throw new Error('Couldn’t reach Firebase. Check your connection.');});
+}
+function auSubmit(reset){
+  if(AS.busy)return;
+  const val=id=>{const el=document.getElementById(id);return el?el.value:'';};
+  const key=(val('aukey')||lsGet('abide_fbkey')||'').trim(),email=val('auem').trim(),pw=val('aupw');
+  AS.email=email;AS.err='';AS.msg='';
+  if(document.activeElement)document.activeElement.blur();
+  if(!key){AS.err='Paste your Firebase Web API key first.';render();return;}
+  AS.key=key;AS.busy=true;render();
+  const p=reset?auCall('sendOobCode',key,{requestType:'PASSWORD_RESET',email}).then(()=>{AS.msg='If that email has an account, a reset link is on its way.';})
+    :auCall(AS.mode==='up'?'signUp':'signInWithPassword',key,{email,password:pw,returnSecureToken:true}).then(j=>{
+      const owner=lsGet(OK);
+      if(owner&&owner!==j.localId){S=blank();saveLocal();lsSet(DK,null);}
+      else if(!owner&&lsGet(SK))lsSet(DK,'1');
+      lsSet(OK,j.localId);lsSet('abide_fbkey',key);
+      A={uid:j.localId,email:j.email||email,key,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};saveA();
+      auConnect();
+    });
+  p.catch(e=>{AS.err=e.message;}).then(()=>{AS.busy=false;render();});
+}
+function vAccount(){
+  const h='<section class="section"><h2>Private backup</h2>';
+  if(!SYNC)return h+'<p class="note">Sign-in and backup work once Abide is on your GitHub site.</p></section>';
+  if(A){
+    const saved=AS.live&&lsGet(DK)!=='1';
+    return h+'<p class="note">Signed in as '+esc(A.email)+'. '+(saved?'Everything is backed up.':AS.live?'Saving…':'Not connected right now. Changes are saved on this phone and will back up when it reconnects.')+'</p>'+
+      '<div class="actions">'+(AS.live?'':'<button class="btn primary" data-a="auretry">Try now</button>')+'<button class="btn ghost" data-a="auout">Sign out</button></div></section>';
+  }
+  const up=AS.mode==='up',f='class="t" style="width:100%;margin-top:4px"';
+  return h+'<p class="note">Until you sign in, everything stays on this phone only. Signing in backs it up where only your account can read it.</p>'+
+    (lsGet('abide_fbkey')?'':'<label class="lbl">Firebase Web API key<input '+f+' id="aukey" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(AS.key||'')+'"></label>')+
+    '<label class="lbl">Email<input '+f+' id="auem" type="email" autocomplete="username" autocapitalize="off" value="'+esc(AS.email||'')+'"></label>'+
+    '<label class="lbl">Password<input '+f+' id="aupw" type="password" autocomplete="'+(up?'new-password':'current-password')+'"></label>'+
+    (AS.err?'<p class="note" role="alert" style="color:var(--accent);font-weight:600">'+esc(AS.err)+'</p>':'')+(AS.msg?'<p class="note" role="status">'+esc(AS.msg)+'</p>':'')+
+    '<div class="actions"><button class="btn primary" data-a="augo">'+(AS.busy?'Working…':up?'Create account':'Sign in')+'</button></div>'+
+    '<button class="link" data-a="aumode">'+(up?'I already have an account':'Create an account')+'</button>'+
+    (up?'':' &nbsp; <button class="link" data-a="aureset">Forgot password</button>')+
+    (lsGet('abide_fbkey')?' &nbsp; <button class="link" data-a="aukeyx">Change API key</button>':'')+'</section>';
+}
+function init(){
+  let local=null;
+  try{const l=localStorage.getItem(SK);if(l)local=norm(JSON.parse(l));}catch(e){}
+  if(local)S=local;
+  U.test=BMAP[S.cur].nt?'nt':'ot';
+  if(local||!SYNC||!A)U.synced=true;
+  render();
+  if(!SYNC||!A)return;
+  auConnect();
+  setTimeout(()=>{if(!U.synced){U.synced=true;render();}},5000);
+}
+window.addEventListener('online',()=>{if(A&&!AS.live)auConnect();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A&&!AS.live)auConnect();});
+try{init();}catch(err){document.getElementById('app').innerHTML='<div style="padding:60px 20px;font-family:sans-serif;color:#b00">App error: '+esc(err.message)+'</div>';}
+</script>
+</body>
+</html>
