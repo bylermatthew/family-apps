@@ -1348,10 +1348,12 @@ function auSubmit(reset){
   AS.busy=true;render();
   const p=reset?auCall('sendOobCode',key,{requestType:'PASSWORD_RESET',email}).then(()=>{AS.msg='If that email has an account, a reset link is on its way.';})
     :auCall(AS.mode==='up'?'signUp':'signInWithPassword',key,{email,password:pw,returnSecureToken:true}).then(j=>{
-      const owner=lsGet(OK);
-      if(owner&&owner!==j.localId){S=blank();saveLocal();lsSet(DK,null);}
+      const owner=lsGet(OK),oem=lsGet('abide_owner_email'),em=(j.email||email).toLowerCase();
+      // Same email after an account reset is the same person: keep this phone's entries and upload them.
+      if(owner&&owner!==j.localId&&(!oem||oem===em)){if(lsGet(SK))lsSet(DK,'1');}
+      else if(owner&&owner!==j.localId){S=blank();saveLocal();lsSet(DK,null);}
       else if(!owner&&lsGet(SK))lsSet(DK,'1');
-      lsSet(OK,j.localId);
+      lsSet(OK,j.localId);lsSet('abide_owner_email',em);
       A={uid:j.localId,email:j.email||email,key,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};saveA();
       AS.mode='in';U.tab='today';U.reader=null;toTop();
       if(!lsGet(SK)){U.synced=false;setTimeout(()=>{if(!U.synced){U.synced=true;render();}},5000);}
@@ -1375,7 +1377,7 @@ function vLogin(){
   return '<div class="login"><div class="lgmark" aria-hidden="true"></div><h1>Abide</h1><p class="lgsub">'+(up?'Create your account to get started.':'Welcome back. Sign in to continue.')+'</p>'+
     '<form class="lgform"><label class="lbl">Email<input class="t" id="auem" name="email" type="email" autocomplete="username" autocapitalize="off" value="'+esc(AS.email||'')+'"></label>'+
     '<label class="lbl">Password<input class="t" id="aupw" name="password" type="password" autocomplete="'+(up?'new-password':'current-password')+'"></label>'+
-    (up?'<p class="note">At least 6 characters.</p>':'')+
+    (up?'<p class="note">At least 6 characters. Use the same email as before and entries already on this phone are kept.</p>':'')+
     (AS.err?'<p class="lgerr" role="alert">'+esc(AS.err)+'</p>':'')+(AS.msg?'<p class="note" role="status">'+esc(AS.msg)+'</p>':'')+
     '<button type="submit" class="btn primary" data-a="augo">'+(AS.busy?'Working…':up?'Create account':'Sign in')+'</button>'+
     '<div class="lglinks"><button type="button" class="link" data-a="aumode">'+(up?'I already have an account':'Create an account')+'</button>'+
