@@ -296,7 +296,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;st
 window.onerror=function(m,s,l){var a=document.getElementById('app');if(a&&a.querySelector('.loading'))a.innerHTML='<div style="padding:60px 20px;font-family:sans-serif;color:#b00">App error: '+String(m).replace(/</g,'&lt;')+' (line '+l+')</div>';};
 </script>
 <script>
-const SK='abide_v1',BUILD='2026-12-24a';
+const SK='abide_v1',BUILD='2026-12-24b';
 const FB='https://family-fit-78619-default-rtdb.firebaseio.com/abide';
 
 // Firebase web key: identifies the project only. The database rules protect the data.
@@ -2941,7 +2941,7 @@ document.addEventListener('click',e=>{
     fetch('https://api.esv.org/v3/passage/text/?q=John+11:35&include-headings=false&include-footnotes=false',{headers:{Authorization:'Token '+v}}).then(r=>{
       U.esvBusy=false;if(r.status===401||r.status===403)throw new Error('The ESV site didn’t accept that key. Copy it again and paste the whole thing.');if(!r.ok)throw new Error('The ESV site had a problem. Try again in a minute.');
       U.esvAsk=false;commit(st=>{st.set.esv=v;st.ver='ESV';});say('The ESV is on');if(U.reader)openReader(U.reader.code,U.reader.ch);
-    }).catch(x=>{U.esvBusy=false;U.esvErr=x instanceof TypeError?'Couldn’t reach the ESV site. Check your connection.':x.message;render();const n=document.getElementById('esvk');if(n)n.value=v;});
+    }).catch(x=>{U.esvBusy=false;U.esvErr=x instanceof TypeError?'The ESV site didn’t accept that key, or you’re offline. Copy the key again and paste the whole thing.':x.message;render();const n=document.getElementById('esvk');if(n)n.value=v;});
   }
   else if(a==='esvoff'){lsSet('abide_esv',null);commit(st=>{delete st.set.esv;});say('ESV key removed');}
   else if(a==='esvask'){U.esvAsk=!U.esvAsk;render();}
