@@ -143,6 +143,16 @@ body.picking .toast{bottom:calc(238px + env(safe-area-inset-bottom,0px))}
 .find .t{margin:0;padding:12px 14px;border-radius:12px;font-size:17px}
 #sres button{display:block;width:100%;padding:13px 4px;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:20px}
 #sres p{margin:10px 2px}
+#sres button.hit{font-family:var(--sans);padding:14px 4px}
+.hit strong{display:block;font-size:14px;color:var(--accent)}
+.hit span{display:block;font-family:var(--serif);font-size:18px;line-height:1.5;margin-top:2px}
+.hit mark{background:var(--hy);color:inherit;border-radius:3px;padding:0 1px}
+#sres .more{font-family:var(--sans);font-size:15px;font-weight:600;color:var(--accent);text-align:center;border:0}
+.sct{display:flex;gap:6px;margin-top:12px}
+#sres .sct button{width:auto;flex:0 0 auto;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-family:var(--sans);font-size:13px;font-weight:600;background:var(--paper)}
+#sres .sct button.on{background:var(--wine);color:var(--on-wine);border-color:var(--wine)}
+.ptitle{font-style:italic;font-size:17px;color:var(--muted)}
+.trname{font-size:13px;font-weight:600;color:var(--muted);margin-top:16px}
 .rtop{display:flex;justify-content:space-between;align-items:center}
 .minitimer{font-size:14px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
 .aurow{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
@@ -266,6 +276,37 @@ const TOTAL=1189;
 const VERS={ESV:59,BSB:3034,KJV:1,WEB:206,ASV:12,NIV:111,NLT:116,NKJV:114,CSB:1713};
 // Free texts that load inside Abide. ESV uses its own key. The rest are under copyright and open in YouVersion.
 const FREE={BSB:['bsb','Berean Standard Bible'],KJV:['kjv','King James Version'],WEB:['web','World English Bible'],ASV:['asv','American Standard Version']};
+// The four free translations come from files that sit beside this page, so the text can be checked, searched and read offline.
+const BIB={},BIBP={};
+function loadBible(v){
+  if(BIB[v])return Promise.resolve(BIB[v]);
+  if(BIBP[v])return BIBP[v];
+  if(!/^http/.test(location.protocol)&&!window.__bib||typeof DecompressionStream==='undefined')return Promise.reject(new Error('no local text'));
+  const url='abide-'+v.toLowerCase()+'.json.gz?t=1';
+  const un=r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+  const keep=()=>window.caches?caches.open('abide-text'):Promise.reject();
+  return BIBP[v]=keep().then(c=>c.match(url)).catch(()=>null)
+    .then(hit=>hit?un(hit):fetch(url).then(r=>{if(!r.ok)throw new Error('text '+r.status);const cp=r.clone();keep().then(c=>c.put(url,cp)).catch(()=>{});return un(r);}))
+    .then(b=>BIB[v]=b).catch(e=>{delete BIBP[v];throw e;});
+}
+// Verse strings mark a new paragraph with ¶ and a new line of poetry with a line break.
+function chapterPs(b,c,ch){
+  const ps=[[]],t=((b.t||{})[c]||{})[ch];
+  if(t)ps[0].push({n:0,t,h:1}),ps.push([]);
+  b.b[c][ch-1].forEach((x,i)=>{
+    if(!x)return;let f=1;
+    x.split(/([¶\n])/).forEach(y=>{
+      let l=ps[ps.length-1];
+      if(y==='¶'){if(l.length)ps.push([]);return;}
+      if(y==='\n'){if(l.length)l.push({br:1});return;}
+      y=y.trim();if(!y)return;
+      const p=l[l.length-1];if(p&&p.br&&p.n===undefined){p.n=i+1;p.t=y;p.f=f;}else l.push({n:i+1,t:y,f});
+      f=0;
+    });
+  });
+  return ps.map(p=>p.filter(x=>x.t)).filter(p=>p.length);
+}
+function plainVerse(x){return String(x||'').replace(/[¶\n]+/g,' ').replace(/\s+/g,' ').trim();}
 function readsIn(v){return v==='ESV'||!!FREE[v];}
 function verSel(){
   const o=v=>'<option value="'+v+'"'+(v===S.ver?' selected':'')+'>'+v+(FREE[v]?', '+FREE[v][1]:v==='ESV'?', English Standard Version':'')+'</option>',k=Object.keys(VERS);
@@ -375,8 +416,16 @@ function link(c,ch){return 'https://www.bible.com/bible/'+VERS[S.ver]+'/'+c+'.'+
 function setRead(c,ch,on){
   if(!S.read[c])S.read[c]={};
   if(on){S.read[c]['c'+ch]=today();S.days[today()]=true;}
-  else{delete S.read[c]['c'+ch];if(!Object.keys(S.read[c]).length)delete S.read[c];}
+  else{const d=S.read[c]['c'+ch];delete S.read[c]['c'+ch];if(!Object.keys(S.read[c]).length)delete S.read[c];dayCheck(d);}
 }
+// A day counts only while something from it remains: a chapter, a re-read, a journal entry, or a finished read-through.
+function dayUsed(d){
+  return Object.keys(S.read).some(c=>Object.keys(S.read[c]).some(k=>S.read[c][k]===d))||Object.keys(S.re).some(k=>S.re[k][d])||
+    Object.keys(S.journal).some(k=>S.journal[k].date===d)||Object.keys(S.passes).some(k=>S.passes[k].start<=d&&d<=S.passes[k].end);
+}
+function dayCheck(d){if(d&&S.days[d]&&!dayUsed(d))delete S.days[d];}
+// Clears days from the past week that were left marked after their chapters were unmarked.
+function fixDays(){let n=0;for(let i=0;i<8;i++){const d=addDays(today(),-i);if(S.days[d]&&!dayUsed(d)){delete S.days[d];n++;}}if(n)persist();}
 function weekStart(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
 function weekCount(ws){let n=0;for(let i=0;i<7;i++){const d=new Date(ws);d.setDate(ws.getDate()+i);if(S.days[dk(d)])n++;}return n;}
 function streak(){
@@ -574,12 +623,15 @@ function lookup(force){
   const ref=d.ref.trim();
   if(!/\d+\s*:\s*\d+/.test(ref))return;
   if(!force&&d.text.trim()&&!d.auto)return;
-  const free=FREE[S.ver]?S.ver:'WEB',key=FREE[S.ver]?'':esvKey();
+  const free=FREE[S.ver]?S.ver:'BSB',key=FREE[S.ver]?'':esvKey();
   d.status='Looking up '+ref+'…';render();
   const req=key?
     fetch('https://api.esv.org/v3/passage/text/?q='+encodeURIComponent(ref)+'&include-passage-references=false&include-verse-numbers=false&include-first-verse-numbers=false&include-footnotes=false&include-headings=false&include-short-copyright=false',{headers:{Authorization:'Token '+key}})
       .then(r=>r.ok?r.json():Promise.reject()).then(j=>({text:(j.passages||[])[0]||'',reference:j.canonical}))
-    :fetch('https://bible-api.com/'+encodeURIComponent(ref)+'?translation='+FREE[free][0]).then(r=>r.ok?r.json():Promise.reject());
+    :loadBible(free).then(b=>{
+        const x=findRef(ref).l[0];if(!x||!x.v)throw 0;const L=b.b[x.c][x.ch-1],o=[];for(let i=x.v;i<=(x.to||x.v);i++)if(L[i-1])o.push(plainVerse(L[i-1]));
+        if(!o.length)throw 0;return{text:o.join(' '),reference:x.t};
+      }).catch(()=>fetch('https://bible-api.com/'+encodeURIComponent(ref)+'?translation='+FREE[free][0]).then(r=>r.ok?r.json():Promise.reject()));
   req
     .then(j=>{
       if(!U.vdraft||U.vdraft.ref.trim()!==ref)return;
@@ -2054,14 +2106,16 @@ function fold(id,html,def){
 // ── in-app reader ──
 // Scripture is kept as paragraphs of {n: verse number, t: text}, so each verse can be tapped.
 function parseESV(t){
-  let n=0;
-  return String(t).trim().split(/\n\s*\n/).map(p=>{
+  let n=0,f=0;
+  return String(t).replace(/^\n+|\s+$/g,'').split(/\n\s*\n/).map(p=>{
     const out=[];
-    p.split(/(\[\d+\])/).forEach(x=>{
-      const m=x.match(/^\[(\d+)\]$/);
-      if(m){n=+m[1];out.push({n,t:'',f:1});return;}
-      const y=x.replace(/\s+/g,' ').trim();if(!y)return;
-      const l=out[out.length-1];if(l&&l.n===n)l.t+=y;else out.push({n,t:y});
+    p.split('\n').forEach((line,li)=>{
+      let br=li>0;
+      line.split(/(\[\d+\])/).forEach(x=>{
+        const m=x.match(/^\[(\d+)\]$/);if(m){n=+m[1];f=1;return;}
+        const y=x.replace(/\s+/g,' ').trim();if(!y)return;
+        out.push({n,t:y,f:n?f:0,br:br&&out.length?1:0});br=false;f=0;
+      });
     });
     return out;
   }).filter(p=>p.length);
@@ -2070,7 +2124,7 @@ function verseText(r,n){return (r.ps||[]).flat().filter(x=>x.n===n).map(x=>x.t).
 function vScripture(r){
   const map={};hlIn(r.code,r.ch).forEach(h=>hlVs(h).forEach(v=>{map[v]=h.c;}));
   const g=U.mark||[];
-  return '<div class="scripture">'+r.ps.map(p=>'<p>'+p.map(x=>x.n?'<span class="v'+(map[x.n]?' hl-'+map[x.n]:'')+(U.sel&&U.sel.includes(x.n)?' sel':'')+(g.includes(x.n)?' goto':'')+'" data-a="hv" data-p="'+x.n+'">'+(x.f?'<sup>'+x.n+'</sup>':'')+esc(x.t)+'</span>':esc(x.t)).join(' ')+'</p>').join('')+'</div>';
+  return '<div class="scripture">'+r.ps.map(p=>'<p>'+p.map(x=>x.n?'<span class="v'+(map[x.n]?' hl-'+map[x.n]:'')+(U.sel&&U.sel.includes(x.n)?' sel':'')+(g.includes(x.n)?' goto':'')+'" data-a="hv" data-p="'+x.n+'">'+(x.f?'<sup>'+x.n+'</sup>':'')+esc(x.t)+'</span>':x.h?'<span class="ptitle">'+esc(x.t)+'</span>':esc(x.t)).map((q,i)=>(i?(p[i].br?'<br>':' '):'')+q).join('')+'</p>').join('')+'</div>';
 }
 
 // ── highlights ──
@@ -2191,13 +2245,75 @@ function findRef(q){
   if(!l.length){const b=BMAP[bs[0]];return{l,msg:b.name+' has '+b.n+(b.n===1?' chapter.':' chapters.')};}
   return{l:l.slice(0,6)};
 }
-function findPaint(){
-  const el=document.getElementById('sres');if(!el)return;
-  const r=findRef(U.q||'');
-  el.innerHTML=r.l.map(x=>'<button type="button" data-a="fgo" data-p="'+[x.c,x.ch,x.v||0,x.to||0].join('.')+'">'+x.t+'</button>').join('')+(r.msg?'<p class="note">'+esc(r.msg)+'</p>':'');
+const IDX={};
+function nrm(t){return String(t).toLowerCase().replace(/[’'‘]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function indexOf_(b){
+  if(IDX[b.v])return IDX[b.v];
+  const o=[];BOOKS.forEach(k=>b.b[k[0]].forEach((L,c)=>L.forEach((x,v)=>{if(x){const t=plainVerse(x);o.push([k[0],c+1,v+1,t,' '+nrm(t)+' ']);}})));
+  return IDX[b.v]=o;
 }
-function findGo(p){
-  const x=p.split('.');U.q='';const a=document.activeElement;if(a&&a.blur)a.blur();
+// Exact phrase first, then verses holding every word in any order. The last word can be unfinished.
+function wordHits(b,q){
+  const k=nrm(q);if(k.length<2)return[];
+  const ph=' '+k,ws=k.split(' ').map((w,i,a)=>i===a.length-1?' '+w:' '+w+' '),A=[],B=[];
+  indexOf_(b).forEach(x=>{if(x[4].includes(ph))A.push(x);else if(ws.length>1&&ws.every(w=>x[4].includes(w)))B.push(x);});
+  return A.concat(B);
+}
+function bold(t,q){
+  const ws=nrm(q).split(' ').filter(Boolean);if(!ws.length)return esc(t);
+  const re=new RegExp('(^|[^A-Za-z0-9’\'])('+ws.map((w,i)=>w.split('').join("[’']?")+(i===ws.length-1?"[A-Za-z’']*":"(?![A-Za-z])")).join('|')+')','gi');
+  let out='',at=0,m;while((m=re.exec(t))){const s0=m.index+m[1].length;out+=esc(t.slice(at,s0))+'<mark>'+esc(m[2])+'</mark>';at=s0+m[2].length;re.lastIndex=at>m.index?at:at+1;}
+  return out+esc(t.slice(at));
+}
+let WS={q:null,seq:0,t:null,hits:[],v:'',note:'',st:''};
+function searchVer(){return S.ver==='ESV'&&esvKey()?'ESV':FREE[S.ver]?S.ver:'BSB';}
+function esvSearch(q){
+  return fetch('https://api.esv.org/v3/passage/search/?page-size=100&q='+encodeURIComponent(q),{headers:{Authorization:'Token '+esvKey()}}).then(r=>r.ok?r.json():Promise.reject()).then(j=>(j.results||[]).map(x=>{
+    const f=findRef(x.reference).l[0];return f&&f.v?[f.c,f.ch,f.v,String(x.content).replace(/\s+/g,' ').trim(),'']:null;}).filter(Boolean));
+}
+function runSearch(q){
+  const n=++WS.seq,want=searchVer();clearTimeout(WS.t);WS.n=40;
+  const done=(hits,v,note)=>{if(n!==WS.seq)return;WS.hits=hits;WS.v=v;WS.note=note||'';WS.q=q;WS.st='ok';findPaint();};
+  const first=want==='ESV'?'BSB':want;
+  // Nothing in this translation? People often remember a verse in another one.
+  const others=note=>{
+    const go=l=>{if(!l.length)return done([],want,'');loadBible(l[0]).then(b=>{const h=wordHits(b,q);h.length?done(h,l[0],note):go(l.slice(1));}).catch(()=>go(l.slice(1)));};
+    go(['BSB','KJV','WEB','ASV'].filter(v=>v!==want));
+  };
+  const nm=want==='ESV'?'ESV':want;
+  if(want==='ESV'){
+    WS.st=WS.q===null?'load':WS.st;
+    WS.t=setTimeout(()=>esvSearch(q).then(h=>h.length?done(h,'ESV'):others('Nothing in the ESV matched, so these are from another translation.')).catch(()=>others('ESV search didn’t answer, so these are from another translation.')),400);
+    return;
+  }
+  if(!BIB[first]&&WS.st!=='ok')WS.st='load';
+  loadBible(first).then(b=>{const h=wordHits(b,q);h.length?done(h,first):nrm(q).split(' ').length>1?others('Nothing in the '+nm+' matched, so these are from another translation.'):done([],first);})
+    .catch(()=>{if(n===WS.seq){WS.st='err';WS.q=q;findPaint();}});
+}
+function findPaint(){
+  const el=document.getElementById('sres'),rest=document.getElementById('brest');if(!el)return;
+  const q=(U.q||'').trim();if(rest)rest.hidden=!!q;
+  if(!q){el.innerHTML='';WS.seq++;WS.q=null;WS.hits=[];WS.st='';return;}
+  const r=findRef(q),refOnly=r.l.some(x=>x.ch)||/\d/.test(q)&&!!r.msg&&!/No book|Try/.test(r.msg),words=!refOnly&&nrm(q).length>=3;
+  let h=r.l.map(x=>'<button type="button" data-a="fgo" data-p="'+[x.c,x.ch,x.v||0,x.to||0].join('.')+'">'+x.t+'</button>').join('');
+  if(words){
+    if(WS.q!==q&&WS.want!==q){WS.want=q;runSearch(q);}
+    const sc=U.sc||'all',l=WS.hits.filter(x=>sc==='all'||BMAP[x[0]].nt===(sc==='nt'));
+    if(WS.st==='load')h+='<p class="note">Loading the Bible text…</p>';
+    else if(WS.st==='err')h+='<p class="note">Couldn’t load the Bible text. Check your connection and try again.</p>';
+    else if(WS.q!==null){
+      const c=k=>WS.hits.filter(x=>k==='all'||BMAP[x[0]].nt===(k==='nt')).length;
+      if(WS.hits.length)h+='<div class="sct">'+[['all','All'],['ot','Old'],['nt','New']].map(k=>'<button type="button" data-a="fsc" data-p="'+k[0]+'" class="'+(sc===k[0]?'on':'')+'">'+k[1]+' '+c(k[0]).toLocaleString()+'</button>').join('')+'</div>'+(WS.note?'<p class="note">'+WS.note+'</p>':'')+
+        '<p class="note">'+(WS.v==='ESV'?'English Standard Version'+(WS.hits.length>=100?', first 100':''):FREE[WS.v][1])+'</p>'+
+        l.slice(0,WS.n||40).map(x=>'<button type="button" class="hit" data-a="fhit" data-p="'+[x[0],x[1],x[2],0].join('.')+'"><strong>'+chName(x[0],x[1])+':'+x[2]+'</strong><span>'+bold(x[3],WS.q)+'</span></button>').join('')+
+        (l.length>(WS.n||40)?'<button type="button" class="more" data-a="fmore">Show more</button>':'')+(WS.v==='ESV'?esvNote():'');
+      else if(!r.l.length)h+='<p class="note">No verse has those words. Try fewer words, or check the spelling.</p>';
+    }
+  }else if(!h)h='<p class="note">'+esc(r.msg&&!/No book/.test(r.msg)?r.msg:'Keep typing a few more letters.')+'</p>';
+  el.innerHTML=h;
+}
+function findGo(p,keep){
+  const x=p.split('.');if(!keep)U.q='';U.sy=keep?window.scrollY:0;const a=document.activeElement;if(a&&a.blur)a.blur();
   if(x[1]==='0'){U.tab='bible';U.book=x[0];render();toTop();return;}
   const v=+x[2],to=Math.min(+x[3]||v,v+200);
   openReader(x[0],+x[1],v?Array.from({length:to-v+1},(_,i)=>v+i):null);
@@ -2205,7 +2321,7 @@ function findGo(p){
 const TXT={};
 function openReader(code,ch,go){
   if(!BMAP[code]||!ch)return;
-  const my={code,ch,st:'load'},ver=S.ver,useEsv=ver==='ESV'&&!!esvKey(),fv=FREE[ver]?ver:'WEB',id=code+ch+(useEsv?'ESV':fv);
+  const my={code,ch,st:'load'},ver=S.ver,useEsv=ver==='ESV'&&!!esvKey(),fv=FREE[ver]?ver:'BSB',id=code+ch+(useEsv?'ESV':fv);
   const show=()=>{if(U.opening!==my)return;U.opening=null;U.reader=my;U.sel=null;U.hopen=null;U.mark=null;render();toTop();if(go&&my.st==='ok')goVerse(go);};
   U.opening=my;
   if(!readsIn(ver)){my.st='ext';show();return;}
@@ -2215,8 +2331,9 @@ function openReader(code,ch,go){
   const p=key?
     fetch('https://api.esv.org/v3/passage/text/?q='+encodeURIComponent(q)+'&include-headings=false&include-footnotes=false&include-short-copyright=false&include-passage-references=false&include-verse-numbers=true&include-first-verse-numbers=true',{headers:{Authorization:'Token '+key}})
       .then(r=>r.ok?r.json():Promise.reject()).then(j=>{const t=(j.passages||[])[0];if(!t)throw 0;return{src:'ESV',tv:'ESV',ps:parseESV(t)};})
-    :fetch('https://bible-api.com/'+encodeURIComponent(BMAP[code].name+' '+ch)+'?single_chapter_book_matching=indifferent&translation='+FREE[fv][0])
-      .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.verses||!j.verses.length)throw 0;return{src:FREE[fv][1],tv:fv,ps:[j.verses.map(v=>({n:+v.verse,t:String(v.text).replace(/\s+/g,' ').trim(),f:1}))]};});
+    :loadBible(fv).then(b=>({src:FREE[fv][1],tv:fv,ps:chapterPs(b,code,ch)})).catch(()=>
+      fetch('https://bible-api.com/'+encodeURIComponent(BMAP[code].name+' '+ch)+'?single_chapter_book_matching=indifferent&translation='+FREE[fv][0])
+      .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.verses||!j.verses.length)throw 0;return{src:FREE[fv][1],tv:fv,ps:[j.verses.map(v=>({n:+v.verse,t:String(v.text).replace(/\s+/g,' ').trim(),f:1}))]};}));
   p.then(res=>{TXT[id]=res;Object.assign(my,{st:'ok'},res);if(U.opening===my)show();else if(U.reader===my&&!editing()){render();if(go)goVerse(go);}})
    .catch(()=>{my.st='err';if(U.opening===my)show();else if(U.reader===my)render();});
 }
@@ -2235,7 +2352,7 @@ function vReader(){
   if(r.st==='load')body='<p class="note">Loading '+ref+'…</p>';
   else if(r.st==='err')body='<p class="note">Couldn’t load the text'+(SYNC?'. Check your connection and try again.':'. In-app reading works once Abide is on your GitHub site.')+'</p>';
   else if(r.st==='ext')body='<div class="actions"><a class="btn primary" style="text-align:center;text-decoration:none" href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener">Read '+ref+' in the '+S.ver+'</a></div><p class="note">The '+S.ver+' is under copyright, so it opens in YouVersion. Come back here to mark it read. To read inside Abide, pick a translation from the top group of the menu.</p>';
-  else body=(hlAll().length?'':'<p class="note">Tap a verse to highlight it.</p>')+vScripture(r);
+  else body=(hlAll().length?'':'<p class="note">Tap a verse to highlight it.</p>')+'<div class="trname">'+esc(r.tv==='ESV'?'English Standard Version':r.src)+'</div>'+vScripture(r);
   const tm=(T.end||T.left)?'<div class="minitimer"><span class="tclk">'+fmtClock(T.end?T.end-Date.now():T.left)+'</span> left'+(T.left?', paused':'')+'</div>':(T.done?'<div class="minitimer">Time’s up</div>':'');
   const au=AUDS.ref===ref&&AUDS.st!=='err'?'':'<button class="btn ghost" data-a="aud">Listen'+(audVer()===S.ver?'':' (ESV audio)')+'</button>'+(AUDS.ref===ref?'<span class="note" style="margin:0">Couldn’t load the audio. Check your connection and try again.</span>':'');
   const firstToday=rd&&S.read[r.code]['c'+r.ch]===today();
@@ -2244,7 +2361,7 @@ function vReader(){
     '<div class="actions">'+(firstToday||reToday(r.code,r.ch)?'<div class="btn gilt">Read today ✓</div>':'<button class="btn ghost" data-a="rre">Log a re-read</button>')+nextBtn+'</div>'+
     '<p class="note">First read '+fmtDate(S.read[r.code]['c'+r.ch])+(reCount(r.code,r.ch)?', plus '+reCount(r.code,r.ch)+(reCount(r.code,r.ch)===1?' re-read':' re-reads'):'')+'. <button class="link" style="margin:0 0 0 4px" data-a="runread">Mark unread</button></p>';
   return '<div class="rtop"><button class="back" data-a="rclose">‹ Done</button>'+tm+'</div>'+
-    '<h2 class="title">'+ref+'</h2>'+verSel()+(r.src&&S.ver==='ESV'&&!esvKey()&&!U.esvAsk?'<div class="ctx">Showing the '+esc(r.src)+' because the ESV needs a free key. <button class="link" style="margin:0 0 0 6px" data-a="esvask">Turn on the ESV</button></div>':'')+
+    '<h2 class="title">'+ref+'</h2>'+verSel()+(r.src&&S.ver==='ESV'&&!esvKey()&&!U.esvAsk?'<div class="nudge" style="margin-top:14px"><strong>This is the '+esc(r.src)+', not the ESV.</strong><p>The ESV only loads with a free key, and this device doesn’t have one saved.</p><div class="actions" style="margin-top:12px"><button class="btn ghost" data-a="esvask">Turn on the ESV</button><a class="btn ghost" href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener">Open in YouVersion</a></div></div>':'')+
     (U.esvAsk&&!esvKey()?'<div class="confirm"><strong>Turn on ESV text</strong><p class="note">Paste the free key from <a href="https://api.esv.org" target="_blank" rel="noopener">api.esv.org</a>. You only do this once on each phone.</p><input class="t" id="esvk" aria-label="ESV key" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="actions"><button class="btn ghost" data-a="esvask">Cancel</button><button class="btn primary" data-a="esvsave">Save</button></div></div>':'')+
     (au?'<div class="aurow">'+au+'</div>':'')+body+done+
     '<div class="actions"><button class="btn ghost" data-a="newEntry" data-p="'+esc(ref)+'">Write a SOAP entry</button></div>'+
@@ -2391,12 +2508,12 @@ function vBible(){
       '<span class="mini"><span class="bar" style="display:block"><i style="width:'+(cnt/b[2]*100)+'%"></i></span></span>'+
       '<span class="ct">'+cnt+'/'+b[2]+'</span></button>';
   }).join('');
-  return '<form class="find" id="find" role="search"><input class="t" id="fq" type="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Go to a verse, like John 3:16" aria-label="Go to a book, chapter or verse" value="'+esc(U.q||'')+'"><div id="sres"></div></form>'+
-    '<div class="total" style="padding-top:20px"><div class="big">'+t.toLocaleString()+' <span>of 1,189 chapters</span></div>'+
+  return '<form class="find" id="find" role="search"><input class="t" id="fq" type="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="John 3:16, or words from a verse" aria-label="Search by reference or by words in a verse" value="'+esc(U.q||'')+'"><div id="sres"></div></form>'+
+    '<div id="brest"><div class="total" style="padding-top:20px"><div class="big">'+t.toLocaleString()+' <span>of 1,189 chapters</span></div>'+
       '<div class="bar"><i style="width:'+(t/TOTAL*100)+'%"></i></div><p class="note">'+(t/TOTAL*100).toFixed(1)+'% of the whole Bible</p></div>'+
     '<div class="seg"><button data-a="test" data-p="ot" class="'+(!nt?'on':'')+'">Old Testament</button><button data-a="test" data-p="nt" class="'+(nt?'on':'')+'">New Testament</button></div>'+
     verSel()+
-    list;
+    list+'</div>';
 }
 
 function vBook(){
@@ -2498,6 +2615,9 @@ document.addEventListener('click',e=>{
   else if(a==='read'){const i=p.lastIndexOf('.');openReader(p.slice(0,i),+p.slice(i+1));}
   else if(a==='undo')undo();
   else if(a==='fgo')findGo(p);
+  else if(a==='fhit')findGo(p,true);
+  else if(a==='fsc'){U.sc=p;WS.n=40;findPaint();}
+  else if(a==='fmore'){WS.n=(WS.n||40)+60;findPaint();}
   else if(a==='jt'){U.jt=p;render();}
   else if(a==='hf'){U.hf=p;render();}
   else if(a==='hv'){
@@ -2525,7 +2645,7 @@ document.addEventListener('click',e=>{
   else if(a==='hrm1'){const id=U.hopen;U.hopen=null;U.hn=null;commit(st=>{delete st.hl[id];},'Highlight removed');window.scrollTo(0,U.ry||0);}
   else if(a==='hmem1'){const h=S.hl[U.hopen];if(h)memAdd(hlRef(h),hlText(h),h.v);}
   else if(a==='hgo'){const h=S.hl[U.hopen];if(h)openReader(h.b,h.ch,hlVs(h));}
-  else if(a==='rclose'){U.reader=null;U.hopen=null;render();toTop();}
+  else if(a==='rclose'){U.reader=null;U.hopen=null;render();window.scrollTo(0,U.tab==='bible'&&U.q?U.sy||0:0);}
   else if(a==='rmark'){const r=U.reader;commit(()=>setRead(r.code,r.ch,true),BMAP[r.code].name+' '+r.ch+' marked read');}
   else if(a==='rre'){const r=U.reader;commit(()=>logReread(r.code,r.ch),BMAP[r.code].name+' '+r.ch+' re-read logged');}
   else if(a==='aud')playAudio();
@@ -2608,7 +2728,7 @@ document.addEventListener('click',e=>{
   else if(a==='closeEntry'){U.open=null;U.del=false;render();toTop();}
   else if(a==='askDel'){U.del=true;render();}
   else if(a==='noDel'){U.del=false;render();}
-  else if(a==='doDel'){const id=U.open;U.open=null;U.del=false;commit(st=>{delete st.journal[id];},'Journal entry deleted');toTop();}
+  else if(a==='doDel'){const id=U.open;U.open=null;U.del=false;commit(st=>{const d=(st.journal[id]||{}).date;delete st.journal[id];dayCheck(d);},'Journal entry deleted');toTop();}
 });
 // A note saves itself when you leave it, so nothing typed is lost.
 function hnSave(){
@@ -2616,7 +2736,8 @@ function hnSave(){
   const n=U.hn;U.hn=null;commit(st=>{st.hl[id]=Object.assign({},st.hl[id],{n});},'Note saved');
 }
 document.addEventListener('visibilitychange',()=>{const id=U.hopen;if(document.hidden&&id&&U.hn!=null&&S.hl[id]&&U.hn!==(S.hl[id].n||'')){S.hl[id]=Object.assign({},S.hl[id],{n:U.hn});persist();}});
-document.addEventListener('submit',e=>{if(e.target.id!=='find')return;e.preventDefault();const x=findRef(U.q||'').l[0];if(x)findGo([x.c,x.ch,x.v||0,x.to||0].join('.'));});
+document.addEventListener('focusin',e=>{if(e.target.id==='fq'){const v=searchVer();loadBible(v==='ESV'?'BSB':v).catch(()=>{});}});
+document.addEventListener('submit',e=>{if(e.target.id!=='find')return;e.preventDefault();const x=findRef(U.q||'').l[0];if(!x||!x.ch&&WS.hits.length){const a=document.activeElement;if(a)a.blur();return;}findGo([x.c,x.ch,x.v||0,x.to||0].join('.'));});
 document.addEventListener('input',e=>{
   if(e.target.id==='fq'){U.q=e.target.value;findPaint();}
   if(e.target.dataset&&'hn' in e.target.dataset)U.hn=e.target.value;
@@ -2626,7 +2747,7 @@ document.addEventListener('input',e=>{
   if(vf&&U.vdraft){U.vdraft[vf]=e.target.value;if(vf==='text')U.vdraft.auto=false;}
 });
 document.addEventListener('change',e=>{
-  if(e.target.dataset&&e.target.dataset.a==='ver'){const v=e.target.value,r=U.reader;e.target.blur();commit(st=>{st.ver=v;});if(r){openReader(r.code,r.ch);if(AUDS.ref===BMAP[r.code].name+' '+r.ch&&AUDS.st!=='err'&&AUDS.ver!==audVer())playAudio(AUD.paused);}}
+  if(e.target.dataset&&e.target.dataset.a==='ver'){const v=e.target.value,r=U.reader;e.target.blur();WS.q=null;WS.want=null;commit(st=>{st.ver=v;});if(r){openReader(r.code,r.ch);if(AUDS.ref===BMAP[r.code].name+' '+r.ch&&AUDS.st!=='err'&&AUDS.ver!==audVer())playAudio(AUD.paused);}}
   if(e.target.dataset&&e.target.dataset.vf==='ref')lookup(false);
   if(e.target.dataset&&'tmin' in e.target.dataset){
     const m=Math.round(+e.target.value);
@@ -2672,6 +2793,7 @@ function auConnect(){
         else if(dirty){S=norm(mergeIn(norm(data),S));persist();}
         else applyRemote('/',data);
       }else if(lsGet(DK)!=='1')applyRemote(path,data);
+      if(!U.fixed){U.fixed=true;fixDays();}
       U.synced=true;
       if(!editing())render();
     };
