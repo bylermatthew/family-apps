@@ -8,7 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Abide">
 <meta name="theme-color" content="#6B2233">
-<link rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' fill='%236B2233'/><path d='M70 0h40v118l-20-16-20 16z' fill='%23D2AE5E'/><text x='90' y='160' font-family='Georgia,serif' font-size='30' fill='%23F3EAD6' text-anchor='middle'>Abide</text></svg>">
+<link rel="apple-touch-icon" href="abide-icon-180.png">
+<link rel="icon" type="image/png" href="abide-icon-192.png">
+<link rel="manifest" href="abide.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -296,7 +298,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;st
 window.onerror=function(m,s,l){var a=document.getElementById('app');if(a&&a.querySelector('.loading'))a.innerHTML='<div style="padding:60px 20px;font-family:sans-serif;color:#b00">App error: '+String(m).replace(/</g,'&lt;')+' (line '+l+')</div>';};
 </script>
 <script>
-const SK='abide_v1',BUILD='2026-12-24b';
+const SK='abide_v1',BUILD='2026-12-24c';
 const FB='https://family-fit-78619-default-rtdb.firebaseio.com/abide';
 
 // Firebase web key: identifies the project only. The database rules protect the data.
@@ -438,7 +440,7 @@ function diffs(a,b,path,out){
 }
 function commit(fn,label){
   const was=JSON.parse(JSON.stringify(S));
-  fn(S);devCheck(S);persist();
+  fn(S);devCheck(S);persist();remSync();
   const d=label?diffs(was,S,[],[]):[];
   if(d.length){UNDO.push({label,d});if(UNDO.length>20)UNDO.shift();showSnack(label);}
   render();
@@ -455,7 +457,7 @@ function undo(){
   });
   clearTimeout(snackT);U.snack=null;U.chSel=null;U.rev=null;U.revDone=false;U.del=false;
   if(U.open&&!S.journal[U.open])U.open=null;
-  U.toast='Undone: '+u.label;persist();render();
+  U.toast='Undone: '+u.label;persist();remSync();render();
   setTimeout(()=>{U.toast=null;const el=document.querySelector('.toast:not(.snack)');if(el)el.remove();},2200);
 }
 
@@ -542,6 +544,7 @@ function fmtDate(k,long){return parseDk(k).toLocaleDateString('en-US',long?{week
 // ── reading timer (kept on this device) ──
 const TK='abide_timer';
 let T={end:null,left:null,done:false};
+const PUSH={url:'https://abide-reminders.bylermatthew.workers.dev',key:'BNGX6J72IP96CKige1heHUpO9PtjsAC5LGP79nTATFpU5rNMwmtOVQNGIY0Hafx10m0YpQk78PTQ5NsubF1OPh0'}; // the reminder sender's address and its public key
 const T0=()=>({end:null,left:null,done:false,sw:T.sw||null,mode:T.mode||''});
 try{const t=JSON.parse(localStorage.getItem(TK)||'null');if(t)T=t;}catch(e){}
 function saveT(){try{localStorage.setItem(TK,JSON.stringify(T));}catch(e){}}
@@ -2587,13 +2590,6 @@ function vToday(){
   let msg=(wc>=GOAL?'Goal met this week. ':wc+' of '+GOAL+' this week. ')+
     (s?s+(s===1?' week':' weeks in a row')+' at '+GOAL+' or more. Longest: '+lg+'.':'Read '+GOAL+(GOAL===1?' day':' days')+' this week to start a streak.')+(gd.length?' Gold rings are your reading days.':'');
 
-  const rt=readToday();
-  const todayEntry=entries().find(e=>e.date===today()&&(r=>r===topRef().toLowerCase()||r.startsWith(topRef().toLowerCase()+':'))(String(e.ref||'').trim().toLowerCase()));
-  const suggestRef=topRef();
-  const journalBtn=todayEntry
-    ?'<button class="btn gilt" data-a="open" data-p="'+todayEntry.id+'">Open today’s entry</button>'
-    :'<button class="btn gilt" data-a="newEntry" data-p="'+esc(suggestRef)+'">Write a SOAP entry on '+esc(suggestRef)+'</button>';
-
   const daysLeft=7-((new Date().getDay()+6)%7);
   const with_=nx?' with '+b.name+' '+nx:'';
   let nudge='';
@@ -2605,9 +2601,6 @@ function vToday(){
     if(h)nudge='<div class="nudge"><strong>'+h+'</strong><p>'+t+'</p></div>';
   }
   const ctx=todayCtx(),evening=new Date().getHours()>=17,fam=vFamily(ctx),mem=vMemToday(ctx);
-  const todaySec='<section class="section"><h2>Today’s reading</h2>'+
-      (rt.length?'<div class="chips">'+rt.map(r=>'<span class="chip">'+r+'</span>').join('')+'</div>':'<p class="note">Nothing read yet today.</p>')+
-      '<div class="actions">'+journalBtn+'</div></section>';
   const W=k=>cfg('w_'+k),famF=W('fam')?fold('fam',fam):'';
   return nudge+hero+
     (W('dev')?vSteps():'')+
@@ -2616,7 +2609,6 @@ function vToday(){
     (evening?famF:'')+
     (W('timer')?fold('timer',vTimer(),!!(T.end||T.left||T.done||T.sw)):'')+
     (nx&&W('about')?fold('about',vAbout(c,nx)):'')+
-    (W('today')?fold('today',todaySec):'')+
     (mem&&W('mem')?fold('mem',mem,dueIds().length>0):'')+
     (evening?'':famF)+
     '<button class="link" data-a="settings" data-p="home">Choose what shows on this screen</button>';
@@ -2637,6 +2629,58 @@ function vWelcome(){
     '<section class="section">'+tog('w_fam','Family devotion','Questions and a fun fact to use with kids')+'<div class="actions"><button class="btn primary" data-a="wdone">Start</button></div></section>';
 }
 
+// ── reminders ──
+// Each phone keeps its own reminder. The sender gets the time, the days and the last day read, and nothing else.
+const RK='abide_rem';let RM={on:false,time:'06:30',days:'0123456',skip:true};
+try{RM=Object.assign(RM,JSON.parse(lsGet(RK)||'{}'));}catch(e){}
+function remKeep(){lsSet(RK,JSON.stringify(RM));}
+const remOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+function remPost(path,b){return fetch(PUSH.url+path,{method:'POST',body:JSON.stringify(b),keepalive:true}).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error||r.status);return j;}));}
+function remReg(){return navigator.serviceWorker.register('abide-sw.js',{scope:'abide'}).then(r=>r.active?r:new Promise(ok=>{const w=r.installing||r.waiting;if(!w)return ok(r);w.addEventListener('statechange',()=>{if(w.state==='activated')ok(r);});}));}
+function remRead(){return S.days[today()]?today():'';}
+function remSave(sub){
+  const j=sub.toJSON(),rd=remRead();
+  return remPost('/save',{endpoint:sub.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,time:RM.time,days:RM.days,skip:RM.skip,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,read:rd}).then(()=>{RM.ep=sub.endpoint;RM.rd=rd;RM.at=today();RM.tz=Intl.DateTimeFormat().resolvedOptions().timeZone;remKeep();});
+}
+function remSub(){
+  return remReg().then(r=>r.pushManager.getSubscription().then(x=>x||r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(PUSH.key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))})));
+}
+function remOn(){
+  RM.err='';U.remBusy=true;
+  // The phone only asks when this comes straight from a tap.
+  Notification.requestPermission().then(p=>{
+    if(p!=='granted')throw new Error('denied');
+    return remSub().then(remSave).then(()=>{RM.on=true;remKeep();});
+  }).catch(e=>{RM.err=e.message==='denied'?'Notifications are turned off for Abide. Turn them on in your phone’s Settings, under Notifications, then Abide.':'Couldn’t turn on reminders. Check your connection and try again.';}).then(()=>{U.remBusy=false;render();});
+  render();
+}
+function remOff(){
+  const ep=RM.ep;RM.on=false;RM.ep='';remKeep();
+  if(ep&&PUSH.url)remPost('/off',{endpoint:ep}).catch(()=>{});
+  if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration('abide').then(r=>r&&r.pushManager&&r.pushManager.getSubscription()).then(x=>x&&x.unsubscribe()).catch(()=>{});
+}
+function remChange(o){Object.assign(RM,o);remKeep();render();if(!RM.on)return;clearTimeout(U.remT);U.remT=setTimeout(()=>remSub().then(remSave).then(()=>{RM.err='';}).catch(()=>{RM.err='That change didn’t save. Check your connection, then try it again.';if(!editing())render();}),500);}
+// Lets the sender know today is done, so it can stay quiet. Also refreshes the reminder when the day or time zone changes.
+function remSync(){
+  if(!RM.on||!PUSH.url||!remOk()||U.remSy)return;
+  const rd=remRead(),tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  if(RM.at!==today()||RM.tz!==tz){U.remSy=true;remSub().then(remSave).catch(()=>{}).then(()=>{U.remSy=false;});}
+  else if((RM.rd||'')!==rd){const was=RM.rd;RM.rd=rd;remKeep();remPost('/read',{endpoint:RM.ep,read:rd}).catch(()=>{RM.rd=was;remKeep();});}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(remSync,1500);});
+function vRemind(){
+  if(!PUSH.url)return '';
+  const h='<section class="section" id="set-rem"><h2>Reminders</h2>';
+  if(!remOk())return h+'<p class="note">'+(/iPhone|iPad/.test(navigator.userAgent)?'To get reminders on an iPhone, Abide has to be on your Home Screen, on iOS 16.4 or later. If you already have it there and still see this, add it once more: open Abide in Safari, tap Share, then Add to Home Screen, and sign in. Check that your reading is all there before you delete the old icon.':'This browser can’t show notifications.')+'</p></section>';
+  const sw='<button class="set" role="switch" aria-checked="'+RM.on+'" data-a="remtog"><span>Remind me to read<small>'+(U.remBusy?'Turning on…':'A notification on this phone')+'</small></span><span class="sw2"></span></button>';
+  const er=RM.err?'<p class="lgerr" role="alert">'+esc(RM.err)+'</p>':'';
+  if(!RM.on)return h+sw+er+'</section>';
+  return h+sw+er+'<label class="ver">Time<select data-rem>'+Array.from({length:96},(_,i)=>{const H=Math.floor(i/4),v=pad(H)+':'+pad(i%4*15);return '<option value="'+v+'"'+(v===RM.time?' selected':'')+'>'+(H%12||12)+':'+pad(i%4*15)+(H<12?' AM':' PM')+'</option>';}).join('')+'</select></label>'+
+    '<p class="lbl" style="margin-top:18px">Days</p><div class="wdays">'+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>'<button data-a="remday" data-p="'+i+'" class="'+(RM.days.includes(i)?'on':'')+'" aria-pressed="'+RM.days.includes(i)+'" aria-label="'+d+'">'+d[0]+'</button>').join('')+'</div>'+
+    '<button class="set" style="margin-top:8px" role="switch" aria-checked="'+RM.skip+'" data-a="remskip"><span>Skip it if I’ve already read</span><span class="sw2"></span></button>'+
+    '<div class="actions"><button class="btn ghost" data-a="remtest">Send a test</button></div></section>';
+}
+
 // ── settings ──
 function vSettings(){
   const gd=goalDays(),k=esvKey();
@@ -2645,7 +2689,8 @@ function vSettings(){
       (cfg('plan')==='own'?'<label class="lbl">Your steps, one on each line<textarea data-own rows="6" placeholder="Pray&#10;Read a chapter&#10;Write in my journal">'+esc(U.own==null?cfg('steps'):U.own)+'</textarea></label><p class="note">Steps that say read, journal or memorize get a button that takes you there.</p>':'')+'</section>'+
     '<section class="section"><h2>Weekly goal</h2><p class="note">Days you want to read each week. Changing this also refigures your streak.</p>'+numRow('goal',goalN())+
       '<p class="lbl" style="margin-top:18px">Reading days (optional)</p><div class="wdays">'+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>'<button data-a="gday" data-p="'+i+'" class="'+(gd.includes(i)?'on':'')+'" aria-pressed="'+gd.includes(i)+'" aria-label="'+d+'">'+d[0]+'</button>').join('')+'</div><p class="note">These get a gold ring on your home screen until you read.</p></section>'+
-    '<section class="section" id="set-home"><h2>Home screen</h2>'+tog('w_dev','Devotion steps')+tog('w_week','This week')+tog('w_timer','Timer and stopwatch')+tog('w_look','Look back','A verse you highlighted before')+tog('w_mem','Memory verse')+tog('w_about','About this chapter')+tog('w_today','Today’s reading')+tog('w_fam','Family devotion','Questions and a fun fact to use with kids')+'</section>'+
+    vRemind()+
+    '<section class="section" id="set-home"><h2>Home screen</h2>'+tog('w_dev','Devotion steps')+tog('w_week','This week')+tog('w_timer','Timer and stopwatch')+tog('w_look','Look back','A verse you highlighted before')+tog('w_mem','Memory verse')+tog('w_about','About this chapter')+tog('w_fam','Family devotion','Questions and a fun fact to use with kids')+'</section>'+
     '<section class="section" id="set-esv"><h2>Bible</h2>'+verSel()+
       '<label class="ver">Reading speed for audio<select data-spd>'+spdOpts()+'</select></label>'+
       (k?'<p class="note">The ESV is on. Your key is saved to your private account.</p><button class="link" data-a="esvoff">Remove my ESV key</button>':vEsvAsk())+'</section>'+
@@ -2805,6 +2850,10 @@ document.addEventListener('click',e=>{
   else if(a==='tab'){U.setv=false;U.exp=null;U.hopen=null;U.hn=null;U.q='';U.tab=p;U.book=null;U.open=null;U.del=false;U.reader=null;render();toTop();}
   else if(a==='read'){const i=p.lastIndexOf('.');openReader(p.slice(0,i),+p.slice(i+1));}
   else if(a==='undo')undo();
+  else if(a==='remtog'){if(U.remBusy)return;if(RM.on){remOff();render();}else remOn();}
+  else if(a==='remskip')remChange({skip:!RM.skip});
+  else if(a==='remday'){const d=RM.days.includes(p)?RM.days.replace(p,''):(RM.days+p).split('').sort().join('');if(d)remChange({days:d});else say('Pick at least one day, or turn reminders off');}
+  else if(a==='remtest'){say('Sending a test…');remPost('/test',{endpoint:RM.ep}).then(j=>say(j.status<300?'Sent. It should show up in a few seconds.':'The phone’s notification service refused it. Turn reminders off and on, then try again.')).catch(()=>say('Couldn’t send it. Turn reminders off and on, then try again.'));}
   else if(a==='update'){saveLocal();fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.reload());}
   else if(a==='books'){const r=U.reader,c=r?r.code:S.cur;U.setv=false;U.reader=null;U.book=null;U.tab='bible';U.exp=c;U.test=BMAP[c].nt?'nt':'ot';render();toTop();
     if(p==='find'){const f=document.getElementById('fq');if(f)f.focus();}
@@ -2975,6 +3024,7 @@ document.addEventListener('input',e=>{
   if(vf&&U.vdraft){U.vdraft[vf]=e.target.value;if(vf==='text')U.vdraft.auto=false;}
 });
 document.addEventListener('change',e=>{
+  if(e.target.dataset&&'rem' in e.target.dataset){const v=e.target.value;e.target.blur();remChange({time:v});}
   if(e.target.dataset&&'spd' in e.target.dataset){const v=+e.target.value;e.target.blur();commit(st=>{st.set.sp=v;});spdSet();plPaint();}
   if(e.target.dataset&&e.target.dataset.a==='ver'){const v=e.target.value,r=U.reader;e.target.blur();WS.q=null;WS.want=null;commit(st=>{st.ver=v;});if(r){openReader(r.code,r.ch);if(AUDS.ref===BMAP[r.code].name+' '+r.ch&&AUDS.st!=='err'&&AUDS.ver!==audVer())playAudio(AUD.paused);}}
   if(e.target.dataset&&e.target.dataset.vf==='ref')lookup(false);
@@ -3058,7 +3108,7 @@ function auSubmit(reset){
       const owner=lsGet(OK),oem=lsGet('abide_owner_email'),em=(j.email||email).toLowerCase();
       // Same email after an account reset is the same person: keep this phone's entries and upload them.
       if(owner&&owner!==j.localId&&(!oem||oem===em)){if(lsGet(SK))lsSet(DK,'1');}
-      else if(owner&&owner!==j.localId){T={end:null,left:null,done:false};saveT();U.fold={};U.q='';lsSet('abide_esv',null);lsSet('abide_place',null);Object.keys(localStorage).filter(k=>/^abide_copy_/.test(k)).forEach(k=>lsSet(k,null));S=blank();saveLocal();lsSet(DK,null);}
+      else if(owner&&owner!==j.localId){if(RM.on)remOff();T={end:null,left:null,done:false};saveT();U.fold={};U.q='';lsSet('abide_esv',null);lsSet('abide_place',null);Object.keys(localStorage).filter(k=>/^abide_copy_/.test(k)).forEach(k=>lsSet(k,null));S=blank();saveLocal();lsSet(DK,null);}
       else if(!owner&&lsGet(SK))lsSet(DK,'1');
       lsSet(OK,j.localId);lsSet('abide_owner_email',em);
       A={uid:j.localId,email:j.email||email,key,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};saveA();
@@ -3100,7 +3150,7 @@ function checkUpdate(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();});
 function init(){
-  setTimeout(checkUpdate,3000);
+  setTimeout(checkUpdate,3000);setTimeout(remSync,4000);
   let local=null;
   try{const l=localStorage.getItem(SK);if(l)local=norm(JSON.parse(l));}catch(e){}
   if(local)S=local;
