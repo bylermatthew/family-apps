@@ -107,6 +107,13 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .aurow{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .aurow .btn{flex:0 0 auto;padding:10px 16px}
 .audpos{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.login{min-height:calc(100dvh - 72px);max-width:400px;margin:0 auto;padding:0 24px 40px;display:flex;flex-direction:column;justify-content:center}
+.lgmark{width:44px;height:84px;margin-bottom:22px;background:linear-gradient(var(--gilt-hi),var(--gilt));clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 14px),0 100%)}
+.login h1{font-family:var(--serif);font-weight:500;font-size:52px;line-height:1}
+.lgsub{color:var(--muted);margin-top:8px}
+.lgform .btn{width:100%;margin-top:22px}
+.lgerr{margin-top:14px;font-size:14px;font-weight:600;color:var(--accent)}
+.lglinks{display:flex;justify-content:space-between;gap:16px;margin-top:6px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
 .clock{font-family:var(--serif);font-size:68px;font-weight:500;line-height:1;text-align:center;margin:18px 0 4px;font-variant-numeric:tabular-nums}
 .nudge{margin-top:30px;padding:14px 16px;border-radius:12px;background:var(--gilt-soft);border:1px solid var(--gilt)}
@@ -1159,6 +1166,7 @@ function vNav(){
 
 function render(){
   const r=document.getElementById('app');
+  if(SYNC&&!A){r.innerHTML=vLogin();return;}
   if(!U.synced){r.innerHTML='<div class="loading"><div class="serif">Abide</div><p>Loading your reading…</p></div>';return;}
   const body=U.reader?vReader():(U.tab==='today'?vToday():U.tab==='bible'?vBible():U.tab==='verses'?vVerses():U.tab==='progress'?vProgress()+vAccount():vJournal());
   r.innerHTML=vHeader()+'<main>'+body+'</main>'+vNav()+(U.toast?'<div class="toast" role="status">'+esc(U.toast)+'</div>':'');
@@ -1247,7 +1255,7 @@ document.addEventListener('click',e=>{
   else if(a==='aureset')auSubmit(true);
   else if(a==='aumode'){const el=document.getElementById('auem');if(el)AS.email=el.value;AS.mode=AS.mode==='up'?'in':'up';AS.err=AS.msg='';render();}
   else if(a==='auretry')auConnect();
-  else if(a==='auout'){AS.email=A?A.email:'';auStop();A=null;saveA();render();}
+  else if(a==='auout'){AS.email=A?A.email:'';AS.mode='in';AS.err=AS.msg='';auStop();A=null;saveA();render();toTop();}
   else if(a==='esvoff'){try{localStorage.removeItem('abide_esv');}catch(x){}render();}
   else if(a==='open'){U.tab='journal';U.open=p;U.del=false;U.draft=null;render();toTop();}
   else if(a==='closeEntry'){U.open=null;U.del=false;render();toTop();}
@@ -1270,7 +1278,7 @@ document.addEventListener('change',e=>{
   }
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.fold){(U.fold||(U.fold={}))[d.dataset.fold]=d.open;}},true);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&U.synced&&!editing())render();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&U.synced&&!(SYNC&&!A)&&!editing())render();});
 
 // ── sync ────────────────────────────────────
 function applyRemote(path,data){
@@ -1345,12 +1353,13 @@ function auSubmit(reset){
       else if(!owner&&lsGet(SK))lsSet(DK,'1');
       lsSet(OK,j.localId);
       A={uid:j.localId,email:j.email||email,key,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};saveA();
+      AS.mode='in';U.tab='today';U.reader=null;toTop();
+      if(!lsGet(SK)){U.synced=false;setTimeout(()=>{if(!U.synced){U.synced=true;render();}},5000);}
       auConnect();
     });
   p.catch(e=>{AS.err=e.message;}).then(()=>{AS.busy=false;render();});
 }
 function vAccount(){
-  if(!AS.mode)AS.mode=lsGet(OK)?'in':'up';
   const h='<section class="section"><h2>Private backup</h2>';
   if(!SYNC)return h+'<p class="note">Sign-in and backup work once Abide is on your GitHub site.</p></section>';
   if(A){
@@ -1358,15 +1367,21 @@ function vAccount(){
     return h+'<p class="note">Signed in as '+esc(A.email)+'. '+(saved?'Everything is backed up.':AS.live?'Saving…':'Not connected right now. Changes are saved on this phone and will back up when it reconnects.')+'</p>'+
       '<div class="actions">'+(AS.live?'':'<button class="btn primary" data-a="auretry">Try now</button>')+'<button class="btn ghost" data-a="auout">Sign out</button></div></section>';
   }
-  const up=AS.mode==='up',f='class="t" style="width:100%;margin-top:4px"';
-  return h+'<p class="note">Until you sign in, everything stays on this phone only. Signing in backs it up where only your account can read it.</p>'+
-    '<label class="lbl">Email<input '+f+' id="auem" type="email" autocomplete="username" autocapitalize="off" value="'+esc(AS.email||'')+'"></label>'+
-    '<label class="lbl">Password<input '+f+' id="aupw" type="password" autocomplete="'+(up?'new-password':'current-password')+'"></label>'+
-    (AS.err?'<p class="note" role="alert" style="color:var(--accent);font-weight:600">'+esc(AS.err)+'</p>':'')+(AS.msg?'<p class="note" role="status">'+esc(AS.msg)+'</p>':'')+
-    '<div class="actions"><button class="btn primary" data-a="augo">'+(AS.busy?'Working…':up?'Create account':'Sign in')+'</button></div>'+
-    '<button class="link" data-a="aumode">'+(up?'I already have an account':'Create an account')+'</button>'+
-    (up?'':' &nbsp; <button class="link" data-a="aureset">Forgot password</button>')+'</section>';
+  return '';
 }
+function vLogin(){
+  if(!AS.mode)AS.mode=lsGet(OK)?'in':'up';
+  const up=AS.mode==='up';
+  return '<div class="login"><div class="lgmark" aria-hidden="true"></div><h1>Abide</h1><p class="lgsub">'+(up?'Create your account to get started.':'Welcome back. Sign in to continue.')+'</p>'+
+    '<form class="lgform"><label class="lbl">Email<input class="t" id="auem" name="email" type="email" autocomplete="username" autocapitalize="off" value="'+esc(AS.email||'')+'"></label>'+
+    '<label class="lbl">Password<input class="t" id="aupw" name="password" type="password" autocomplete="'+(up?'new-password':'current-password')+'"></label>'+
+    (up?'<p class="note">At least 6 characters.</p>':'')+
+    (AS.err?'<p class="lgerr" role="alert">'+esc(AS.err)+'</p>':'')+(AS.msg?'<p class="note" role="status">'+esc(AS.msg)+'</p>':'')+
+    '<button type="submit" class="btn primary" data-a="augo">'+(AS.busy?'Working…':up?'Create account':'Sign in')+'</button>'+
+    '<div class="lglinks"><button type="button" class="link" data-a="aumode">'+(up?'I already have an account':'Create an account')+'</button>'+
+    (up?'':'<button type="button" class="link" data-a="aureset">Forgot password</button>')+'</div></form></div>';
+}
+document.addEventListener('submit',e=>e.preventDefault());
 function init(){
   let local=null;
   try{const l=localStorage.getItem(SK);if(l)local=norm(JSON.parse(l));}catch(e){}
