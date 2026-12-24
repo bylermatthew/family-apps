@@ -2049,7 +2049,7 @@ function vReader(){
   else if(r.st==='ext')body='<div class="actions"><a class="btn primary" style="text-align:center;text-decoration:none" href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener">Read '+ref+' in the '+S.ver+'</a></div><p class="note">The '+S.ver+' is under copyright, so it opens in YouVersion. Come back here to mark it read. To read inside Abide, pick a translation from the top group of the menu.</p>';
   else body='<div class="scripture">'+r.html+'</div>';
   const tm=(T.end||T.left)?'<div class="minitimer"><span class="tclk">'+fmtClock(T.end?T.end-Date.now():T.left)+'</span> left'+(T.left?', paused':'')+'</div>':(T.done?'<div class="minitimer">Time’s up</div>':'');
-  const au=AUDS.ref===ref&&AUDS.st!=='err'?'':'<button class="btn ghost" data-a="aud">Listen'+(S.ver==='ESV'?'':' (ESV audio)')+'</button>'+(AUDS.ref===ref?'<span class="note" style="margin:0">Couldn’t load the audio. Check your connection and try again.</span>':'');
+  const au=AUDS.ref===ref&&AUDS.st!=='err'?'':'<button class="btn ghost" data-a="aud">Listen'+(audVer()===S.ver?'':' (ESV audio)')+'</button>'+(AUDS.ref===ref?'<span class="note" style="margin:0">Couldn’t load the audio. Check your connection and try again.</span>':'');
   const firstToday=rd&&S.read[r.code]['c'+r.ch]===today();
   const nextBtn=nx?'<button class="btn primary" data-a="read" data-p="'+r.code+'.'+nx+'">Next: '+b.name+' '+nx+'</button>':'';
   const done=!rd?'<div class="actions"><button class="btn primary" data-a="rmark">Mark '+ref+' read</button></div>':
@@ -2061,10 +2061,10 @@ function vReader(){
     (au?'<div class="aurow">'+au+'</div>':'')+body+done+
     '<div class="actions"><button class="btn ghost" data-a="newEntry" data-p="'+esc(ref)+'">Write a SOAP entry</button></div>'+
     (r.st==='ext'?'':'<p class="note"><a href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener" style="color:var(--accent)">Open '+ref+' in YouVersion</a></p>')+
-    (r.src==='ESV'||AUDS.ref===ref?esvNote():'');
+    (r.src==='ESV'||AUDS.ref===ref&&AUDS.ver==='ESV'?esvNote():'');
 }
 
-// ── ESV audio ──
+// ── audio ──
 const AUD=new Audio();
 const AUDS={ref:null,st:null};
 function safePlay(){try{const pr=AUD.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}}
@@ -2081,7 +2081,7 @@ function plPaint(){
   PL.hidden=!on;document.body.classList.toggle('playing',on);if(!on)return;
   const nav=document.querySelector('nav');if(nav)PL.style.bottom=(nav.offsetHeight-2)+'px';
   const d=AUD.duration,ok=AUDS.st==='ok'&&isFinite(d)&&d>0,c=ok?(plDrag?plq('plbar').value/1000*d:AUD.currentTime):0;
-  plq('plref').textContent=AUDS.ref;
+  plq('plref').textContent=AUDS.ref+' ('+AUDS.ver+')';
   plq('plnow').textContent=fmtClock(Math.floor(c)*1000);
   plq('plleft').textContent=ok?fmtClock((Math.floor(d)-Math.floor(c))*1000)+' left':'Loading…';
   if(!plDrag)plq('plbar').value=ok?Math.round(c/d*1000):0;
@@ -2094,12 +2094,21 @@ plq('plbar').addEventListener('change',()=>{const d=AUD.duration;if(isFinite(d))
 ['play','pause','ended','timeupdate','seeked'].forEach(ev=>AUD.addEventListener(ev,plPaint));
 function plClose(){AUDS.ref=null;AUDS.st=null;AUD.pause();AUD.removeAttribute('src');AUD.load();plPaint();if(U.reader&&!editing())render();}
 function esvQ(code,ch){const b=BMAP[code];return b.n===1?b.name:b.name+' '+ch;}
-function playAudio(){
+// Recordings: ESV from Crossway; BSB (Bob Souer) and KJV from OpenBible, public domain; WEB (David Williams) from AudioTreasure, public domain.
+const WEBA='Genesis Exodus Leviticus Numbers Deuteronomy Joshua Judges Ruth 1Samuel 2Samuel 1Kings 2Kings 1Chronicles 2Chronicles Ezra Nehemiah Esther Job Psalm Prov Ecclesiastes Song_of_Soloman Isaiah Jeremiah Lam Ezekiel Daniel Hosea Joel Amos Obadiah Jonah Micah Nahum Habakkuk Zephaniah Haggai Zechariah Malachi Matt Mark Luke John Acts Romans 1Cor 2Cor Gal Ephesians Philippians Colossians 1Thess 2Thess 1Timothy 2Timothy Titus Philemon Hebrews James 1Peter 2Peter 1John 2John 3John Jude Revelation'.split(' ');
+function audVer(){return ['ESV','BSB','KJV','WEB'].includes(S.ver)?S.ver:'ESV';}
+function audSrc(v,code,ch){
+  const i=BOOKS.findIndex(b=>b[0]===code),nn=String(i+1).padStart(2,'0'),c3=String(ch).padStart(3,'0'),c2=String(ch).padStart(2,'0');
+  if(v==='BSB'||v==='KJV')return 'https://openbible.com/audio/'+(v==='BSB'?'souer':'kjv')+'/'+v+'_'+nn+'_'+(code==='TIT'?'Tts':code.slice(0,1)+(/\d/.test(code[0])?code[1]+code[2].toLowerCase():code.slice(1).toLowerCase()))+'_'+c3+'.mp3';
+  if(v==='WEB')return 'https://audiotreasure.com/content/WEBD_AT/'+nn+'_'+(code==='LAM'?(ch===5?'Lamentations05':'Lam'+ch):WEBA[i]+'_'+(code==='PSA'?c3:c2))+'.mp3';
+  return 'https://audio.esv.org/hw/mq/'+encodeURIComponent(esvQ(code,ch)).replace(/%20/g,'+')+'.mp3';
+}
+function playAudio(hold){
   const r=U.reader;if(!r)return;
   const ref=BMAP[r.code].name+' '+r.ch;
-  AUDS.ref=ref;AUDS.st='load';
-  AUD.src='https://audio.esv.org/hw/mq/'+encodeURIComponent(esvQ(r.code,r.ch)).replace(/%20/g,'+')+'.mp3';
-  render();safePlay();
+  AUDS.ref=ref;AUDS.st='load';AUDS.ver=audVer();
+  AUD.src=audSrc(AUDS.ver,r.code,r.ch);
+  render();plPaint();if(hold!==true)safePlay();
 }
 AUD.addEventListener('loadedmetadata',()=>{if(AUDS.st==='load'){AUDS.st='ok';plPaint();}});
 AUD.addEventListener('error',()=>{if(AUDS.ref){AUDS.st='err';if(U.reader&&!editing())render();}});
@@ -2377,7 +2386,7 @@ document.addEventListener('input',e=>{
   if(vf&&U.vdraft){U.vdraft[vf]=e.target.value;if(vf==='text')U.vdraft.auto=false;}
 });
 document.addEventListener('change',e=>{
-  if(e.target.dataset&&e.target.dataset.a==='ver'){const v=e.target.value,r=U.reader;e.target.blur();commit(st=>{st.ver=v;});if(r)openReader(r.code,r.ch);}
+  if(e.target.dataset&&e.target.dataset.a==='ver'){const v=e.target.value,r=U.reader;e.target.blur();commit(st=>{st.ver=v;});if(r){openReader(r.code,r.ch);if(AUDS.ref===BMAP[r.code].name+' '+r.ch&&AUDS.st!=='err'&&AUDS.ver!==audVer())playAudio(AUD.paused);}}
   if(e.target.dataset&&e.target.dataset.vf==='ref')lookup(false);
   if(e.target.dataset&&'tmin' in e.target.dataset){
     const m=Math.round(+e.target.value);
