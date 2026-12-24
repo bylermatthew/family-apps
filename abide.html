@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F6F4F1;--paper:#FFFFFF;--ink:#2A2320;--muted:#776B62;--line:#E6DFD6;
+  --bg:#F6F4F1;--paper:#FFFFFF;--ink:#2A2320;--muted:#6E6259;--line:#E6DFD6;
   --wine:#6B2233;--on-wine:#FBF3F0;--accent:#6B2233;
   --gilt:#A88232;--gilt-hi:#C9A24B;--hy:#F8E58C;--hb:#BFDCF5;--hg:#C6E8BE;--hp:#F6C9D8;--gilt-soft:#F3EAD6;--on-gilt:#2B1F0E;
   --serif:'EB Garamond',Georgia,'Times New Roman',serif;
@@ -298,7 +298,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;st
 window.onerror=function(m,s,l){var a=document.getElementById('app');if(a&&a.querySelector('.loading'))a.innerHTML='<div style="padding:60px 20px;font-family:sans-serif;color:#b00">App error: '+String(m).replace(/</g,'&lt;')+' (line '+l+')</div>';};
 </script>
 <script>
-const SK='abide_v1',BUILD='2026-12-24c';
+const SK='abide_v1',BUILD='2026-12-24e';
 const FB='https://family-fit-78619-default-rtdb.firebaseio.com/abide';
 
 // Firebase web key: identifies the project only. The database rules protect the data.
@@ -388,7 +388,16 @@ function norm(v){
   if(!v||typeof v!=='object')return b;
   return Object.assign({},v,{set:v.set||{},dev:v.dev||{},cur:BMAP[v.cur]?v.cur:b.cur,ver:VERS[v.ver]?v.ver:b.ver,timer:(v.timer>=1&&v.timer<=180)?Math.round(v.timer):b.timer,read:v.read||{},days:v.days||{},journal:v.journal||{},verses:v.verses||{},fam:v.fam||{},re:v.re||{},passes:v.passes||{},hl:v.hl||{}});
 }
-function saveLocal(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
+// A short fingerprint of the copy last saved here, so the synced record is trusted only beside the copy it was made with.
+function mark(v){let h=5381;for(let i=0;i<v.length;i++)h=(h*33^v.charCodeAt(i))|0;return v.length+'.'+h;}
+var MARK=mark((()=>{try{return localStorage.getItem(SK)||'';}catch(e){return '';}})());
+function saveLocal(){
+  const v=JSON.stringify(S);MARK=mark(v);
+  try{localStorage.setItem(SK,v);}catch(e){
+    try{Object.keys(localStorage).filter(k=>/^abide_copy_/.test(k)).forEach(k=>localStorage.removeItem(k));localStorage.setItem(SK,v);}catch(x){}
+  }
+  if(SYNC&&A)baseSave();
+}
 const SYNC=/github\.io$/.test(location.hostname);
 // Sync only runs after sign-in, and only to this account's own private folder.
 const AK='abide_auth',DK='abide_dirty',OK='abide_owner';
@@ -412,20 +421,57 @@ function auToken(){
       A.tok=j.id_token;A.ref=j.refresh_token;A.exp=Date.now()+(+j.expires_in)*1000;saveA();return A.tok;
     }));
 }
+// ── saving to the account ──
+// BASE is the account's copy as this device last saw it. Only the differences are ever sent, so one device can't erase
+// what another one saved, and changes made offline (deletions too) are kept until they get through.
+// SENT holds spots sent but not yet confirmed. If the reply was lost, what this device says about them now still counts.
+const BK='abide_base';let BASE=null,SENT={};
+function baseLoad(){BASE=null;SENT={};try{const x=JSON.parse(localStorage.getItem(BK)||'null');if(x&&A&&x.u===A.uid&&x.m===mark(localStorage.getItem(SK)||'')){BASE=x.d;SENT=x.s||{};}}catch(e){}}
+baseLoad();
+function baseSave(){lsSet(BK,A&&BASE?JSON.stringify({u:A.uid,m:MARK,d:BASE,s:SENT}):null);}
+function flat(o,p,out){Object.keys(o||{}).forEach(k=>{const v=o[k],q=p?p+'/'+k:k;if(v&&typeof v==='object')flat(v,q,out);else if(v!==null&&v!==undefined)out[q]=v;});return out;}
+// Every change that turns a into b, as {path: value}, with null for a removal.
+function delta(a,b){
+  const x=flat(a,'',{}),y=flat(b,'',{}),d={};
+  Object.keys(y).forEach(k=>{if(x[k]!==y[k])d[k]=y[k];});
+  Object.keys(x).forEach(k=>{if(!(k in y))d[k]=null;});
+  // The server refuses a change to a spot and to something inside it at the same time.
+  Object.keys(d).forEach(k=>{const p=k.split('/');while(p.length>1){p.pop();const up=p.join('/');if(up in d&&d[up]===null)delete d[up];}});
+  return d;
+}
+function setAt(o,path,v){
+  const p=path.split('/').filter(Boolean);
+  if(!p.length)return v&&typeof v==='object'?v:{};
+  let q=o;for(let i=0;i<p.length-1;i++){if(!q[p[i]]||typeof q[p[i]]!=='object')q[p[i]]={};q=q[p[i]];}
+  if(v===null||v===undefined)delete q[p[p.length-1]];else q[p[p.length-1]]=v;
+  return o;
+}
+function patchIn(o,d){Object.keys(d).forEach(k=>{setAt(o,k,d[k]);});return o;}
+const copy=o=>JSON.parse(JSON.stringify(o||{}));
+// Like the server, drop anything left empty, so a deleted entry doesn't leave a blank one behind.
+function prune(o){Object.keys(o).forEach(k=>{const v=o[k];if(v&&typeof v==='object'){prune(v);if(!Object.keys(v).length)delete o[k];}else if(v===null)delete o[k];});return o;}
+let sending=false,sendT=null;
 function persist(){
   saveLocal();
   if(!SYNC)return;
-  lsSet(DK,'1');
-  if(!A||!AS.live)return;
-  const n=++AS.seq,body=JSON.stringify(S);
-  auToken().then(t=>{
-    if(n!==AS.seq)return null;
-    return fetch(auUrl(t),{method:'PUT',headers:{'Content-Type':'application/json'},body});
-  }).then(r=>{
-    if(!r)return;
+  lsSet(DK,'1');flush();
+}
+function flush(){
+  if(!A||!AS.live||!BASE||sending)return;
+  const d=delta(BASE,S);
+  if(!Object.keys(d).length){if(lsGet(DK)){lsSet(DK,null);auPaint();}return;}
+  sending=true;const c=AS.conn,ev=AS.evt;
+  Object.keys(d).forEach(k=>{SENT[k]=1;});baseSave();AS.touch={};
+  auToken().then(t=>fetch(auUrl(t),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})).then(r=>{
+    sending=false;
     if(!r.ok)throw new Error('save '+r.status);
-    if(n===AS.seq){lsSet(DK,null);auPaint();}
-  }).catch(()=>{if(A)auRetry();});
+    if(c!==AS.conn||!BASE)return;
+    Object.keys(d).forEach(k=>{delete SENT[k];});
+    // Record the receipt, except where the server has since told us something about that same spot.
+    const got={};Object.keys(d).forEach(k=>{if(!AS.touch[k])got[k]=d[k];});patchIn(BASE,got);baseSave();
+    if(ev===AS.evt)flush();
+    else{clearTimeout(sendT);sendT=setTimeout(flush,400);}
+  }).catch(()=>{sending=false;if(A&&c===AS.conn)auRetry();});
 }
 // Undo keeps only the pieces each action changed, so newer changes from another device survive.
 let UNDO=[],snackT=null;
@@ -2172,7 +2218,7 @@ JHN:[
 ['Jesus is the good shepherd who knows His sheep by name and lays down His life for them. He is also the door through which they find life.','The Feast of Dedication in this chapter is the holiday we know today as Hanukkah.','How has Jesus taken care of you like a shepherd?',["John 10:22", ["NET Bible notes", "https://biblia.com/bible/gs-netbible/john/10/22"], ["Encyclopedia of the Bible", "https://www.biblegateway.com/resources/encyclopedia-of-the-bible/Feast-Dedication"]]],
 ['Lazarus dies, Jesus weeps with his sisters, and then raises him after four days in the tomb, saying, “I am the resurrection and the life.”','“Jesus wept” is the shortest verse in John’s Gospel, only two words long.','Jesus cried with His friends even though He knew He would raise Lazarus. What does that tell you about how He feels when you are sad?',["John 11:35"]],
 ['Mary pours expensive perfume on Jesus’ feet, crowds welcome Him into Jerusalem on a donkey, and Jesus says a grain of wheat must die to bear fruit.','Mary’s perfume was worth 300 denarii. In one of Jesus’ parables, a denarius is a full day’s pay, so that’s about 300 days of work.','Mary gave Jesus her very best. What is something you can give Him this week?',["John 12:5; Matthew 20:2"]],
-['At the Last Supper, Jesus washes His disciples’ feet, predicts Judas’s betrayal and Peter’s denial, and gives a new command: love one another as I have loved you.','Washing feet was usually a job for slaves. Disciples might do it for their teacher, but here the teacher does it for his disciples.','Jesus served His friends. How can you serve someone in our family this week?',["John 13:4–5, 14", ["IVP New Testament Commentary", "https://www.biblegateway.com/resources/ivp-nt/Jesus-Washes-Disciples-Feet"], ["Saint Louis University", "https://liturgy.slu.edu/Triduum2023A/A_Holy_Thursday/theword_cultural.html"]]],
+['At the Last Supper, Jesus washes His disciples’ feet, predicts Judas’s betrayal and Peter’s denial, and gives a new command: love one another as I have loved you.','Washing feet was usually a job for slaves. Disciples might do it for their teacher, but here the teacher does it for his disciples.','Jesus served His friends. How can you serve someone in our family this week?',["John 13:4–5, 14", ["IVP New Testament Commentary", "https://www.biblegateway.com/resources/ivp-nt/Jesus-Washes-Disciples-Feet"], ["CSB Study Bible notes", "https://www.biblestudytools.com/commentaries/csb-study-bible/john-13.html"]]],
 ['Jesus comforts His disciples. He is preparing a place for them, He is the way, the truth, and the life, and He will send the Holy Spirit as their Helper.','The Greek word translated “Helper” means someone called to your side to help. It was also used for a person who defends you in court.','Jesus said, “Let not your hearts be troubled.” What is worrying you right now?',["John 14:16", ["Thayer’s Greek Lexicon", "https://www.blueletterbible.org/lexicon/g3875/kjv/"], ["HELPS Word-studies", "https://biblehub.com/greek/3875.htm"]]],
 ['Jesus is the true vine and His followers are the branches. Staying connected to Him produces fruit, and He calls them His friends.','This chapter is where this app gets its name: “Abide in me, and I in you” (15:4).','A branch has to stay connected to the vine. What helps you stay close to Jesus?',["John 15:4"]],
 ['Jesus explains the Spirit’s work, warns of hard times ahead, and promises their sorrow will turn to joy. He tells them to take heart, because He has overcome the world.','Jesus compares the disciples’ coming grief to a mother in labor whose pain turns to joy when her baby is born.','Jesus said we would have trouble but He has overcome the world. What trouble can we trust Him with?',["John 16:21"]],
@@ -2941,8 +2987,10 @@ document.addEventListener('click',e=>{
     const isNew=!d.id,id=d.id||('j'+Date.now()),date=d.date||today();
     U.draft=null;U.open=id;U.del=false;
     commit(st=>{
+      const old=st.journal[id]&&st.journal[id].date;
       st.journal[id]={date,ref:d.ref.trim(),s:d.s,o:d.o,a:d.a,p:d.p,updated:Date.now()};
       if(isNew&&date===today())st.days[today()]=true;
+      if(old&&old!==date)dayCheck(old); // moved to another date: the old day counts only if something else is on it
     },isNew?'Journal entry saved':'Journal entry updated');
     toTop();
   }
@@ -3037,22 +3085,25 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.datas
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&U.synced&&!(SYNC&&!A)&&!editing())render();});
 
 // ── sync ────────────────────────────────────
+// Take in what the account now says, then put this device's unsent changes back on top.
 function applyRemote(path,data){
-  if(path==='/'){S=norm(data);}
-  else{
-    const raw=JSON.parse(JSON.stringify(S)),parts=path.split('/').filter(Boolean);
-    let o=raw;for(let i=0;i<parts.length-1;i++){o[parts[i]]=o[parts[i]]||{};o=o[parts[i]];}
-    const last=parts[parts.length-1];
-    if(data===null)delete o[last];else o[last]=data;
-    S=norm(raw);
-  }
-  saveLocal();
+  AS.evt=(AS.evt||0)+1;
+  const mine=BASE?delta(BASE,S):null;
+  if(path==='/'&&data===null){BASE={};baseSave();return;} // an empty account never empties this device
+  const nb=path==='/'?copy(data):setAt(copy(BASE),path,data);
+  prune(nb);
+  if(mine){const now=flat(S,'',{}),srv=flat(nb,'',{});Object.keys(SENT).forEach(k=>{if(now[k]!==srv[k])mine[k]=k in now?now[k]:null;else if(path==='/'&&!sending)delete SENT[k];});}
+  if(BASE&&sending)Object.keys(delta(BASE,nb)).forEach(k=>{AS.touch[k]=1;});
+  if(mine)S=norm(prune(patchIn(copy(nb),mine)));
+  else if(lsGet(DK)==='1')S=norm(mergeIn(norm(nb),S)); // first time with this version and something still unsent: keep both
+  else S=norm(nb);
+  BASE=copy(nb);saveLocal(); // a separate copy, or later changes would look like no change at all
 }
 function mergeIn(r,l){
   if(r&&l&&typeof r==='object'&&typeof l==='object'){const o=Object.assign({},r);Object.keys(l).forEach(k=>{o[k]=k in r?mergeIn(r[k],l[k]):l[k];});return o;}
   return l===undefined?r:l;
 }
-function auStop(){AS.conn++;AS.live=false;AS.seq++;clearTimeout(AS.timer);if(AS.es){AS.es.close();AS.es=null;}}
+function auStop(){AS.conn++;sending=false;clearTimeout(sendT);AS.live=false;AS.seq++;clearTimeout(AS.timer);if(AS.es){AS.es.close();AS.es=null;}}
 function auRetry(){auStop();auPaint();AS.timer=setTimeout(auConnect,20000);}
 function auPaint(){if(U.setv&&U.synced&&!editing())render();}
 function auConnect(){
@@ -3065,13 +3116,9 @@ function auConnect(){
     let first=true;
     const handle=(path,data)=>{
       if(c!==AS.conn)return;
-      if(first){
-        first=false;AS.live=true;AS.denied=false;
-        const dirty=lsGet(DK)==='1';
-        if(data===null){if(dirty)persist();}
-        else if(dirty){S=norm(mergeIn(norm(data),S));persist();}
-        else applyRemote('/',data);
-      }else if(lsGet(DK)!=='1')applyRemote(path,data);
+      if(first){first=false;AS.live=true;AS.denied=false;if(path!=='/')return auRetry();}
+      applyRemote(path,data);
+      flush();
       if(!U.fixed){U.fixed=true;fixDays();const k=lsGet('abide_esv');if(k&&!S.set.esv){S.set.esv=k;persist();}}
       U.synced=true;
       if(!editing())render();
@@ -3112,6 +3159,8 @@ function auSubmit(reset){
       else if(!owner&&lsGet(SK))lsSet(DK,'1');
       lsSet(OK,j.localId);lsSet('abide_owner_email',em);
       A={uid:j.localId,email:j.email||email,key,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};saveA();
+      baseLoad();if(owner!==A.uid){BASE=null;SENT={};}
+      baseSave();
       if(AS.mode==='up'&&!hasData()&&!S.set.v){S.set={v:2,w:true};saveLocal();lsSet(DK,'1');}
       AS.mode='in';U.tab='today';U.setv=false;U.reader=null;toTop();
       if(!lsGet(SK)){U.synced=false;setTimeout(()=>{if(!U.synced){U.synced=true;render();}},5000);}
@@ -3164,8 +3213,11 @@ function init(){
   auConnect();
   setTimeout(()=>{if(!U.synced){U.synced=true;render();}},5000);
 }
+// Keeps a copy of the app on this device so it opens without internet.
+if(SYNC&&'serviceWorker' in navigator)navigator.serviceWorker.register('abide-sw.js',{scope:'abide'}).catch(()=>{});
 window.addEventListener('online',()=>{if(A&&!AS.live)auConnect();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&A&&!AS.live)auConnect();});
+let hidAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return;}if(A&&(!AS.live||Date.now()-hidAt>15000))auConnect();});
 try{init();}catch(err){document.getElementById('app').innerHTML='<div style="padding:60px 20px;font-family:sans-serif;color:#b00">App error: '+esc(err.message)+'</div>';}
 </script>
 </body>
