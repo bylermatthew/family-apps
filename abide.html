@@ -30,11 +30,13 @@
   }
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--ink)}
-body{font-family:var(--sans);font-size:16px;line-height:1.5;overflow:hidden;overscroll-behavior:none}
-#app{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--bg)}
-@media (display-mode:standalone){html{min-height:calc(100% + env(safe-area-inset-top,0px))}body{overflow:visible}}
-#scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+html{background:var(--paper)}
+body{background:var(--bg);color:var(--ink);min-height:100vh}
+html.home{min-height:calc(100vh + 1px)}
+html.home body{min-height:max(calc(100vh + 1px),calc(100% + env(safe-area-inset-top,0px) + 1px))}
+body{font-family:var(--sans);font-size:16px;line-height:1.5;overscroll-behavior-y:none}
+#app{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+body.playing #app{padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none;text-align:inherit}
 a{color:inherit}
@@ -115,13 +117,26 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .aurow{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .aurow .btn{flex:0 0 auto;padding:10px 16px}
 .audpos{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
-.login{min-height:100%;max-width:400px;margin:0 auto;padding:0 24px 40px;display:flex;flex-direction:column;justify-content:center}
+.login{min-height:calc(100vh - 120px);max-width:400px;margin:0 auto;padding:0 24px 40px;display:flex;flex-direction:column;justify-content:center}
 .lgmark{width:44px;height:84px;margin-bottom:22px;background:linear-gradient(var(--gilt-hi),var(--gilt));clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 14px),0 100%)}
 .login h1{font-family:var(--serif);font-weight:500;font-size:52px;line-height:1}
 .lgsub{color:var(--muted);margin-top:8px}
 .lgform .btn{width:100%;margin-top:22px}
 .lgerr{margin-top:14px;font-size:14px;font-weight:600;color:var(--accent)}
 .lglinks{display:flex;justify-content:space-between;gap:16px;margin-top:6px}
+#pl{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:19;background:var(--paper);border-top:1px solid var(--line);padding:8px 18px 6px}
+#pl[hidden]{display:none}
+.plr{display:flex;justify-content:space-between;align-items:center;max-width:524px;margin:0 auto}
+.plr strong{font-family:var(--serif);font-size:18px;font-weight:600}
+.plr button{padding:6px 10px;margin-right:-10px;color:var(--muted)}
+.plt{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.plb{display:flex;justify-content:center;align-items:center;gap:22px}
+.plb button{min-width:52px;min-height:40px;font-size:14px;font-weight:600;text-align:center}
+.plb .plp{min-width:104px;padding:8px 16px;border-radius:999px;background:var(--wine);color:var(--on-wine)}
+#plbar{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:524px;height:28px;margin:0 auto;background:none}
+#plbar::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(to right,var(--gilt) var(--p,0%),var(--line) var(--p,0%))}
+#plbar::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7.5px;border-radius:50%;background:var(--gilt)}
+body.playing .toast{bottom:calc(196px + env(safe-area-inset-bottom,0px))}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30}
 .clock{font-family:var(--serif);font-size:68px;font-weight:500;line-height:1;text-align:center;margin:18px 0 4px;font-variant-numeric:tabular-nums}
 .nudge{margin-top:30px;padding:14px 16px;border-radius:12px;background:var(--gilt-soft);border:1px solid var(--gilt)}
@@ -177,7 +192,7 @@ textarea::placeholder,.t::placeholder{color:var(--muted);opacity:.8}
 .body{font-family:var(--serif);font-size:19px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .confirm{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 
-nav{flex:none;position:relative;background:var(--paper);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
 nav button{flex:1;padding:9px 0 7px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
 nav button.on{color:var(--accent)}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -428,6 +443,17 @@ function todayCtx(){
   Object.keys(S.re).forEach(k=>{if(S.re[k][t]){const i=k.lastIndexOf('-'),c=k.slice(0,i);if(BMAP[c])list.push({code:c,ch:+k.slice(i+1)});}});
   list.sort((x,y)=>BMAP[x.code].i-BMAP[y.code].i||x.ch-y.ch);
   return{list,last:list[list.length-1]||null,entry:entries().find(e=>e.date===t)||null};
+}
+function todayRef(){
+  const by={};todayCtx().list.forEach(x=>{(by[x.code]||(by[x.code]=[])).push(x.ch);});
+  const out=Object.keys(by).map(c=>{
+    const n=[...new Set(by[c])].sort((a,b)=>a-b),p=[];
+    n.forEach(x=>{const l=p[p.length-1];if(l&&x===l[1]+1)l[1]=x;else p.push([x,x]);});
+    return BMAP[c].name+' '+p.map(r=>r[0]===r[1]?r[0]:r[0]+'–'+r[1]).join(', ');
+  }).join('; ');
+  if(out)return out.replace(/Psalms (?=\d)/,'Psalm ');
+  try{const l=JSON.parse(localStorage.getItem('abide_last')||'null');if(l&&l.d===today())return l.ref;}catch(e){}
+  return '';
 }
 function addDays(k,n){const d=parseDk(k);d.setDate(d.getDate()+n);return dk(d);}
 
@@ -890,6 +916,224 @@ RUT:[
 ['Ruth gathers leftover grain in the field of Boaz, who treats her kindly.','Boaz told his workers to leave extra grain on purpose for Ruth.','Boaz was kind without being asked. How could you do that?',["Ruth 2:16"]],
 ['Ruth asks Boaz to take care of her as a family redeemer.','Boaz gave Ruth six measures of barley to take home to Naomi.','Boaz wanted to do things the right way. Why does that matter?',["Ruth 3:15, 17"]],
 ['Boaz marries Ruth, and they have a son named Obed, King David’s grandfather.','A man took off his sandal to make the agreement official.','God turned Naomi’s sadness into joy. When has God done that for you?',["Ruth 4:7–8"]]
+],
+'1SA':[
+['Hannah prays for a son and promises to give him to God. Samuel is born.','The priest Eli thought Hannah was drunk because her lips moved without a sound.','Hannah told God exactly how she felt. What do you want to tell Him?',["1 Samuel 1:13"]],
+['Hannah praises God. Eli’s sons do wrong, while young Samuel serves the LORD.','Hannah made Samuel a little robe every year.','Samuel served God as a boy. How can kids serve God?',["1 Samuel 2:19"]],
+['God calls Samuel’s name in the night, and Samuel listens.','Samuel ran to Eli three times before Eli understood it was God.','How can we listen for God?',["1 Samuel 3:8"]],
+['The Philistines capture the ark of God, and Eli and his sons die.','Eli was ninety-eight years old.','Israel treated the ark like a good luck charm. How is trusting God different?',["1 Samuel 4:15"]],
+['The ark causes trouble for the Philistines, and their idol Dagon falls before it.','Dagon’s head and hands broke off on the second morning.','What does this story show about idols and God?',["1 Samuel 5:4"]],
+['The Philistines send the ark back to Israel on a cart pulled by two cows.','The cows walked straight down the road, mooing as they went.','God showed His power without any help. What does that teach you?',["1 Samuel 6:12"]],
+['Samuel leads Israel back to God, and God defeats the Philistines.','Samuel set up a stone and named it Ebenezer because God had helped them.','How has God helped our family so far?',["1 Samuel 7:12"]],
+['Israel asks for a king so they can be like other nations, even though Samuel warns them.','God told Samuel that the people were rejecting God as their king, not Samuel.','When do you want something just because others have it?',["1 Samuel 8:7"]],
+['Saul looks for his father’s lost donkeys and meets Samuel.','Saul was taller than everyone else in Israel.','God used lost donkeys to lead Saul. How might God use small things in your day?',["1 Samuel 9:2"]],
+['Samuel anoints Saul as Israel’s first king.','When it was time to announce him, Saul was hiding among the baggage.','Why do you think Saul hid?',["1 Samuel 10:22"]],
+['Saul rescues the city of Jabesh, and the people celebrate him as king.','Saul was coming in from the field behind his oxen when he heard the news.','Saul acted when people needed help. Who needs your help?',["1 Samuel 11:5"]],
+['Samuel reminds Israel to serve God faithfully.','God sent thunder and rain during the wheat harvest as a sign.','Samuel promised to keep praying for the people. Who will you keep praying for?',["1 Samuel 12:17–18"]],
+['Saul gets impatient and offers a sacrifice he wasn’t supposed to offer.','God looked for a man after His own heart to be the next leader.','When is it hardest for you to wait?',["1 Samuel 13:14"]],
+['Jonathan and his armor-bearer attack the Philistines, trusting God.','Jonathan ate some honey without knowing his father had forbidden food.','Jonathan believed God could save with many or few. When do you need that kind of trust?',["1 Samuel 14:27"]],
+['Saul disobeys God and makes excuses, and God rejects him as king. This chapter includes a hard command about war.','Samuel told Saul that obeying is better than sacrifice.','Why do we make excuses instead of saying we’re sorry?',["1 Samuel 15:22"]],
+['God sends Samuel to anoint David, the youngest of Jesse’s sons.','God told Samuel that people look at the outside, but the LORD looks at the heart.','What do you think God sees in your heart?',["1 Samuel 16:7"]],
+['David defeats Goliath with a sling and a stone, trusting in God.','David chose five smooth stones from a stream.','What feels like a giant in your life?',["1 Samuel 17:40"]],
+['Jonathan becomes David’s close friend, and Saul grows jealous.','Jonathan gave David his robe, sword, bow, and belt.','How can we be happy when someone else does well?',["1 Samuel 18:4"]],
+['Saul tries to kill David, and Michal helps him escape.','Michal put an idol in David’s bed with goats’ hair on its head to fool the guards.','Jonathan spoke up for David. Who could you speak up for?',["1 Samuel 19:13–14"]],
+['Jonathan warns David about Saul’s plans, and the friends say goodbye.','Jonathan used arrows as a secret signal for David.','What makes someone a true friend?',["1 Samuel 20:20–22"]],
+['David runs from Saul and gets bread and a sword from the priest.','The sword David took had belonged to Goliath.','David was hungry and afraid. Who can you go to when you need help?',["1 Samuel 21:9"]],
+['David gathers followers in a cave. Saul has the priests killed for helping him.','About four hundred men joined David at the cave of Adullam.','David cared for people in trouble. How can we do that?',["1 Samuel 22:1–2"]],
+['David saves a town and keeps hiding from Saul.','Jonathan went to David and helped him find strength in God.','Who could you encourage this week?',["1 Samuel 23:16"]],
+['David has a chance to kill Saul in a cave but spares him.','David cut off a corner of Saul’s robe without him knowing.','David didn’t get even. How can we do that too?',["1 Samuel 24:4"]],
+['Nabal insults David, and his wise wife, Abigail, stops a fight.','Abigail brought two hundred loaves of bread and other food.','How can wise words stop a fight?',["1 Samuel 25:18"]],
+['David spares Saul’s life a second time.','David took the spear and water jug from beside Saul’s head.','Why is it hard to be kind to someone who isn’t kind to you?',["1 Samuel 26:12"]],
+['David lives among the Philistines to get away from Saul.','David lived there for a year and four months.','David grew tired of running. What do you do when you’re worn out?',["1 Samuel 27:7"]],
+['Saul breaks God’s law by visiting a medium before battle.','Saul wore different clothes so no one would know him.','Saul was afraid and went to the wrong place for help. Where should we go?',["1 Samuel 28:8"]],
+['The Philistine leaders don’t trust David and send him home.','The commanders remembered the song about David striking down ten thousands.','God kept David out of a bad situation. When has a “no” turned out to be good?',["1 Samuel 29:5"]],
+['David rescues the families taken from Ziklag.','David made a rule that those who guarded the supplies got an equal share.','David strengthened himself in God. How do you do that?',["1 Samuel 30:24–25"]],
+['Saul and his sons die in battle.','Men from Jabesh-gilead walked all night to bring back Saul’s body.','The men of Jabesh remembered Saul’s kindness. What kindness do you remember?',["1 Samuel 31:12"]]
+],
+'2SA':[
+['David hears that Saul and Jonathan have died, and he sings a song of sadness.','David said Saul and Jonathan were swifter than eagles and stronger than lions.','David was sad even for Saul. How can we honor someone who has died?',["2 Samuel 1:23"]],
+['David becomes king of Judah, while Saul’s son rules the rest of Israel.','David was king in Hebron for seven years and six months.','David asked God before he moved. What could you ask God about?',["2 Samuel 2:11"]],
+['Abner wants to join David, but Joab kills him.','David walked behind Abner’s body at the funeral.','Joab wanted revenge. Why doesn’t revenge fix things?',["2 Samuel 3:31"]],
+['Two men kill Saul’s son Ish-bosheth, and David punishes them.','Jonathan’s son Mephibosheth was hurt when his nurse dropped him as she fled.','David didn’t want to win by doing wrong. Why does how we win matter?',["2 Samuel 4:4"]],
+['David becomes king over all Israel and captures Jerusalem.','David was thirty years old when he became king.','David waited years for God’s promise. What helps you wait?',["2 Samuel 5:4"]],
+['David brings the ark to Jerusalem and dances before the LORD.','The ark stayed in the house of Obed-edom for three months.','David didn’t care how he looked when he worshiped. How can we worship with our whole heart?',["2 Samuel 6:11"]],
+['David wants to build God a house, but God promises to build David a family line that lasts forever.','David said he lived in a house of cedar while the ark stayed in a tent.','God’s plan was bigger than David’s. When has God’s plan surprised you?',["2 Samuel 7:2"]],
+['David wins many battles and rules with justice.','David gave the gold and silver he received to the LORD.','David was fair to all his people. How can we be fair?',["2 Samuel 8:11"]],
+['David shows kindness to Mephibosheth because of Jonathan.','Mephibosheth ate at the king’s table from then on.','Who could we invite to our table?',["2 Samuel 9:13"]],
+['A king shames David’s messengers, and a war begins.','The king shaved off half of each man’s beard.','The king misjudged David’s kindness. How can we avoid thinking the worst of others?',["2 Samuel 10:4"]],
+['David takes Uriah’s wife, Bathsheba, and has Uriah killed. A parent should read this one first.','Uriah carried the letter that ordered his own death.','One sin led to more. How can we stop when we start doing wrong?',["2 Samuel 11:14–15"]],
+['Nathan tells David a story that shows him his sin, and David confesses. His baby dies, and later Solomon is born.','Nathan’s story was about a rich man who took a poor man’s only lamb.','Nathan told David the truth. Who tells you the truth?',["2 Samuel 12:3–4"]],
+['David’s son Amnon does a terrible wrong to Tamar, and Absalom kills him. This chapter is not for children, so a parent should read it alone first.','Absalom ran away and stayed gone for three years.','What should we do when someone has been hurt?',["2 Samuel 13:38"]],
+['Joab gets David to bring Absalom home.','Absalom cut his hair once a year, and it weighed two hundred shekels.','David and Absalom lived in the same city without speaking. How can we make peace?',["2 Samuel 14:26"]],
+['Absalom turns people against David, and David flees Jerusalem.','David went up the Mount of Olives barefoot and crying.','How do you think David felt when his own son turned on him?',["2 Samuel 15:30"]],
+['Shimei curses David as he leaves, and Absalom takes over Jerusalem.','Shimei threw stones at David as he walked by.','David didn’t fight back. When is it wise to stay quiet?',["2 Samuel 16:6"]],
+['God protects David by turning Absalom from good advice.','Two messengers hid in a well to keep from being caught.','Friends brought David food in the wilderness. How can we help someone who is struggling?',["2 Samuel 17:18–19"]],
+['Absalom dies in battle, and David cries for him.','Absalom’s head got caught in an oak tree while he rode a mule.','David loved his son even after what he did. How is God’s love like that?',["2 Samuel 18:9"]],
+['David returns to Jerusalem and forgives some who had wronged him.','Barzillai, who had helped David, was eighty years old.','David forgave Shimei. Why is forgiving hard?',["2 Samuel 19:32"]],
+['Sheba leads another rebellion, and a wise woman saves her city.','The wise woman spoke to Joab from the city wall.','One wise person helped many. How can you be a peacemaker?',["2 Samuel 20:16"]],
+['David deals with a famine and more battles. Parts of this chapter are hard, so read it first.','One giant had six fingers on each hand and six toes on each foot.','David got tired, and a friend helped him. Who helps you when you’re tired?',["2 Samuel 21:20"]],
+['David sings to thank God for saving him.','This song is nearly the same as Psalm 18.','What would you put in a thank-you song to God?',["2 Samuel 22:1–3; Psalm 18:1–2"]],
+['David’s last words are recorded, along with his mighty men.','Benaiah killed a lion in a pit on a snowy day.','Three men risked their lives to bring David water. How can you serve a friend?',["2 Samuel 23:20"]],
+['David sins by counting the people, and a plague comes. He builds an altar to God.','David refused to give God an offering that cost him nothing.','What does it mean to give God something that costs us?',["2 Samuel 24:24"]]
+],
+'1KI':[
+['Adonijah tries to become king, but David makes Solomon king.','Solomon rode on King David’s own mule.','Adonijah put himself first. Why is that a problem for a leader?',["1 Kings 1:38"]],
+['David gives Solomon advice and dies. Solomon’s rule becomes secure.','David was king for forty years.','David told Solomon to follow God. What advice would you want to remember?',["1 Kings 2:11"]],
+['God lets Solomon ask for anything, and he asks for wisdom.','God also gave Solomon riches and honor, which he didn’t ask for.','If God said you could ask for anything, what would you ask for?',["1 Kings 3:13"]],
+['Solomon’s kingdom is rich and at peace, and his wisdom is famous.','Solomon spoke 3,000 proverbs, and his songs numbered 1,005.','Where can we find wisdom today?',["1 Kings 4:32"]],
+['Solomon gets ready to build the temple with help from King Hiram.','Seventy thousand workers carried loads, and eighty thousand cut stone.','It took many people to build the temple. How can we work together?',["1 Kings 5:15"]],
+['Solomon builds the temple.','No hammer or iron tool was heard at the temple while it was being built.','Solomon built carefully for God. What can you do with care for Him?',["1 Kings 6:7"]],
+['Solomon builds his palace, and Hiram makes the bronze work for the temple.','A huge bronze basin rested on twelve bronze oxen.','Hiram was very skilled. What skill would you like to learn?',["1 Kings 7:23–25"]],
+['The ark is brought into the temple, and Solomon prays for the people.','There was nothing in the ark except the two stone tablets.','Solomon said even heaven can’t hold God. How big is God?',["1 Kings 8:9"]],
+['God answers Solomon’s prayer and warns him to stay faithful.','Solomon’s ships brought back gold from Ophir.','God said He heard Solomon’s prayer. How do you know God hears you?',["1 Kings 9:28"]],
+['The queen of Sheba visits Solomon and is amazed.','Solomon’s ivory throne had twelve lions on its steps.','The queen came a long way to learn. What would you travel far to learn?',["1 Kings 10:18–20"]],
+['Solomon’s many wives turn his heart from God, and trouble begins.','A prophet tore a new robe into twelve pieces as a sign.','Solomon was wise but still turned away. How can we keep our hearts close to God?',["1 Kings 11:30"]],
+['The kingdom splits in two when Rehoboam listens to bad advice.','Jeroboam made two golden calves for the northern kingdom.','Whose advice should we listen to?',["1 Kings 12:28"]],
+['A prophet warns Jeroboam but then disobeys God himself.','The king’s hand dried up when he pointed at the prophet.','Why is it important to check what people say against what God says?',["1 Kings 13:4"]],
+['God judges Jeroboam’s family, and Judah also turns away from Him.','The king of Egypt took the gold shields Solomon had made.','Jeroboam’s wife tried to trick God’s prophet. Why can’t we fool God?',["1 Kings 14:25–26"]],
+['Some kings of Judah follow God, but the kings of Israel do not.','King Asa removed Maacah from being queen mother because she made an idol.','Asa did what was right even in his own family. When is that hard?',["1 Kings 15:13"]],
+['One bad king follows another in Israel, and Ahab becomes king.','King Zimri ruled for only seven days.','What makes someone a good leader?',["1 Kings 16:15"]],
+['Elijah tells Ahab there will be no rain, and God takes care of Elijah.','Ravens brought Elijah bread and meat every morning and evening.','The widow shared her last bit of food. How can we share?',["1 Kings 17:6"]],
+['Elijah challenges the prophets of Baal, and God sends fire from heaven.','Elijah had water poured on the altar three times.','Elijah stood alone for God. When have you had to stand alone?',["1 Kings 18:33–34"]],
+['Elijah runs away afraid, and God speaks to him in a quiet voice.','An angel gave Elijah bread and water while he rested.','Elijah was worn out. What helps you when you’re tired and sad?',["1 Kings 19:5–6"]],
+['God gives Israel victory over Syria, but Ahab lets its king go.','Ben-hadad had thirty-two kings helping him.','God helped Israel even though Ahab wasn’t faithful. Why do you think He did?',["1 Kings 20:1"]],
+['Ahab wants Naboth’s vineyard, and Jezebel has Naboth killed for it.','Ahab was so upset that he lay on his bed and wouldn’t eat.','What can we do when we want something that isn’t ours?',["1 Kings 21:4"]],
+['Ahab ignores God’s prophet and dies in battle.','The prophet Micaiah stood against about four hundred prophets.','Micaiah told the truth when others didn’t. When is that hard?',["1 Kings 22:6–8"]]
+],
+'2KI':[
+['Ahaziah asks a false god for help, and Elijah gives him God’s message.','The king knew it was Elijah when he heard about the leather belt.','Ahaziah asked the wrong one for help. Who should we ask?',["2 Kings 1:8"]],
+['Elijah is taken up to heaven, and Elisha takes his place.','Elisha asked for a double share of Elijah’s spirit.','Elisha stayed close to Elijah. Who do you learn from?',["2 Kings 2:9"]],
+['Three kings go to war against Moab, and God gives them water. The ending is disturbing, so read it first.','Elisha asked for a musician before he gave God’s message.','How does music help you think about God?',["2 Kings 3:15"]],
+['God helps people through Elisha: a widow, a family, and hungry prophets.','The widow’s oil kept flowing until she ran out of jars.','God used what the widow already had. What do you have that God could use?',["2 Kings 4:6"]],
+['Naaman is healed of a skin disease when he washes in the Jordan River.','A young servant girl told Naaman’s wife about the prophet.','A young girl made a difference. How could you?',["2 Kings 5:2–3"]],
+['God protects Elisha, and an army is led away blind and then fed.','Elisha’s servant saw horses and chariots of fire all around.','Elisha fed his enemies. How can we show kindness to someone who isn’t kind?',["2 Kings 6:17"]],
+['Four men with leprosy find the enemy camp empty, and a hungry city is saved.','The enemy army ran because God made them hear the sound of chariots and horses.','The four men shared the good news. What good news can we share?',["2 Kings 7:6"]],
+['A woman gets her land back, and new kings rule.','The woman had been gone for seven years because of a famine.','The king listened when she asked for help. Why is it good to listen?',["2 Kings 8:2–3"]],
+['Jehu is made king and brings judgment on Ahab’s family. This chapter is violent, so read it first.','The watchman knew Jehu was coming because he drove so wildly.','God sees when people do wrong. How does that help when things seem unfair?',["2 Kings 9:20"]],
+['Jehu destroys the worship of Baal but still doesn’t follow God fully. This chapter is violent, so read it first.','Jehu ruled Israel for twenty-eight years.','Jehu only obeyed partway. Why does God want our whole heart?',["2 Kings 10:36"]],
+['A wicked queen tries to destroy the royal family, but baby Joash is hidden.','Joash was seven years old when he became king.','An aunt was brave and saved Joash. Who has been brave for you?',["2 Kings 11:21"]],
+['King Joash repairs the temple.','The priest made a hole in a chest’s lid so people could drop in money.','The workers were trusted because they were honest. How can people trust you?',["2 Kings 12:9"]],
+['Elisha gets sick and dies, and Israel still turns from God.','A dead man came back to life when his body touched Elisha’s bones.','God was still kind to Israel. Why do you think God is so patient?',["2 Kings 13:21"]],
+['Amaziah becomes proud, and Judah is defeated.','Israel’s king told a story about a thistle and a cedar to warn him.','How can pride get us into trouble?',["2 Kings 14:9"]],
+['Many kings rule for a short time, and most do evil.','Azariah became king of Judah at sixteen and ruled for fifty-two years.','What do you hope people remember about you?',["2 Kings 15:2"]],
+['King Ahaz of Judah copies other nations and their false worship.','Ahaz had a copy made of an altar he saw in Damascus.','When is it tempting to copy others?',["2 Kings 16:10–11"]],
+['Assyria captures Israel because the people kept turning from God.','The people Assyria moved into the land worshiped the LORD but served their own gods too.','Why can’t we follow God and other things in the same way?',["2 Kings 17:33"]],
+['Hezekiah trusts God, and Assyria threatens Jerusalem.','Hezekiah broke the bronze snake Moses had made because people were burning incense to it.','Can something good become too important to us?',["2 Kings 18:4"]],
+['Hezekiah prays, and God saves Jerusalem from Assyria.','Hezekiah spread the enemy’s letter out before the LORD.','What worry could you lay out before God?',["2 Kings 19:14"]],
+['God heals Hezekiah, and Hezekiah shows off his treasures.','God gave Hezekiah fifteen more years to live.','God heard Hezekiah’s prayer and saw his tears. How does that help you?',["2 Kings 20:6"]],
+['Manasseh leads Judah into terrible sin. A parent should read this one first.','Manasseh was twelve years old when he became king.','How can leaders change a whole group, for good or bad?',["2 Kings 21:1"]],
+['Josiah becomes king, and the lost Book of the Law is found in the temple.','Josiah was eight years old when he became king.','Josiah listened when he heard God’s word. How can we do that?',["2 Kings 22:1"]],
+['Josiah tears down idols and leads the people to keep the Passover.','No Passover like it had been kept since the days of the judges.','Josiah turned to God with all his heart. What would that look like for you?',["2 Kings 23:22"]],
+['Babylon attacks Jerusalem and takes many people away.','Only the poorest people were left in the land.','The people lost their home. How can we help people who lose theirs?',["2 Kings 24:14"]],
+['Jerusalem falls, the temple is burned, and more people are taken to Babylon.','The king of Babylon later let King Jehoiachin eat at his table.','Even in a sad ending there is a little hope. Where do you see hope in hard times?',["2 Kings 25:29"]]
+],
+'1CH':[
+['A long family record from Adam to the family of Abraham.','In the days of Peleg, the earth was divided.','God knows every name in this list. How does it feel that He knows yours?',["1 Chronicles 1:19"]],
+['The family of Judah, including King David’s family.','David was the seventh son of Jesse.','What do you know about our family’s history?',["1 Chronicles 2:15"]],
+['The family of David and the kings who came after him.','Six sons were born to David in Hebron.','What good thing has been passed down in our family?',["1 Chronicles 3:4"]],
+['More families of Judah and Simeon, and the prayer of Jabez.','Jabez asked God to bless him, and God gave him what he asked.','What would you like to ask God for?',["1 Chronicles 4:10"]],
+['The families of the tribes that lived east of the Jordan.','They won a battle because they cried out to God while fighting.','They prayed in the middle of trouble. When can you pray?',["1 Chronicles 5:20"]],
+['The families of Levi, who served in worship and lived among the tribes.','David put some of the Levites in charge of the singing.','How does music help you worship?',["1 Chronicles 6:31–32"]],
+['Families from several more tribes of Israel.','A woman named Sheerah built towns.','What would you like to build someday?',["1 Chronicles 7:24"]],
+['The family of Benjamin and King Saul.','Ulam’s sons were strong warriors who used bows.','God used many kinds of people. What are you good at?',["1 Chronicles 8:40"]],
+['People who came back to live in Jerusalem, and those who served at the temple.','Some Levites were in charge of baking the flat bread.','Every job mattered at the temple. What small job can you do for others?',["1 Chronicles 9:31"]],
+['King Saul dies because he was unfaithful to God.','Saul’s armor was put in the temple of the Philistines’ gods.','Saul didn’t ask God for guidance. What should you ask God about?',["1 Chronicles 10:10"]],
+['David becomes king over all Israel, and his mighty men are listed.','Three men broke through enemy lines to get David water from a well in Bethlehem.','What would you do for a good friend?',["1 Chronicles 11:18"]],
+['Warriors from many tribes join David.','Some of the warriors could sling stones with either hand.','People came together to help. How can we work as a team?',["1 Chronicles 12:2"]],
+['David tries to bring the ark to Jerusalem, and Uzzah dies when he touches it.','David was afraid of God that day.','Why is it important to treat God with respect?',["1 Chronicles 13:12"]],
+['David asks God before he fights the Philistines, and God gives him victory.','The sound of marching in the treetops was David’s signal to attack.','David asked God each time. What could you ask Him about today?',["1 Chronicles 14:15"]],
+['David brings the ark to Jerusalem the right way, with singing.','The Levites carried the ark on their shoulders with poles, as Moses had commanded.','David learned from a mistake. What have you learned from one?',["1 Chronicles 15:15"]],
+['The ark is placed in a tent, and David leads a song of thanks.','Everyone received a loaf of bread, some meat, and a raisin cake.','What can we thank God for right now?',["1 Chronicles 16:3"]],
+['God promises that David’s family will rule forever.','David sat before the LORD and asked, “Who am I?”','David was amazed at God’s kindness. What amazes you?',["1 Chronicles 17:16"]],
+['David wins battles and rules fairly.','Bronze from David’s battles was later used by Solomon for the temple.','How can something from today help someone later?',["1 Chronicles 18:8"]],
+['David fights the Ammonites and Syrians.','Joab told his brother to be strong and let God do what is good.','How can you help a brother, sister, or friend be brave?',["1 Chronicles 19:13"]],
+['David’s men win more battles, and giants are defeated.','David received a crown that weighed a talent of gold.','Who helps you when a job is too big for you?',["1 Chronicles 20:2"]],
+['David sins by counting his fighting men and then builds an altar.','God answered David with fire from heaven on the altar.','David admitted he was wrong. Why does that take courage?',["1 Chronicles 21:26"]],
+['David gathers supplies for the temple and encourages Solomon.','God told David that Solomon’s name would go with peace for Israel.','David helped with something he wouldn’t get to finish. How can we help others succeed?',["1 Chronicles 22:9"]],
+['The Levites are counted and given jobs.','Four thousand Levites praised God with instruments.','What instrument would you play to praise God?',["1 Chronicles 23:5"]],
+['The priests are divided into groups to take turns serving.','There were twenty-four groups of priests.','Why is it good to take turns?',["1 Chronicles 24:18"]],
+['Musicians are chosen to lead worship.','The trained singers numbered 288.','What song helps you think about God?',["1 Chronicles 25:7"]],
+['Gatekeepers and treasurers are chosen for the temple.','Obed-edom had sixty-two family members who served.','How can our whole family serve God together?',["1 Chronicles 26:8"]],
+['David’s army leaders and officials are listed.','One man was in charge of the camels, and another was in charge of the donkeys.','What are you in charge of taking care of?',["1 Chronicles 27:30"]],
+['David gives Solomon the plans for the temple.','David told Solomon not to be afraid because God would be with him.','What job feels too big without God’s help?',["1 Chronicles 28:20"]],
+['The people give gladly for the temple, David prays, and Solomon becomes king.','David said that everything we give to God came from Him first.','What makes giving joyful?',["1 Chronicles 29:14"]]
+],
+'2CH':[
+['Solomon asks God for wisdom to lead the people.','Solomon made silver as common as stone in Jerusalem.','What do you need wisdom for?',["2 Chronicles 1:15"]],
+['Solomon gets workers and wood ready for the temple.','Solomon asked for cedar, cypress, and algum wood from Lebanon.','Solomon asked someone skilled to help. When should we ask for help?',["2 Chronicles 2:8"]],
+['Solomon builds the temple in Jerusalem.','The temple was built on Mount Moriah.','What makes a place special for worship?',["2 Chronicles 3:1"]],
+['The furnishings for the temple are made.','Solomon made ten golden lampstands and ten tables.','What can we do to get ready to worship God?',["2 Chronicles 4:7–8"]],
+['The ark is brought in, and God’s glory fills the temple.','The musicians and singers sounded like one voice as they praised God.','What does it sound like when people praise God together?',["2 Chronicles 5:13"]],
+['Solomon prays at the temple, asking God to hear and forgive.','Solomon knelt on a bronze platform and spread out his hands.','How do you like to pray?',["2 Chronicles 6:13"]],
+['God answers with fire from heaven and promises to hear His people.','God said if His people humble themselves and pray, He will hear and heal their land.','What could we pray for our country?',["2 Chronicles 7:14"]],
+['Solomon builds cities and keeps the worship schedule.','Solomon built up the city of Tadmor in the wilderness.','What good habit would you like to keep?',["2 Chronicles 8:4"]],
+['The queen of Sheba visits, and Solomon’s wealth is described.','Ships brought gold, silver, ivory, apes, and peacocks every three years.','What is worth more than riches?',["2 Chronicles 9:21"]],
+['Rehoboam ignores wise advice, and the kingdom divides.','Rehoboam listened to the young men he grew up with instead of the older men.','How can you tell good advice from bad advice?',["2 Chronicles 10:8"]],
+['Rehoboam strengthens Judah, and faithful people come to Jerusalem.','Priests and Levites left their land to go to Jerusalem.','What would you give up to follow God?',["2 Chronicles 11:14"]],
+['Rehoboam leaves God, and Egypt attacks.','After Egypt took the gold shields, Rehoboam made bronze ones.','Why do people forget God when they feel strong?',["2 Chronicles 12:9–10"]],
+['Abijah trusts God, and Judah wins a battle.','Judah won because the people relied on the LORD.','What does it mean to rely on God?',["2 Chronicles 13:18"]],
+['King Asa removes idols and asks God for help in battle.','Asa prayed that no one but God could help the weak against the strong.','What could you pray when you feel weak?',["2 Chronicles 14:11"]],
+['Asa leads the people to seek God with all their heart.','The prophet Azariah told Asa to be strong because his work would be rewarded.','Who has encouraged you to keep going?',["2 Chronicles 15:7"]],
+['Asa trusts another king instead of God.','A prophet told Asa that God’s eyes look over the whole earth to help those who are loyal to Him.','When do you trust something else more than God?',["2 Chronicles 16:9"]],
+['Jehoshaphat sends teachers to teach God’s law to the people.','The teachers took the Book of the Law with them to every city.','Who teaches you about God?',["2 Chronicles 17:9"]],
+['Jehoshaphat joins Ahab in battle, though a prophet warns them.','An arrow shot at random hit King Ahab.','How do our friends change what we do?',["2 Chronicles 18:33"]],
+['Jehoshaphat chooses judges and tells them to be fair.','Jehoshaphat told the judges that they judged for the LORD, not for people.','How can we be fair to everyone?',["2 Chronicles 19:6"]],
+['Enemies attack, and God wins the battle while the people sing.','Singers went out in front of the army.','They praised God before the victory. When could you do that?',["2 Chronicles 20:21"]],
+['Jehoram does evil, and Elijah sends him a warning.','No one was sad when Jehoram died.','How do you want people to remember you?',["2 Chronicles 21:20"]],
+['Ahaziah does evil, and Athaliah tries to destroy the royal family.','Baby Joash was hidden in the temple for six years.','Jehoshabeath protected Joash. How can we protect someone weaker?',["2 Chronicles 22:12"]],
+['The priest Jehoiada makes Joash king.','The Levites and leaders used King David’s spears and shields.','It took courage to do what was right. When do you need courage?',["2 Chronicles 23:9"]],
+['Joash repairs the temple but turns from God after Jehoiada dies.','Jehoiada lived to be 130 years old.','Joash followed God only while Jehoiada was there. How can your faith be your own?',["2 Chronicles 24:15"]],
+['Amaziah obeys God partly and becomes proud.','Amaziah did right, but not with his whole heart.','What does it look like to follow God with a whole heart?',["2 Chronicles 25:2"]],
+['Uzziah becomes strong and proud, and God gives him a skin disease.','Uzziah had machines that could shoot arrows and big stones.','How can we stay humble when we do well?',["2 Chronicles 26:15"]],
+['Jotham follows God and becomes strong.','Jotham became mighty because he ordered his ways before God.','What is one good choice you can make today?',["2 Chronicles 27:6"]],
+['Ahaz worships idols and closes the temple.','The people of Israel gave clothes and food to the captives from Judah and sent them home.','They were kind to people they had fought. How can we do that?',["2 Chronicles 28:15"]],
+['Hezekiah opens and cleans the temple.','Hezekiah opened the temple doors in his first month as king.','What needs a fresh start in your life?',["2 Chronicles 29:3"]],
+['Hezekiah invites everyone to celebrate the Passover.','The people enjoyed it so much that they kept the feast seven more days.','What makes worship so good that you don’t want it to end?',["2 Chronicles 30:23"]],
+['The people give generously to support the priests.','The people’s gifts were piled up in heaps.','Hezekiah worked with all his heart. What can you do with your whole heart?',["2 Chronicles 31:6"]],
+['Assyria attacks, and God saves Jerusalem.','Hezekiah blocked the springs so the enemy would have no water.','Hezekiah planned and prayed. Why should we do both?',["2 Chronicles 32:3–4"]],
+['Manasseh does great evil but turns to God when he is in trouble.','God listened when Manasseh prayed and brought him back to Jerusalem.','Is anyone too bad for God to forgive?',["2 Chronicles 33:13"]],
+['Josiah turns the people back to God after the Book of the Law is found.','Josiah began to seek God when he was sixteen years old.','How old do you have to be to seek God?',["2 Chronicles 34:1, 3"]],
+['Josiah celebrates the Passover but dies in battle.','Jeremiah wrote a song of sadness for Josiah.','Who do you miss that you’d like to talk about?',["2 Chronicles 35:25"]],
+['Judah’s last kings turn from God, and Babylon destroys Jerusalem.','God kept sending messengers because He had compassion on His people.','God was patient with His people. How is He patient with us?',["2 Chronicles 36:15"]]
+],
+EZR:[
+['King Cyrus of Persia lets God’s people go home to rebuild the temple.','Cyrus gave back 5,400 gold and silver items.','God moved a king’s heart. Who can we pray for in leadership?',["Ezra 1:11"]],
+['A list of the people who returned to Jerusalem.','The whole group was 42,360 people, not counting servants and singers.','They left what they knew to follow God. When is change hard?',["Ezra 2:64–65"]],
+['The people rebuild the altar and start on the temple.','People couldn’t tell the shouts of joy from the sound of crying.','Have you ever felt happy and sad at the same time?',["Ezra 3:13"]],
+['Enemies try to stop the work on the temple.','People were paid to work against the builders.','What do you do when someone tries to discourage you?',["Ezra 4:5"]],
+['The people start building again, and leaders question them.','The prophets Haggai and Zechariah encouraged the builders.','Who could you encourage today?',["Ezra 5:1–2"]],
+['King Darius lets the work go on, and the temple is finished.','The temple was finished in the sixth year of King Darius.','How does it feel to finish something hard?',["Ezra 6:15"]],
+['Ezra comes to Jerusalem to teach God’s law.','Ezra’s trip from Babylon took about four months.','How can we learn God’s word better?',["Ezra 7:9"]],
+['Ezra gathers people for the trip and asks God to protect them.','Ezra was ashamed to ask the king for soldiers because he had said God would take care of them.','What can we ask God to protect us from?',["Ezra 8:22"]],
+['Ezra is upset that the people have married those who worship idols, and he prays.','Ezra tore his clothes and pulled hair from his head and beard.','Ezra prayed for the whole group. Who can we pray for?',["Ezra 9:3"]],
+['The people confess and decide to change. This chapter has a hard decision about marriages.','The people sat trembling in the rain because of the matter.','What is hard about making things right?',["Ezra 10:9"]]
+],
+NEH:[
+['Nehemiah hears that Jerusalem’s walls are broken, and he prays.','Nehemiah was the king’s cupbearer.','Nehemiah prayed before he did anything. What can you pray about first?',["Nehemiah 1:11"]],
+['The king lets Nehemiah go to Jerusalem, and he looks over the walls.','Nehemiah checked the walls at night without telling anyone his plan.','What big job could God help you do?',["Nehemiah 2:12"]],
+['Many people work together to rebuild the wall.','Shallum worked on the wall with his daughters.','How can our family work on something together?',["Nehemiah 3:12"]],
+['Enemies make fun of the builders, but the work goes on.','Workers carried loads with one hand and held a weapon in the other.','What do you do when people make fun of you?',["Nehemiah 4:17"]],
+['Nehemiah stops people from taking advantage of the poor.','Nehemiah didn’t take the food allowance that governors were given.','How can we be fair with money?',["Nehemiah 5:14"]],
+['The wall is finished even though enemies try to trick Nehemiah.','Nehemiah told his enemies he was doing a great work and couldn’t come down.','What distracts you from what matters?',["Nehemiah 6:3"]],
+['Nehemiah sets guards and lists the people who came home.','Nehemiah chose a faithful man who feared God to help lead Jerusalem.','What makes someone trustworthy?',["Nehemiah 7:2"]],
+['Ezra reads God’s law to everyone, and the people celebrate.','Ezra read from early morning until midday.','The joy of the LORD was their strength. What gives you joy?',["Nehemiah 8:3"]],
+['The people confess their sins and remember what God has done.','They read God’s law for a quarter of the day and confessed for another quarter.','What has God done for us that we should remember?',["Nehemiah 9:3"]],
+['The people promise to follow God’s law.','The people promised not to neglect God’s house.','What promise could our family make to God?',["Nehemiah 10:39"]],
+['People are chosen to live in Jerusalem.','One out of every ten people was chosen to live in the city.','Some volunteered to move. When could you volunteer?',["Nehemiah 11:1"]],
+['The people celebrate the finished wall.','Two large choirs walked on top of the wall.','The joy in Jerusalem was heard far away. How could we celebrate something God did?',["Nehemiah 12:31"]],
+['Nehemiah finds problems when he comes back and corrects them.','Nehemiah threw Tobiah’s furniture out of the temple room.','Why is it easy to go back to old habits?',["Nehemiah 13:8"]]
+],
+EST:[
+['King Ahasuerus gives a huge party, and Queen Vashti refuses to come when he calls.','The king showed off his riches for 180 days.','How can we treat people with respect?',["Esther 1:4"]],
+['Esther is chosen as queen, and Mordecai saves the king’s life.','Mordecai raised Esther, his cousin, because her parents had died.','Mordecai cared for Esther. Who takes care of you?',["Esther 2:7"]],
+['Haman plans to destroy all the Jews because Mordecai won’t bow to him.','Haman offered the king ten thousand talents of silver.','Haman’s pride became hatred. How can pride hurt others?',["Esther 3:9"]],
+['Mordecai asks Esther to speak to the king for her people.','Mordecai said Esther may have become queen “for such a time as this.”','How might God use you right where you are?',["Esther 4:14"]],
+['Esther goes to the king and invites him and Haman to a feast.','The king held out his golden scepter to Esther.','Esther did something scary. When have you been brave?',["Esther 5:2"]],
+['The king can’t sleep, and Haman has to honor Mordecai.','Haman had to lead Mordecai through the city on the king’s horse.','Why is it better to let others praise us?',["Esther 6:11"]],
+['Esther tells the king what Haman planned.','Haman was hanged on the gallows he had made for Mordecai.','Esther spoke up for her people. When should we speak up?',["Esther 7:10"]],
+['A new law lets the Jews defend themselves.','Messengers rode fast horses to deliver the news.','Sadness turned to joy. When has that happened to you?',["Esther 8:10"]],
+['The Jews are saved from their enemies, and a yearly feast begins.','The feast is called Purim because Haman cast “Pur,” or lots.','What day does our family celebrate to remember something good?',["Esther 9:24, 26"]],
+['Mordecai is honored for caring about his people.','Mordecai was second in rank to King Ahasuerus.','Mordecai used his position to help others. How can you use yours?',["Esther 10:3"]]
 ],
 PSA:[
 ['A person who loves God’s word is blessed, but the way of the wicked doesn’t last.','The person who loves God’s word is compared to a tree planted by streams of water.','What helps you grow strong like that tree?',["Psalm 1:3"]],
@@ -1423,17 +1667,23 @@ function fold(id,html,def){
 
 // ── in-app reader ──
 function fmtESV(t){return esc(String(t).trim()).split(/\n\s*\n/).map(p=>'<p>'+p.replace(/\[(\d+)\]/g,'<sup>$1</sup>').replace(/\s+/g,' ').trim()+'</p>').join('');}
+const TXT={};
 function openReader(code,ch){
   if(!BMAP[code]||!ch)return;
-  const my={code,ch,st:'load'};U.reader=my;render();toTop();
+  const my={code,ch,st:'load'},id=code+ch+(esvKey()?'E':S.ver);
+  const show=()=>{if(U.opening!==my)return;U.opening=null;U.reader=my;render();toTop();};
+  lsSet('abide_last',JSON.stringify({ref:BMAP[code].name+' '+ch,d:today()}));
+  U.opening=my;
+  if(TXT[id]){Object.assign(my,{st:'ok'},TXT[id]);show();return;}
+  setTimeout(show,1200);
   const key=esvKey(),q=esvQ(code,ch);
   const p=key?
     fetch('https://api.esv.org/v3/passage/text/?q='+encodeURIComponent(q)+'&include-headings=false&include-footnotes=false&include-short-copyright=false&include-passage-references=false&include-verse-numbers=true&include-first-verse-numbers=true',{headers:{Authorization:'Token '+key}})
       .then(r=>r.ok?r.json():Promise.reject()).then(j=>{const t=(j.passages||[])[0];if(!t)throw 0;return{src:'ESV',html:fmtESV(t)};})
     :fetch('https://bible-api.com/'+encodeURIComponent(BMAP[code].name+' '+ch)+'?single_chapter_book_matching=indifferent&translation='+(S.ver==='KJV'?'kjv':'web'))
       .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.verses||!j.verses.length)throw 0;return{src:(j.translation_name||'World English Bible')+'',html:'<p>'+j.verses.map(v=>'<sup>'+v.verse+'</sup>'+esc(String(v.text).trim())).join(' ')+'</p>'};});
-  p.then(res=>{if(U.reader!==my)return;Object.assign(my,{st:'ok'},res);if(!editing())render();})
-   .catch(()=>{if(U.reader!==my)return;my.st='err';render();});
+  p.then(res=>{TXT[id]=res;Object.assign(my,{st:'ok'},res);if(U.opening===my)show();else if(U.reader===my&&!editing())render();})
+   .catch(()=>{my.st='err';if(U.opening===my)show();else if(U.reader===my)render();});
 }
 function reToday(c,ch){const r=S.re[reKey(c,ch)];return !!(r&&r[today()]);}
 function vReader(){
@@ -1443,11 +1693,7 @@ function vReader(){
   else if(r.st==='err')body='<p class="note">Couldn’t load the text'+(SYNC?'. Check your connection and try again.':'. In-app reading works once Abide is on your GitHub site.')+'</p>';
   else body='<div class="scripture">'+r.html+'</div>';
   const tm=(T.end||T.left)?'<div class="minitimer"><span class="tclk">'+fmtClock(T.end?T.end-Date.now():T.left)+'</span> left'+(T.left?', paused':'')+'</div>':(T.done?'<div class="minitimer">Time’s up</div>':'');
-  let au;
-  if(AUDS.ref===ref&&AUDS.st==='ok')au='<button class="btn ghost" data-a="aud">'+(AUD.paused?'Play':'Pause')+'</button><button class="btn ghost" data-a="aback">Back 15s</button><span class="audpos">'+audPos()+'</span>';
-  else if(AUDS.ref===ref&&AUDS.st==='load')au='<span class="note" style="margin:0">Loading audio…</span>';
-  else au='<button class="btn ghost" data-a="aud">Listen</button>'+
-    (AUDS.ref===ref&&AUDS.st==='err'?'<span class="note" style="margin:0">Couldn’t load the audio. Check your connection and try again.</span>':'');
+  const au=AUDS.ref===ref&&AUDS.st!=='err'?'':'<button class="btn ghost" data-a="aud">Listen</button>'+(AUDS.ref===ref?'<span class="note" style="margin:0">Couldn’t load the audio. Check your connection and try again.</span>':'');
   const firstToday=rd&&S.read[r.code]['c'+r.ch]===today();
   const nextBtn=nx?'<button class="btn primary" data-a="read" data-p="'+r.code+'.'+nx+'">Next: '+b.name+' '+nx+'</button>':'';
   const done=!rd?'<div class="actions"><button class="btn primary" data-a="rmark">Mark '+ref+' read</button></div>':
@@ -1455,7 +1701,7 @@ function vReader(){
   return '<div class="rtop"><button class="back" data-a="rclose">‹ Done</button>'+tm+'</div>'+
     '<h2 class="title">'+ref+'</h2>'+(r.src?'<div class="ctx">'+esc(r.src)+(r.st==='ok'&&!esvKey()&&!U.esvAsk?' <button class="link" style="margin:0 0 0 6px" data-a="esvask">Read in the ESV</button>':'')+'</div>':'')+
     (U.esvAsk&&!esvKey()?'<div class="confirm"><strong>Turn on ESV text</strong><p class="note">Paste the free key from <a href="https://api.esv.org" target="_blank" rel="noopener">api.esv.org</a>. You only do this once on each phone.</p><input class="t" id="esvk" aria-label="ESV key" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="actions"><button class="btn ghost" data-a="esvask">Cancel</button><button class="btn primary" data-a="esvsave">Save</button></div></div>':'')+
-    '<div class="aurow">'+au+'</div>'+body+done+
+    (au?'<div class="aurow">'+au+'</div>':'')+body+done+
     '<div class="actions"><button class="btn ghost" data-a="newEntry" data-p="'+esc(ref)+'">Write a SOAP entry</button></div>'+
     '<p class="note"><a href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener" style="color:var(--accent)">Open '+ref+' in YouVersion</a></p>'+
     (r.src==='ESV'||AUDS.ref===ref?esvNote():'');
@@ -1464,11 +1710,32 @@ function vReader(){
 // ── ESV audio ──
 const AUD=new Audio();
 const AUDS={ref:null,st:null};
-const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 function safePlay(){try{const pr=AUD.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}}
-function audPos(){const c=AUD.currentTime||0,d=AUD.duration;return fmtClock(c*1000)+(isFinite(d)&&d>1?' / '+fmtClock(d*1000):'');}
-['play','pause','ended'].forEach(ev=>AUD.addEventListener(ev,()=>{if(U.reader&&U.synced&&!editing())render();}));
-AUD.addEventListener('timeupdate',()=>{const el=document.querySelector('.audpos');if(el)el.textContent=audPos();});
+// The player lives outside the page so redrawing a screen never interrupts it or the slider.
+const PL=document.createElement('div');PL.id='pl';PL.hidden=true;
+PL.innerHTML='<div class="plr"><strong id="plref"></strong><button data-a="aclose" aria-label="Close player">✕</button></div>'+
+  '<input type="range" id="plbar" min="0" max="1000" value="0" aria-label="Position in the chapter">'+
+  '<div class="plr plt"><span id="plnow">0:00</span><span id="plleft"></span></div>'+
+  '<div class="plb"><button data-a="aback" aria-label="Back 15 seconds">−15s</button><button class="plp" data-a="aplay" id="plgo"></button><button data-a="afwd" aria-label="Forward 15 seconds">+15s</button></div>';
+document.body.appendChild(PL);
+const plq=id=>document.getElementById(id);let plDrag=false;
+function plPaint(){
+  const on=!!AUDS.ref&&AUDS.st!=='err'&&!(SYNC&&!A);
+  PL.hidden=!on;document.body.classList.toggle('playing',on);if(!on)return;
+  const nav=document.querySelector('nav');if(nav)PL.style.bottom=(nav.offsetHeight-2)+'px';
+  const d=AUD.duration,ok=AUDS.st==='ok'&&isFinite(d)&&d>0,c=ok?(plDrag?plq('plbar').value/1000*d:AUD.currentTime):0;
+  plq('plref').textContent=AUDS.ref;
+  plq('plnow').textContent=fmtClock(Math.floor(c)*1000);
+  plq('plleft').textContent=ok?fmtClock((Math.floor(d)-Math.floor(c))*1000)+' left':'Loading…';
+  if(!plDrag)plq('plbar').value=ok?Math.round(c/d*1000):0;
+  plq('plbar').disabled=!ok;
+  plq('plbar').style.setProperty('--p',(ok?c/d*100:0)+'%');
+  const t=AUD.ended?'Play again':AUD.paused&&ok?'Play':'Pause';if(plq('plgo').textContent!==t)plq('plgo').textContent=t;
+}
+plq('plbar').addEventListener('input',()=>{plDrag=true;plPaint();});
+plq('plbar').addEventListener('change',()=>{const d=AUD.duration;if(isFinite(d))AUD.currentTime=plq('plbar').value/1000*d;plDrag=false;plPaint();});
+['play','pause','ended','timeupdate','seeked'].forEach(ev=>AUD.addEventListener(ev,plPaint));
+function plClose(){AUDS.ref=null;AUDS.st=null;AUD.pause();AUD.removeAttribute('src');AUD.load();plPaint();if(U.reader&&!editing())render();}
 function esvQ(code,ch){const b=BMAP[code];return b.n===1?b.name:b.name+' '+ch;}
 function playAudio(){
   const r=U.reader;if(!r)return;
@@ -1477,7 +1744,7 @@ function playAudio(){
   AUD.src='https://audio.esv.org/hw/mq/'+encodeURIComponent(esvQ(r.code,r.ch)).replace(/%20/g,'+')+'.mp3';
   render();safePlay();
 }
-AUD.addEventListener('loadedmetadata',()=>{if(AUDS.st==='load'){AUDS.st='ok';if(U.reader&&!editing())render();}});
+AUD.addEventListener('loadedmetadata',()=>{if(AUDS.st==='load'){AUDS.st='ok';plPaint();}});
 AUD.addEventListener('error',()=>{if(AUDS.ref){AUDS.st='err';if(U.reader&&!editing())render();}});
 
 // ── sharing ──
@@ -1527,7 +1794,7 @@ function vToday(){
 
   const rt=readToday();
   const todayEntry=entries().find(e=>e.date===today());
-  const suggestRef=rt.length?rt[rt.length-1]:(nx?b.name+' '+nx:'');
+  const suggestRef=rt.length?todayRef():(nx?b.name+' '+nx:'');
   const journalBtn=todayEntry
     ?'<button class="btn gilt" data-a="open" data-p="'+todayEntry.id+'">Open today’s entry</button>'
     :'<button class="btn gilt" data-a="newEntry" data-p="'+esc(suggestRef)+'">Write a SOAP entry'+(rt.length?' on '+esc(suggestRef):'')+'</button>';
@@ -1548,7 +1815,7 @@ function vToday(){
       '<div class="actions">'+journalBtn+'</div></section>';
   return nudge+hero+
     '<section class="section"><div class="week" style="margin-top:0">'+wk+'</div><p class="note">'+msg+'</p></section>'+
-    (evening?fold('fam',fam,true):'')+
+    (evening?fold('fam',fam):'')+
     fold('timer',vTimer(),!!(T.end||T.left||T.done))+
     (nx?fold('about',vAbout(c,nx)):'')+
     fold('today',todaySec)+
@@ -1645,35 +1912,34 @@ function vNav(){
 
 function render(){
   const r=document.getElementById('app');
-  if(SYNC&&!A){r.innerHTML='<div id="scr">'+vLogin()+'</div>';return;}
+  if(SYNC&&!A){r.innerHTML='<div id="scr">'+vLogin()+'</div>';plPaint();return;}
   if(!U.synced){r.innerHTML='<div class="loading"><div class="serif">Abide</div><p>Loading your reading…</p></div>';return;}
   const body=U.reader?vReader():(U.tab==='today'?vToday():U.tab==='bible'?vBible():U.tab==='verses'?vVerses():U.tab==='progress'?vProgress()+vAccount():vJournal());
-  const was=document.getElementById('scr'),y=was?was.scrollTop:0;
+  const y=window.scrollY;
   r.innerHTML='<div id="scr">'+vHeader()+'<main>'+body+'</main></div>'+vNav()+(U.toast?'<div class="toast" role="status">'+esc(U.toast)+'</div>':U.snack?'<div class="toast snack" role="status"><span>'+esc(U.snack)+'</span><button data-a="undo">Undo</button></div>':'');
-  if(y)document.getElementById('scr').scrollTop=y;
+  if(window.scrollY!==y)window.scrollTo(0,y);
+  plPaint();
 }
 function editing(){const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')&&a.closest('#app');}
-function fitApp(){
-  const el=document.getElementById('app');if(!el)return;
-  const home=navigator.standalone===true,tall=matchMedia('(orientation:portrait)').matches;
-  if(home&&tall){el.style.bottom='auto';el.style.height=Math.max(screen.width,screen.height)+'px';}
-  else{el.style.bottom='';el.style.height='';}
-}
-fitApp();window.addEventListener('resize',fitApp);window.addEventListener('pageshow',fitApp);
-function toTop(){const el=document.getElementById('scr');if(el)el.scrollTop=0;}
+if(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('home');
+function toTop(){window.scrollTo(0,0);}
 
 // ── events ──────────────────────────────────
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]');if(!el||el.tagName==='SELECT')return;
   const a=el.dataset.a,p=el.dataset.p;
+  if(a!=='read')U.opening=null;
   if(a==='tab'){U.tab=p;U.book=null;U.open=null;U.del=false;U.reader=null;render();toTop();}
   else if(a==='read'){const i=p.lastIndexOf('.');openReader(p.slice(0,i),+p.slice(i+1));}
   else if(a==='undo')undo();
   else if(a==='rclose'){U.reader=null;render();toTop();}
   else if(a==='rmark'){const r=U.reader;commit(()=>setRead(r.code,r.ch,true),BMAP[r.code].name+' '+r.ch+' marked read');}
   else if(a==='rre'){const r=U.reader;commit(()=>logReread(r.code,r.ch),BMAP[r.code].name+' '+r.ch+' re-read logged');}
-  else if(a==='aud'){const r=U.reader,ref=r&&BMAP[r.code].name+' '+r.ch;if(AUDS.ref===ref&&AUDS.st==='ok'){if(AUD.paused)safePlay();else AUD.pause();}else playAudio();}
-  else if(a==='aback'){AUD.currentTime=Math.max(0,(AUD.currentTime||0)-15);}
+  else if(a==='aud')playAudio();
+  else if(a==='aplay'){if(AUD.paused||AUD.ended)safePlay();else AUD.pause();}
+  else if(a==='aback'){AUD.currentTime=Math.max(0,(AUD.currentTime||0)-15);plPaint();}
+  else if(a==='afwd'){if(isFinite(AUD.duration))AUD.currentTime=Math.min(AUD.duration,AUD.currentTime+15);plPaint();}
+  else if(a==='aclose')plClose();
   else if(a==='shareEntry'){const e=S.journal[p];if(e)share([e.ref,e.s&&e.s.trim()?'“'+e.s.trim()+'”':'',e.a&&e.a.trim()?'What I’m taking from it: '+e.a.trim():''].filter(Boolean).join('\n\n'));}
   else if(a==='shareVerse'){const v=S.verses[p];if(v)share(v.ref+(v.src==='ESV'?' (ESV)':'')+'\n\n'+v.text);}
   else if(a==='markNext'){const n=nextCh(S.cur);if(n)commit(()=>setRead(S.cur,n,true),BMAP[S.cur].name+' '+n+' marked read');}
@@ -1688,7 +1954,7 @@ document.addEventListener('click',e=>{
   else if(a==='again'){U.again=true;render();}
   else if(a==='againno'){U.again=false;render();}
   else if(a==='againyes'){U.again=false;commit(st=>{const sp=readSpan();st.passes['p'+Date.now()]={start:sp.start,end:sp.end,chapters:totalRead()};st.read={};st.cur='GEN';},'New read-through started');toTop();}
-  else if(a==='newEntry'){U.draft={id:null,date:today(),ref:p||'',s:'',o:'',a:'',p:''};U.tab='journal';U.open=null;U.reader=null;render();toTop();}
+  else if(a==='newEntry'){U.draft={id:null,date:today(),ref:p||todayRef(),s:'',o:'',a:'',p:''};U.tab='journal';U.open=null;U.reader=null;render();toTop();}
   else if(a==='editEntry'){U.draft=Object.assign({s:'',o:'',a:'',p:'',ref:''},S.journal[p],{id:p});U.del=false;render();toTop();}
   else if(a==='cancelDraft'){U.draft=null;render();toTop();}
   else if(a==='saveDraft'){
@@ -1746,7 +2012,7 @@ document.addEventListener('click',e=>{
   else if(a==='aureset')auSubmit(true);
   else if(a==='aumode'){const el=document.getElementById('auem');if(el)AS.email=el.value;AS.mode=AS.mode==='up'?'in':'up';AS.err=AS.msg='';render();}
   else if(a==='auretry')auConnect();
-  else if(a==='auout'){AS.email=A?A.email:'';AS.mode='in';AS.err=AS.msg='';auStop();A=null;saveA();UNDO=[];U.snack=null;render();toTop();}
+  else if(a==='auout'){AS.email=A?A.email:'';AS.mode='in';AS.err=AS.msg='';plClose();auStop();A=null;saveA();UNDO=[];U.snack=null;render();toTop();}
   else if(a==='open'){U.tab='journal';U.open=p;U.del=false;U.draft=null;render();toTop();}
   else if(a==='closeEntry'){U.open=null;U.del=false;render();toTop();}
   else if(a==='askDel'){U.del=true;render();}
