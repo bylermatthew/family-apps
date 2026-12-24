@@ -444,16 +444,12 @@ function todayCtx(){
   list.sort((x,y)=>BMAP[x.code].i-BMAP[y.code].i||x.ch-y.ch);
   return{list,last:list[list.length-1]||null,entry:entries().find(e=>e.date===t)||null};
 }
-function todayRef(){
-  const by={};todayCtx().list.forEach(x=>{(by[x.code]||(by[x.code]=[])).push(x.ch);});
-  const out=Object.keys(by).map(c=>{
-    const n=[...new Set(by[c])].sort((a,b)=>a-b),p=[];
-    n.forEach(x=>{const l=p[p.length-1];if(l&&x===l[1]+1)l[1]=x;else p.push([x,x]);});
-    return BMAP[c].name+' '+p.map(r=>r[0]===r[1]?r[0]:r[0]+'–'+r[1]).join(', ');
-  }).join('; ');
-  if(out)return out.replace(/Psalms (?=\d)/,'Psalm ');
-  try{const l=JSON.parse(localStorage.getItem('abide_last')||'null');if(l&&l.d===today())return l.ref;}catch(e){}
-  return '';
+// The passage for a new entry follows the book at the top of Today: what was read in it today, or else the chapter shown there.
+function topRef(){
+  const c=S.cur,nm=c==='PSA'?'Psalm':BMAP[c].name,p=[];
+  [...new Set(todayCtx().list.filter(x=>x.code===c).map(x=>x.ch))].sort((a,b)=>a-b).forEach(x=>{const l=p[p.length-1];if(l&&x===l[1]+1)l[1]=x;else p.push([x,x]);});
+  if(p.length)return nm+' '+p.map(r=>r[0]===r[1]?r[0]:r[0]+'–'+r[1]).join(', ');
+  const n=nextCh(c);return n?nm+' '+n:nm;
 }
 function addDays(k,n){const d=parseDk(k);d.setDate(d.getDate()+n);return dk(d);}
 
@@ -1135,6 +1131,50 @@ EST:[
 ['The Jews are saved from their enemies, and a yearly feast begins.','The feast is called Purim because Haman cast “Pur,” or lots.','What day does our family celebrate to remember something good?',["Esther 9:24, 26"]],
 ['Mordecai is honored for caring about his people.','Mordecai was second in rank to King Ahasuerus.','Mordecai used his position to help others. How can you use yours?',["Esther 10:3"]]
 ],
+JOB:[
+['Job loves God and loses his children and everything he owns in one day, but he still worships.','Job owned seven thousand sheep and three thousand camels.','Job worshiped even when he was sad. How can we do that?',["Job 1:3"]],
+['Job gets painful sores, and three friends come to be with him.','Job’s friends sat with him for seven days and nights without saying a word.','When is it good to just sit quietly with a sad friend?',["Job 2:13"]],
+['Job says he wishes he had never been born. He is in deep pain, so a parent should read this one first.','Job said he had no peace, no quiet, and no rest.','Job told the truth about his pain. Who can you talk to when you’re hurting?',["Job 3:26"]],
+['Eliphaz tells Job that good people don’t suffer like this.','Eliphaz said a spirit passed by his face at night and made his hair stand up.','Why is it wrong to assume someone’s trouble is their fault?',["Job 4:15"]],
+['Eliphaz tells Job to turn to God and accept His correction.','Eliphaz said people are born to trouble as sparks fly upward.','How can true words still be said in an unkind way?',["Job 5:7"]],
+['Job says his friends have let him down.','Job compared his friends to a stream that dries up.','What makes someone a friend you can count on?',["Job 6:15"]],
+['Job talks about how short and hard life is and asks God why.','Job said his days were faster than a weaver’s shuttle.','What question would you like to ask God?',["Job 7:6"]],
+['Bildad says Job’s children must have sinned.','Bildad compared false hope to a spider’s web.','What could Bildad have said that was kinder?',["Job 8:14"]],
+['Job says no one can argue with God and wishes for someone to stand between them.','Job said God made the Bear, Orion, and the Pleiades.','Job wanted someone to stand between him and God. How does Jesus do that?',["Job 9:9"]],
+['Job asks God why He made him only to suffer.','Job said God made him from clay.','How can we be honest with God when we don’t understand?',["Job 10:9"]],
+['Zophar tells Job he deserves even worse.','Zophar said no one can find the limits of God.','How can we be gentle with someone who is suffering?',["Job 11:7"]],
+['Job says God is wise and powerful over everything.','Job said the animals and birds could teach us that God made everything.','What can an animal teach you about God?',["Job 12:7–9"]],
+['Job says he will keep trusting God and wants to speak to Him.','Job told his friends that staying silent would be wise.','When is staying quiet the wisest thing to do?',["Job 13:5"]],
+['Job thinks about death and hopes God will remember him.','Job said there is hope for a tree that is cut down, because it can grow again.','What gives you hope when things look finished?',["Job 14:7"]],
+['Eliphaz speaks again and accuses Job of being proud.','Eliphaz asked Job if he was the first man ever born.','How can we listen before we accuse someone?',["Job 15:7"]],
+['Job calls his friends poor comforters and says his witness is in heaven.','Job called his friends “miserable comforters.”','What does a good comforter do?',["Job 16:2"]],
+['Job feels hopeless and says people make fun of him.','Job said his eyes were dim from sadness.','How can we help someone who has lost hope?',["Job 17:7"]],
+['Bildad describes what happens to wicked people.','Bildad said the light of the wicked will be put out.','Bildad gave a speech instead of help. What helps you more, advice or a hug?',["Job 18:5"]],
+['Job feels alone, but he says he knows his Redeemer lives.','Job wished his words were written in a book.','What do you know is true about God, even on a bad day?',["Job 19:23"]],
+['Zophar says the joy of wicked people is short.','Zophar said wicked people’s riches will be thrown up again.','Why doesn’t cheating bring lasting happiness?',["Job 20:15"]],
+['Job points out that wicked people sometimes do well in life.','Job said some wicked people live to be old and powerful.','What do you do when life doesn’t seem fair?',["Job 21:7"]],
+['Eliphaz falsely accuses Job of doing terrible things.','Eliphaz accused Job of not giving water to the tired.','How does it feel to be blamed for something you didn’t do?',["Job 22:7"]],
+['Job wishes he could find God and says God knows the way he takes.','Job said that when God had tested him, he would come out like gold.','How can hard times make our faith stronger?',["Job 23:10"]],
+['Job asks why God doesn’t stop people who hurt the poor.','Job said some people move boundary stones to steal land.','How can we help people who are treated unfairly?',["Job 24:2"]],
+['Bildad says people are small compared with God.','This is the shortest chapter in Job, with only six verses.','If God is so great, why does He care about us?',["Job 25:1–6"]],
+['Job describes God’s great power.','Job said God hangs the earth on nothing.','What amazes you about how God made the world?',["Job 26:7"]],
+['Job says he won’t lie, and he will hold on to what is right.','Job said he would not speak lies as long as he had breath.','What does it mean to be honest no matter what?',["Job 27:3–4"]],
+['Job says wisdom can’t be bought and comes from God.','Job described miners digging deep in the earth for silver and gold.','What does Job say wisdom is? Look at the last verse.',["Job 28:1–4"]],
+['Job remembers the good days when people respected him.','Job said he was eyes to the blind and feet to the lame.','How could you be “eyes” or “feet” for someone?',["Job 29:15"]],
+['Job describes how badly people treat him now.','Job called himself a brother to jackals.','How should we treat someone who has lost everything?',["Job 30:29"]],
+['Job says he has lived the right way and asks God to answer.','Job said he always shared his food with orphans.','Who could we share a meal with?',["Job 31:17"]],
+['Elihu, a younger man, speaks up after waiting.','Elihu waited to speak because the others were older.','When should a younger person speak up?',["Job 32:4"]],
+['Elihu tells Job that God speaks to people in different ways.','Elihu said God sometimes speaks in dreams.','How does God get your attention?',["Job 33:15"]],
+['Elihu says God is always fair.','Elihu said God’s eyes see every step a person takes.','How does it help to know God is fair?',["Job 34:21"]],
+['Elihu says God is greater than we can understand.','Elihu told Job to look up at the clouds high above him.','What do you think of when you look up at the sky?',["Job 35:5"]],
+['Elihu says God uses hard times to teach people.','Elihu said God draws up drops of water that become rain.','What have you learned from something hard?',["Job 36:27"]],
+['Elihu talks about God’s power in storms and snow.','Elihu said God tells the snow to fall on the earth.','What do you like best about storms or snow?',["Job 37:6"]],
+['God speaks to Job from a whirlwind and asks him many questions.','God asked Job where he was when He laid the foundations of the earth.','What question would God ask you about His world?',["Job 38:4"]],
+['God asks Job about wild animals He made.','God said the ostrich can laugh at a horse and its rider.','What animal shows how creative God is?',["Job 39:18"]],
+['God tells Job to answer Him, and He describes a huge animal called Behemoth.','God said Behemoth’s bones are like tubes of bronze.','Job put his hand over his mouth. When is it good to stop talking and listen?',["Job 40:18"]],
+['God describes a powerful creature called Leviathan.','God said Leviathan’s back has rows of shields shut tight.','If this creature is so strong, how strong is God?',["Job 41:15"]],
+['Job humbles himself, and God gives him more than he had before.','God told Job’s three friends that they had not spoken the truth about Him.','Job prayed for the friends who hurt him. Who could you pray for?',["Job 42:7"]]
+],
 PSA:[
 ['A person who loves God’s word is blessed, but the way of the wicked doesn’t last.','The person who loves God’s word is compared to a tree planted by streams of water.','What helps you grow strong like that tree?',["Psalm 1:3"]],
 ['The nations rebel against God, but He has set His King in place.','The early church prayed the opening words of this psalm.','God is in charge even when leaders aren’t good. How does that help you?',["Psalm 2:1–2; Acts 4:25–26"]],
@@ -1319,6 +1359,314 @@ PRO:[
 ['Sayings about wisdom, anger, and trusting God.','Being afraid of people is a trap, but trusting God keeps you safe.','When do you worry too much about what people think?',["Proverbs 29:25"]],
 ['The words of Agur, who is amazed at God and at the world around him.','Ants, rock badgers, locusts, and lizards are named as small but wise.','Which small animal do you think is amazing?',["Proverbs 30:24–28"]],
 ['A mother’s advice to a king, and a poem about a wise and hardworking wife.','The words in this chapter came from King Lemuel’s mother.','What do you admire about the women in our family?',["Proverbs 31:1"]]
+],
+ECC:[
+['The Preacher says everything seems like a breath that doesn’t last.','The Preacher said there is nothing new under the sun.','What lasts forever, and what doesn’t?',["Ecclesiastes 1:9"]],
+['The Preacher tries pleasure, work, and wealth, but none of them satisfy him.','He built houses, planted vineyards, and made gardens and parks.','What do people think will make them happy?',["Ecclesiastes 2:4–5"]],
+['There is a time for everything, and God made everything beautiful in its time.','The chapter lists a time to weep and a time to laugh.','What “time” are you in right now?',["Ecclesiastes 3:4"]],
+['Two people are better than one, because they can help each other.','A cord of three strands isn’t quickly broken.','Who helps you up when you fall?',["Ecclesiastes 4:12"]],
+['Be careful with your words to God, and don’t love money.','The Preacher said to let your words to God be few.','How can we listen more when we pray?',["Ecclesiastes 5:2"]],
+['Having many things doesn’t mean a person is happy.','The Preacher said what your eyes see is better than always wanting more.','What do you already have that you can enjoy?',["Ecclesiastes 6:9"]],
+['Wise sayings about patience, sadness, and wisdom.','A good name is better than fine perfume.','What makes a person’s name good?',["Ecclesiastes 7:1"]],
+['We can’t understand everything God does.','A person’s wisdom makes his face shine.','What is something only God understands?',["Ecclesiastes 8:1"]],
+['Everyone will die, so enjoy the life God gives.','Whatever your hand finds to do, do it with all your might.','What can you do today with all your might?',["Ecclesiastes 9:10"]],
+['Sayings about wisdom and foolishness.','Dead flies can make good perfume smell bad.','How can one small foolish thing cause trouble?',["Ecclesiastes 10:1"]],
+['Be generous, and enjoy being young while remembering God.','The Preacher said to throw your bread on the water.','What can you give without knowing what will happen?',["Ecclesiastes 11:1"]],
+['Remember God while you’re young. The Preacher ends by saying to fear God and obey Him.','The Preacher said there is no end to making many books.','How can you remember God while you’re young?',["Ecclesiastes 12:12"]]
+],
+SNG:[
+['A bride and groom tell each other about their love. This book is about love in marriage, so a parent should read it first.','The bride worked in her family’s vineyards.','What is good about saying kind words to the people we love?',["Song of Solomon 1:6"]],
+['The bride and groom enjoy being together in spring. A parent should read this one first.','The little foxes were spoiling the vineyards.','What small things can hurt a friendship?',["Song of Solomon 2:15"]],
+['The bride looks for the one she loves, and King Solomon’s wedding group arrives. A parent should read this one first.','Sixty mighty men walked around Solomon’s carriage.','What makes a wedding special?',["Song of Solomon 3:7"]],
+['The groom tells his bride how beautiful she is. A parent should read this one first.','He said her hair was like a flock of goats coming down a mountain.','What kind thing could you say to someone in our family?',["Song of Solomon 4:1"]],
+['The bride misses her groom and describes him. A parent should read this one first.','She said his head was like the finest gold.','Who do you miss when they’re away?',["Song of Solomon 5:11"]],
+['The groom says his bride is like no one else. A parent should read this one first.','He said she was as beautiful as the city of Tirzah.','What makes someone in our family one of a kind?',["Song of Solomon 6:4"]],
+['The bride and groom keep praising each other. A parent should read this one first.','He said she stood tall like a palm tree.','How can husbands and wives show love?',["Song of Solomon 7:7"]],
+['Love is described as strong and priceless. A parent should read this one first.','Many waters can’t put out love.','Why can’t love be bought?',["Song of Solomon 8:7"]]
+],
+ISA:[
+['God tells Judah that their worship means nothing while they do wrong, and He invites them to be clean.','God said that sins like scarlet can become as white as snow.','What does it mean for God to make us clean?',["Isaiah 1:18"]],
+['Isaiah sees a day when nations will come to God and learn peace.','People will beat their swords into plows.','What would the world be like without fighting?',["Isaiah 2:4"]],
+['God warns Jerusalem’s leaders for hurting the poor.','God asked the leaders why they were crushing His people.','How should leaders treat poor people?',["Isaiah 3:15"]],
+['God promises to clean His people and protect them.','God promised a cloud by day and fire by night over Mount Zion.','How does God protect His people?',["Isaiah 4:5"]],
+['Isaiah sings about a vineyard that gave bad fruit, a picture of Israel.','Isaiah warned people who call evil good and good evil.','What good “fruit” does God want from us?',["Isaiah 5:20"]],
+['Isaiah sees God on His throne and says he will go for God.','A seraph, a heavenly being, touched Isaiah’s lips with a burning coal.','Isaiah said, “Here I am. Send me!” Where might God send you?',["Isaiah 6:6–7"]],
+['God gives King Ahaz a sign: a child called Immanuel.','Matthew said this promise came true when Jesus was born.','What does “God with us” mean to you?',["Isaiah 7:14; Matthew 1:22–23"]],
+['God warns Judah about Assyria and tells them to trust Him.','Isaiah’s son had a very long name: Maher-shalal-hash-baz.','What does it look like to trust God instead of being afraid?',["Isaiah 8:3"]],
+['Isaiah tells of a child who will be a King of peace.','The child will be called Wonderful Counselor and Prince of Peace.','Which of Jesus’ names do you like best?',["Isaiah 9:6"]],
+['God will judge Assyria for its pride and save a small group of His people.','God called Assyria the rod of His anger.','How can we be careful not to be proud?',["Isaiah 10:5"]],
+['A King from David’s family will bring peace.','The wolf will live with the lamb, and a little child will lead them.','What do you think that peaceful world will look like?',["Isaiah 11:6"]],
+['A song of thanks to God for saving His people.','God’s people will draw water with joy from the wells of salvation.','What song would you sing to thank God?',["Isaiah 12:3"]],
+['God warns that Babylon will fall. This chapter describes war, so a parent should read it first.','Isaiah said Babylon would become like Sodom and Gomorrah.','Why does God judge evil?',["Isaiah 13:19"]],
+['God promises rest to Israel and says Babylon’s king will be brought down.','Isaiah said the king wanted to climb above the stars.','What happens when people try to take God’s place?',["Isaiah 14:13"]],
+['Isaiah is sad about what will happen to Moab.','Isaiah said his heart cried out for Moab.','How can we care even about people who aren’t our friends?',["Isaiah 15:5"]],
+['Isaiah keeps grieving for Moab and warns about its pride.','Isaiah said a throne would be set up in love.','How can pride keep people from getting help?',["Isaiah 16:5"]],
+['God warns Damascus and Israel for forgetting Him.','Isaiah said that Damascus would become a heap of ruins.','What makes people forget God?',["Isaiah 17:1"]],
+['God sends a message to a land beyond the rivers of Ethiopia.','The messengers traveled in boats made of papyrus.','People from far away will bring gifts to God. What could you bring?',["Isaiah 18:2"]],
+['God judges Egypt but also promises to heal it.','God called Egypt “my people” and Assyria “the work of my hands.”','Who does God love that might surprise you?',["Isaiah 19:25"]],
+['Isaiah acts out a warning for Egypt and Ethiopia.','Isaiah went barefoot for three years as a sign.','Isaiah did something embarrassing to obey God. When is obeying hard?',["Isaiah 20:3"]],
+['Isaiah sees messages about Babylon, Edom, and Arabia.','A watchman called out, “Babylon has fallen.”','What does a good watchman do?',["Isaiah 21:9"]],
+['God warns Jerusalem for trusting its own plans instead of Him.','God said He would give Eliakim the key of David’s house.','When do we trust our own plans too much?',["Isaiah 22:22"]],
+['God warns the rich city of Tyre.','Isaiah said Tyre’s merchants were like princes.','Why isn’t money enough to keep us safe?',["Isaiah 23:8"]],
+['Isaiah describes God judging the whole earth.','The earth is pictured swaying like a hammock.','What can we count on when everything feels shaky?',["Isaiah 24:20"]],
+['Isaiah praises God for His plans and for ending death.','God will swallow up death forever and wipe away tears.','What tears do you want God to wipe away?',["Isaiah 25:8"]],
+['A song about trusting God, who gives perfect peace.','God gives perfect peace to those whose minds stay on Him.','How can we keep our minds on God?',["Isaiah 26:3"]],
+['God promises to care for His people like a vineyard.','God said He waters His vineyard every moment.','How does God take care of you every day?',["Isaiah 27:3"]],
+['God warns proud leaders and promises a strong cornerstone.','Peter used the verse about the cornerstone to talk about Jesus.','What does a cornerstone do? How is Jesus like that?',["Isaiah 28:16; 1 Peter 2:6"]],
+['God warns people who worship with words but not their hearts.','Jesus quoted this chapter when He talked to the Pharisees.','How can we worship with our hearts and not just words?',["Isaiah 29:13; Matthew 15:7–9"]],
+['God warns Judah for trusting Egypt, but He waits to be kind to them.','God said their strength would come from being quiet and trusting.','When is it hard to be quiet and trust?',["Isaiah 30:15"]],
+['God tells Judah not to trust Egypt’s horses and chariots.','God compared Himself to birds hovering over Jerusalem to protect it.','What do people trust in that isn’t God?',["Isaiah 31:5"]],
+['Isaiah describes a good king and a time of peace.','Goodness will bring peace, quiet, and confidence forever.','How can doing right bring peace?',["Isaiah 32:17"]],
+['Isaiah asks God to help His people when they are in trouble.','Isaiah prayed that God would be their strength every morning.','What do you need God’s strength for in the morning?',["Isaiah 33:2"]],
+['God warns the nations, especially Edom. This chapter is violent, so a parent should read it first.','Owls and ravens will live in Edom’s empty land.','Why is it good that God stops evil?',["Isaiah 34:11"]],
+['God will bring joy to His people, and the desert will bloom.','People who can’t walk will leap like a deer.','What are you looking forward to God making new?',["Isaiah 35:6"]],
+['Assyria threatens Jerusalem and tells the people not to trust God.','The people stayed silent because Hezekiah had told them not to answer.','When is it better not to answer someone?',["Isaiah 36:21"]],
+['Hezekiah prays, and God saves Jerusalem.','An angel struck down 185,000 men in the Assyrian camp.','Hezekiah prayed about a scary message. What scary thing can you pray about?',["Isaiah 37:36"]],
+['Hezekiah gets sick, prays, and is healed.','God made the shadow on the steps go back ten steps as a sign.','Hezekiah thanked God when he got better. When have you thanked God for healing?',["Isaiah 38:8"]],
+['Hezekiah shows visitors from Babylon all his treasures.','Isaiah said Babylon would one day carry everything away.','Why do people like to show off?',["Isaiah 39:6"]],
+['God comforts His people and reminds them how great He is.','Those who wait for the LORD will rise up with wings like eagles.','When do you need new strength from God?',["Isaiah 40:31"]],
+['God tells Israel not to be afraid because He is with them.','God called Abraham His friend.','What does it mean to be God’s friend?',["Isaiah 41:8"]],
+['God describes His servant, who will bring justice gently.','Matthew said this described Jesus.','How can we be gentle with people who are weak?',["Isaiah 42:1–4; Matthew 12:17–21"]],
+['God tells Israel He made them, knows them, and will be with them.','God said, “I have called you by your name. You are mine.”','How does it feel to know God calls you His?',["Isaiah 43:1"]],
+['God says He is the only God and that idols are useless.','A man burns half a log for heat and makes a god from the rest.','What makes idols silly?',["Isaiah 44:16–17"]],
+['God says He will use Cyrus to help His people.','God said He called Cyrus by name even though Cyrus didn’t know Him.','How can God use people who don’t know Him?',["Isaiah 45:4"]],
+['God says idols have to be carried, but He carries His people.','God promised to carry His people even when their hair turns gray.','How has God carried you?',["Isaiah 46:4"]],
+['God warns proud Babylon that it will fall.','Babylon said, “I am, and there is no one else besides me.”','Why does pride make people forget others?',["Isaiah 47:8"]],
+['God reminds Israel that He told them what would happen.','God compared testing His people to refining in a furnace.','What can God teach us through hard times?',["Isaiah 48:10"]],
+['God’s servant will be a light to all nations.','God said He has written His people on the palms of His hands.','How does it feel that God never forgets you?',["Isaiah 49:16"]],
+['God’s servant obeys even when people hurt him.','The servant said he did not hide his face from people who spat on him.','How did Jesus act when people were cruel to Him?',["Isaiah 50:6"]],
+['God tells His people to remember Abraham and not be afraid.','God told them to look to the rock they were cut from.','Whose faith can we look back to?',["Isaiah 51:1"]],
+['Isaiah shares good news that God reigns and saves.','The feet of the person who brings good news are called beautiful.','Who could you share good news with?',["Isaiah 52:7"]],
+['God’s servant suffers for the sins of others.','Philip used this chapter to tell a man about Jesus.','Jesus suffered for us. What would you like to say to Him?',["Isaiah 53:7–8; Acts 8:32–35"]],
+['God promises that His love for His people will never end.','God promised His kindness would last even if mountains moved.','What does it mean that God’s love never leaves?',["Isaiah 54:10"]],
+['God invites everyone who is thirsty to come to Him.','God said His thoughts are higher than ours, like heaven above the earth.','What are you thirsty for that only God can give?',["Isaiah 55:9"]],
+['God welcomes foreigners and all who follow Him.','Jesus quoted this chapter when He cleared the temple.','How can our church welcome everyone?',["Isaiah 56:7; Matthew 21:13"]],
+['God warns people who worship idols, but He comforts the humble. A parent should read this one first.','God said He lives in a high and holy place and also with the humble.','Why does God stay close to humble people?',["Isaiah 57:15"]],
+['God explains that true worship means helping others.','God asked His people to share their bread with the hungry.','How can we help someone who is hungry?',["Isaiah 58:7"]],
+['Isaiah says sin separates people from God, but God will save them.','God is pictured putting on goodness like armor.','What does sin do to our friendship with God?',["Isaiah 59:17"]],
+['Isaiah describes a bright future for God’s people.','God will be their light forever, instead of the sun.','How is God like light?',["Isaiah 60:19"]],
+['God’s servant brings good news to people who are hurting.','Jesus read from this chapter in Nazareth and said it had come true.','What good news does Jesus bring to people who are hurting?',["Isaiah 61:1–2; Luke 4:17–21"]],
+['God promises to give His people a new name and joy.','God said He will rejoice over His people like a groom over his bride.','How does it feel to know God is happy about you?',["Isaiah 62:5"]],
+['Isaiah remembers God’s kindness and asks Him to come and help.','Isaiah said God was hurt when His people were hurt.','How does it help to know God cares when you hurt?',["Isaiah 63:9"]],
+['Isaiah asks God to come down and forgive His people.','Isaiah said God is the potter and we are the clay.','How is God shaping you?',["Isaiah 64:8"]],
+['God promises new heavens and a new earth.','God said He would answer before His people even call.','What do you hope the new earth will be like?',["Isaiah 65:24"]],
+['God promises to comfort His people, and all nations will worship Him.','God said He will comfort His people like a mother comforts her child.','Who comforts you? How does God comfort you?',["Isaiah 66:13"]]
+],
+JER:[
+['God calls Jeremiah to be His prophet, even though Jeremiah feels too young.','God said He knew Jeremiah before he was formed in his mother’s womb.','When have you felt too young to do something important?',["Jeremiah 1:5"]],
+['God says His people have left Him for things that can’t help them.','God compared their idols to broken water tanks that can’t hold water.','What do people turn to instead of God?',["Jeremiah 2:13"]],
+['God asks His unfaithful people to come back to Him.','God promised to give His people shepherds after His own heart.','How can we come back to God when we’ve done wrong?',["Jeremiah 3:15"]],
+['God warns that an enemy is coming from the north.','Jeremiah said the invading horses were faster than eagles.','Why does God warn people before trouble comes?',["Jeremiah 4:13"]],
+['God looks for even one honest person in Jerusalem.','God set the sand as a boundary for the sea.','What does it mean to be honest when others aren’t?',["Jeremiah 5:22"]],
+['God warns that Jerusalem will be attacked.','God told the people to ask for the old, good path and walk in it.','What good path does God want you to walk on?',["Jeremiah 6:16"]],
+['Jeremiah tells people at the temple that worship without obedience isn’t enough.','Jesus quoted this chapter when He cleared the temple.','How can we make sure we don’t just say we follow God?',["Jeremiah 7:11; Matthew 21:13"]],
+['Jeremiah is sad because the people won’t turn back to God.','Even the stork knows when it’s time to fly.','What can animals teach us about listening to God?',["Jeremiah 8:7"]],
+['Jeremiah cries for his people.','God said people should boast only that they know Him.','What would you like to know better about God?',["Jeremiah 9:23–24"]],
+['God says idols are nothing, but He made the heavens and the earth.','Idols are compared to a scarecrow in a cucumber field.','What is the difference between a real God and a fake one?',["Jeremiah 10:5"]],
+['God’s people broke their covenant with Him, and people plot against Jeremiah.','Jeremiah said he was like a gentle lamb led to be killed.','What can you do when people turn against you for doing right?',["Jeremiah 11:19"]],
+['Jeremiah asks God why wicked people do well.','God asked how Jeremiah would run with horses if he got tired running with people.','What hard question would you ask God?',["Jeremiah 12:5"]],
+['God uses a ruined belt to show how His people have become useless.','A leopard can’t change its spots.','Who can change our hearts when we can’t?',["Jeremiah 13:23"]],
+['There is no rain, and Jeremiah prays for his people.','Even the deer left her newborn because there was no grass.','How do people and animals suffer when there is no rain?',["Jeremiah 14:5"]],
+['God says judgment is coming, and Jeremiah feels alone.','Jeremiah said God’s words were a joy to his heart.','What part of the Bible brings you joy?',["Jeremiah 15:16"]],
+['God tells Jeremiah not to marry or have children, as a sign of hard times ahead.','God said He would send many fishermen to catch His people.','What would it be like to do something hard for God?',["Jeremiah 16:16"]],
+['God says those who trust Him are like a tree by water.','A person who trusts in God isn’t afraid when heat comes.','How can we grow deep roots in God?',["Jeremiah 17:7–8"]],
+['God shows Jeremiah a potter shaping clay.','The potter made the ruined clay into another pot.','How is God shaping your heart?',["Jeremiah 18:4"]],
+['Jeremiah breaks a clay jar as a warning to the people. This chapter describes terrible things, so a parent should read it first.','God told Jeremiah to break the jar in front of the men who went with him.','Why do you think Jeremiah used an object lesson?',["Jeremiah 19:10"]],
+['A priest puts Jeremiah in the stocks, and Jeremiah pours out his heart to God. A parent should read this one first.','Jeremiah said God’s word was like a fire shut up in his bones.','What do you feel you have to tell others about God?',["Jeremiah 20:9"]],
+['King Zedekiah asks for help, but God says Babylon will win.','God set before the people the way of life and the way of death.','What choice helps you choose the way of life?',["Jeremiah 21:8"]],
+['God warns the kings of Judah to be fair to the poor.','God told the king to rescue people who had been robbed.','How can we stand up for someone treated unfairly?',["Jeremiah 22:3"]],
+['God promises a good King from David’s family.','The King will be called “The LORD our righteousness.”','How is Jesus a better king than any other?',["Jeremiah 23:6"]],
+['God shows Jeremiah two baskets of figs.','One basket had very good figs, and the other had figs too bad to eat.','What does it mean to have a heart that knows God?',["Jeremiah 24:2"]],
+['God says His people will serve Babylon for seventy years.','Jeremiah had been warning the people for twenty-three years.','How can we keep doing right when no one listens?',["Jeremiah 25:3"]],
+['Jeremiah is almost killed for speaking God’s message.','A man named Ahikam protected Jeremiah from being killed.','Who can you protect or help?',["Jeremiah 26:24"]],
+['God tells Jeremiah to wear a yoke as a sign to obey Babylon.','God told Jeremiah to make ropes and wooden bars and put them on his neck.','Why is it hard to accept news we don’t like?',["Jeremiah 27:2"]],
+['A false prophet named Hananiah gives people false hope.','Hananiah broke the wooden yoke off Jeremiah’s neck.','How can we tell if someone is telling the truth about God?',["Jeremiah 28:10"]],
+['Jeremiah writes a letter to God’s people in Babylon and tells them God has plans for them.','God told the people to build houses and plant gardens in Babylon.','How can we do good right where we live?',["Jeremiah 29:5"]],
+['God promises to bring His people home and heal them.','God promised to heal their wounds because people called them an outcast.','How does God care for people others leave out?',["Jeremiah 30:17"]],
+['God promises a new covenant and a new heart for His people.','God said He has loved His people with an everlasting love.','What does it mean for God to write His law on our hearts?',["Jeremiah 31:3"]],
+['Jeremiah buys a field to show that God’s people will live in the land again.','Jeremiah paid seventeen shekels of silver for the field.','How can we show that we trust God’s promises?',["Jeremiah 32:9"]],
+['God promises to heal the city and send a good King from David’s family.','God told Jeremiah to call to Him, and He would show him great things.','What would you like God to show you?',["Jeremiah 33:3"]],
+['The people free their slaves but then take them back, and God is angry.','God’s law said a Hebrew slave should go free after six years.','Why should we keep our word even when it costs us?',["Jeremiah 34:14"]],
+['God praises the Rechabites for obeying their family’s rule.','The Rechabites lived in tents and never drank wine.','What good family rule would you want to keep?',["Jeremiah 35:6–7"]],
+['The king burns Jeremiah’s scroll, but God has him write it again.','The king cut the scroll with a knife and burned it piece by piece.','Can anyone destroy God’s word? Why not?',["Jeremiah 36:23"]],
+['Jeremiah is put in prison for telling the truth.','King Zedekiah gave Jeremiah a loaf of bread every day.','What do you do when telling the truth gets you in trouble?',["Jeremiah 37:21"]],
+['Jeremiah is thrown into a muddy well and rescued by a man from Ethiopia.','Ebed-melech used old rags and worn-out clothes to pad the ropes.','Who could you help get out of a hard place?',["Jeremiah 38:11–12"]],
+['Babylon captures Jerusalem, and God protects Ebed-melech. Parts of this chapter are hard, so a parent should read it first.','Babylon’s king gave orders for Jeremiah to be treated well.','God remembered Ebed-melech’s kindness. Whose kindness do you remember?',["Jeremiah 39:11–12"]],
+['Jeremiah chooses to stay with the poor people left in Judah.','The captain of the guard gave Jeremiah food and a gift.','Would you go or stay with people who needed help?',["Jeremiah 40:5"]],
+['The leader Gedaliah is murdered, and people are captured and rescued. A parent should read this one first.','Ten men saved their lives by saying they had hidden food.','What should we do when people we trust turn out to be bad?',["Jeremiah 41:8"]],
+['The people ask Jeremiah what God wants them to do.','God’s answer came after ten days.','Do we ask for advice when we’ve already made up our minds?',["Jeremiah 42:7"]],
+['The people disobey God and go to Egypt anyway.','God told Jeremiah to hide large stones in the pavement in Egypt as a sign.','When have you asked for advice and then ignored it?',["Jeremiah 43:9"]],
+['The people in Egypt keep worshiping idols.','The people said they would keep burning incense to “the queen of heaven.”','Why do people sometimes refuse to change?',["Jeremiah 44:17"]],
+['God gives a message to Baruch, Jeremiah’s helper.','God told Baruch not to seek great things for himself.','How can you help someone without getting credit?',["Jeremiah 45:5"]],
+['God speaks about Egypt’s defeat and tells Israel not to be afraid.','Egypt is compared to a beautiful young cow, with trouble coming from the north.','What does God say to people who are afraid?',["Jeremiah 46:20"]],
+['God warns the Philistines about an enemy like a flood.','The enemy is pictured as water rising out of the north.','What can we do when we hear of danger coming?',["Jeremiah 47:2"]],
+['God warns Moab for being proud.','Moab is compared to wine that has never been poured from one jar to another.','How can having an easy life make us forget God?',["Jeremiah 48:11"]],
+['God gives messages about Ammon, Edom, and other nations.','God said He would protect the orphans of Edom.','What does it show that God cares for orphans everywhere?',["Jeremiah 49:11"]],
+['God says Babylon will fall and His people will come home.','God said His people had been like lost sheep.','How does God help us when we’re lost?',["Jeremiah 50:6"]],
+['God describes how Babylon will be destroyed.','Jeremiah said to tie his message to a stone and throw it into the Euphrates River.','What does this show about God keeping His word?',["Jeremiah 51:63"]],
+['Jerusalem falls, and the temple is burned. Later, King Jehoiachin is freed.','A total of 4,600 people were taken away.','Where can you find hope after something sad?',["Jeremiah 52:30"]]
+],
+LAM:[
+['The writer is sad because Jerusalem is empty and suffering.','Jerusalem is compared to a widow.','How can we care for people who feel alone?',["Lamentations 1:1"]],
+['God’s anger has come on Jerusalem, and the people cry. Parts of this chapter are very sad, so a parent should read it first.','The elders sat on the ground in silence with dust on their heads.','What can we do when we’re very sad?',["Lamentations 2:10"]],
+['The writer remembers that God’s love never ends.','The writer said it is good to wait quietly for God.','What new kindness has God shown you today?',["Lamentations 3:26"]],
+['Jerusalem’s suffering during the attack is described. This chapter is very sad, so a parent should read it first.','The enemies who chased them were faster than eagles.','How can we pray for people living in a war?',["Lamentations 4:19"]],
+['The people ask God to remember them and bring them back.','The people said they had to pay for water to drink.','What would you ask God to make new?',["Lamentations 5:4"]]
+],
+EZK:[
+['Ezekiel sees a vision of God’s glory with four living creatures and wheels.','Each living creature had four faces: a man, a lion, an ox, and an eagle.','What do you imagine God’s glory looks like?',["Ezekiel 1:10"]],
+['God sends Ezekiel to speak to His people, even if they won’t listen.','God said the people were like briers and scorpions.','How can we keep doing right when others won’t listen?',["Ezekiel 2:6"]],
+['God makes Ezekiel a watchman for His people.','Ezekiel ate a scroll, and it tasted as sweet as honey.','How can we warn someone in a kind way?',["Ezekiel 3:3"]],
+['Ezekiel acts out the attack on Jerusalem.','God told Ezekiel to lie on his left side for 390 days.','Why do you think God asked Ezekiel to act out His message?',["Ezekiel 4:5"]],
+['Ezekiel shaves his head as a sign of what will happen to Jerusalem. A parent should read this one first.','God told Ezekiel to weigh his hair and divide it into three parts.','Why does God take sin seriously?',["Ezekiel 5:1–2"]],
+['God warns the mountains of Israel because of the idols there.','God said some of His people would remember Him in the places they were taken.','What helps you remember God?',["Ezekiel 6:9"]],
+['God says the end has come for the land.','God said silver and gold wouldn’t be able to save the people.','What can’t money do for us?',["Ezekiel 7:19"]],
+['God shows Ezekiel idols being worshiped in the temple.','Ezekiel dug through a wall and found a door.','What might be hidden in our hearts that God sees?',["Ezekiel 8:8"]],
+['God marks the people who are sad about sin and judges the city. This chapter is violent, so a parent should read it first.','A man dressed in linen put a mark on people’s foreheads.','What wrong things in the world make you sad?',["Ezekiel 9:4"]],
+['God’s glory begins to leave the temple.','The wheels Ezekiel saw were full of eyes all around.','What would it be like if God weren’t near us?',["Ezekiel 10:12"]],
+['God promises to give His people a new heart.','God said He would take away their heart of stone and give them a heart of flesh.','What is the difference between a hard heart and a soft one?',["Ezekiel 11:19"]],
+['Ezekiel packs his bags to show that people will be taken away.','Ezekiel dug through the wall and carried his bags out in the dark.','Why do people ignore warnings?',["Ezekiel 12:7"]],
+['God warns false prophets who tell lies.','God compared the false prophets’ work to a weak wall covered with whitewash.','How can we tell what’s true?',["Ezekiel 13:10"]],
+['God tells leaders to put away the idols in their hearts.','God named Noah, Daniel, and Job as examples of good people.','What can become an idol in our hearts?',["Ezekiel 14:14"]],
+['God compares Jerusalem to a useless vine.','Wood from a vine isn’t even strong enough to make a peg.','How can our lives be useful to God?',["Ezekiel 15:3"]],
+['God tells a story about Jerusalem’s unfaithfulness. This chapter has adult content, so a parent should read it alone first.','God promised to make an everlasting covenant with His people.','How is God faithful even when people aren’t?',["Ezekiel 16:60"]],
+['God tells a story about two eagles and a vine.','God said He would plant a small twig that would grow into a great cedar.','What small thing could God make grow in your life?',["Ezekiel 17:22–23"]],
+['God says each person is responsible for what they do.','God said He is not happy when anyone dies, so turn and live.','Why does God want people to turn back to Him?',["Ezekiel 18:32"]],
+['A sad song is sung for Israel’s kings.','Israel’s princes are compared to young lions.','How should a good leader act?',["Ezekiel 19:2–3"]],
+['God reminds Israel of how many times they turned away from Him.','God gave the Sabbath as a sign between Him and His people.','How does having a day of rest help us know God?',["Ezekiel 20:12"]],
+['God says a sword is coming because of the people’s sin.','The king of Babylon stopped at a fork in the road to decide which way to go.','How do you make a hard decision?',["Ezekiel 21:21"]],
+['God lists the sins of Jerusalem. A parent should read this one first.','God looked for someone to stand in the gap, but He found no one.','Who could you stand up and pray for?',["Ezekiel 22:30"]],
+['God tells a story about two unfaithful sisters. This chapter has adult content, so a parent should read it alone first.','The two sisters stood for Samaria and Jerusalem.','Why does being faithful matter to God?',["Ezekiel 23:4"]],
+['God uses a boiling pot as a picture of Jerusalem, and Ezekiel’s wife dies.','God told Ezekiel not to cry in public when his wife died.','How can we comfort someone who has lost someone they love?',["Ezekiel 24:16–17"]],
+['God warns nations who were happy about Jerusalem’s trouble.','The Ammonites said “Aha!” when the temple was ruined.','Why is it wrong to be happy when others fail?',["Ezekiel 25:3"]],
+['God warns the rich city of Tyre.','Tyre would become a place to spread fishing nets.','Why don’t riches last?',["Ezekiel 26:5"]],
+['A sad song describes Tyre as a beautiful ship that sinks.','Tyre’s sails were made of fine linen from Egypt.','What makes something beautiful but not lasting?',["Ezekiel 27:7"]],
+['God warns the proud ruler of Tyre.','The ruler of Tyre said, “I am a god.”','How can we stay humble when we do well?',["Ezekiel 28:2"]],
+['God warns Egypt and its king.','Pharaoh is pictured as a great monster lying in the river.','Why can’t we take credit for what God made?',["Ezekiel 29:3"]],
+['God says Egypt and its friends will fall.','God said He would break Pharaoh’s arms and make Babylon’s arms strong.','Who really gives leaders their power?',["Ezekiel 30:24"]],
+['God compares Assyria to a tall cedar that was cut down.','Birds made nests in the great tree’s branches.','What happens to things that get too proud?',["Ezekiel 31:6"]],
+['A sad song is sung for Pharaoh.','Pharaoh thought he was a lion, but he was like a monster in the seas.','How do you see yourself compared with how God sees you?',["Ezekiel 32:2"]],
+['God reminds Ezekiel that he is a watchman, and news comes that Jerusalem has fallen.','People listened to Ezekiel like a beautiful song but didn’t do what he said.','What is the difference between hearing and doing?',["Ezekiel 33:32"]],
+['God says bad leaders are like bad shepherds, and He will care for His sheep Himself.','God promised to find the lost sheep and bandage the hurt ones.','How does God care for you like a shepherd?',["Ezekiel 34:16"]],
+['God warns Edom for hating Israel.','God heard the proud words Edom spoke against Him.','How can we stop a long argument?',["Ezekiel 35:13"]],
+['God promises to clean His people and give them a new heart.','God promised to put His Spirit in His people.','What would you like God to change in your heart?',["Ezekiel 36:27"]],
+['God brings dry bones to life in a vision to show He can give His people new hope.','God told Ezekiel to join two sticks together as a sign that He would unite His people.','What seems hopeless that God could bring to life?',["Ezekiel 37:16–17"]],
+['God promises to protect His people from an enemy named Gog.','God said He would send heavy rain and hailstones on the enemy.','Who protects us when we’re afraid?',["Ezekiel 38:22"]],
+['God defeats Gog and shows His glory.','It would take seven months to bury the dead.','How does it help to know God wins in the end?',["Ezekiel 39:12"]],
+['Ezekiel sees a vision of a new temple being measured.','A man who looked like bronze held a measuring rod.','Why do you think God showed so many details?',["Ezekiel 40:3"]],
+['Ezekiel sees the inside of the new temple.','The walls were carved with angels and palm trees.','How could we make our home remind us of God?',["Ezekiel 41:18"]],
+['Ezekiel sees the rooms for the priests.','The area around the temple was measured on four sides.','Is there a place set apart where you talk to God?',["Ezekiel 42:20"]],
+['God’s glory returns to the temple.','God’s voice sounded like many waters.','What do you think God’s voice sounds like?',["Ezekiel 43:2"]],
+['God gives rules for the priests in the new temple.','The priests were to wear linen and not sweat while serving.','How can we serve God with our best?',["Ezekiel 44:17–18"]],
+['God gives directions for sharing the land and being fair.','God told leaders to use honest scales.','How can we be honest when we play or trade?',["Ezekiel 45:10"]],
+['God gives rules about worship and the prince.','People who came in by the north gate had to leave by the south gate.','What helps our family keep a rhythm of worship?',["Ezekiel 46:9"]],
+['A river flows from the temple and brings life everywhere it goes.','Fishermen will stand beside the water and spread out their nets.','Where does God bring life around you?',["Ezekiel 47:10"]],
+['The land is divided, and the city gets a new name.','The city will be called “The LORD is there.”','How does it feel to know God is with us?',["Ezekiel 48:35"]]
+],
+DAN:[
+['Daniel and his friends are taken to Babylon and choose to stay faithful to God.','They ate only vegetables and water for ten days, and they looked healthier than the others.','When is it hard to be different from everyone else?',["Daniel 1:12, 15"]],
+['God shows Daniel the king’s dream and what it means.','The statue in the dream had a head of gold and feet of iron and clay.','Daniel thanked God before he told the king. What can you thank God for first?',["Daniel 2:32–33"]],
+['Three friends refuse to worship a gold statue, and God saves them from a fiery furnace.','The king saw a fourth man walking in the fire.','The friends trusted God no matter what. What would that look like for you?',["Daniel 3:25"]],
+['King Nebuchadnezzar becomes proud, and God humbles him.','The king ate grass like an ox.','Why is it dangerous to think we did everything ourselves?',["Daniel 4:33"]],
+['A hand writes on the wall during a king’s party, and Daniel explains the message.','The king was so scared that his knees knocked together.','King Belshazzar didn’t learn from the past. What can you learn from someone’s mistake?',["Daniel 5:6"]],
+['Daniel prays even though it’s against the law, and God protects him from lions.','God sent His angel to shut the lions’ mouths.','Daniel kept praying. What good habit do you want to keep?',["Daniel 6:22"]],
+['Daniel has a dream about four animals and a kingdom that never ends.','One of the animals looked like a lion with eagle’s wings.','Whose kingdom will last forever?',["Daniel 7:4"]],
+['Daniel sees a ram and a goat, and Gabriel explains it.','Daniel was so tired after the vision that he was sick for days.','What do you do when something is hard to understand?',["Daniel 8:27"]],
+['Daniel confesses his people’s sins and asks God to forgive them.','Gabriel came to Daniel while he was still praying.','How can we pray for our whole country?',["Daniel 9:21"]],
+['Daniel sees a powerful messenger and is afraid.','Daniel didn’t eat rich food, meat, or wine for three weeks.','The messenger told Daniel not to be afraid. When do you need to hear that?',["Daniel 10:2–3"]],
+['Daniel is told about kings and wars to come.','The people who know their God will be strong and take action.','How does knowing God make us strong?',["Daniel 11:32"]],
+['Daniel learns that God’s people will be rescued and that some things stay sealed.','Wise people will shine like the brightness of the sky.','How can you help others know God?',["Daniel 12:3"]]
+],
+HOS:[
+['God tells Hosea to marry an unfaithful woman as a picture of Israel. A parent should read this one first.','Hosea’s third child was named Lo-ammi, which means “not my people.”','How does God feel when His people leave Him?',["Hosea 1:9"]],
+['God says Israel has been unfaithful, but He will win her back. A parent should read this one first.','God promised to turn the Valley of Achor into a door of hope.','What does it mean that God keeps loving us?',["Hosea 2:15"]],
+['Hosea brings his wife home again, showing God’s love. A parent should read this one first.','Hosea paid fifteen shekels of silver and some barley.','How far would you go to forgive someone?',["Hosea 3:2"]],
+['God says His people don’t know Him.','God said His people are destroyed because they lack knowledge.','How can we get to know God better?',["Hosea 4:6"]],
+['God warns the priests and leaders of Israel.','God said He would be like a lion to Ephraim.','Why does God discipline people He loves?',["Hosea 5:14"]],
+['The people say they’ll return to God, but their love doesn’t last.','God said their love was like dew that goes away early.','How can our love for God last?',["Hosea 6:4"]],
+['God says Israel mixes with other nations and forgets Him.','Ephraim is compared to a cake that hasn’t been turned over.','How can we follow God all the way, not halfway?',["Hosea 7:8"]],
+['God warns Israel for making idols.','Israel planted the wind and would harvest a storm.','How can small wrong choices grow into big trouble?',["Hosea 8:7"]],
+['God tells Israel that hard times are coming.','God said finding Israel was like finding grapes in the desert.','What makes you special to God?',["Hosea 9:10"]],
+['God tells Israel it’s time to turn to Him.','God told the people to break up their hard ground.','What hard place in your heart needs to be softened?',["Hosea 10:12"]],
+['God speaks about Israel like a loving father.','God said He taught Ephraim to walk.','How is God like a good parent?',["Hosea 11:3"]],
+['God reminds Israel how He helped them.','Jacob held his brother’s heel before they were born.','What has God done for our family in the past?',["Hosea 12:3"]],
+['God says only He can save.','Israel is compared to morning mist and smoke from a chimney.','What lasts, and what disappears quickly?',["Hosea 13:3"]],
+['God invites Israel to come home and promises to heal them.','God said He will be like dew to Israel.','What would you say to God when you come back to Him?',["Hosea 14:5"]]
+],
+JOL:[
+['Locusts eat all the crops, and Joel calls people to pray.','What one kind of locust left, another kind ate.','What should we do first when something bad happens?',["Joel 1:4"]],
+['Joel tells people to turn to God, and God promises to pour out His Spirit.','God said to tear your heart, not your clothes.','What does it look like to be truly sorry?',["Joel 2:13"]],
+['God will judge the nations and take care of His people.','People will beat their plows into swords.','How is God a safe place for His people?',["Joel 3:10"]]
+],
+AMO:[
+['God warns the nations around Israel for being cruel. Parts of this chapter are violent, so a parent should read it first.','Amos was a shepherd from Tekoa.','God used a shepherd to give His message. How might God use you?',["Amos 1:1"]],
+['God warns Judah and Israel for hurting the poor. A parent should read this one first.','People sold the poor for a pair of sandals.','How can we make sure we treat people as more important than things?',["Amos 2:6"]],
+['God tells Israel why judgment is coming.','God does nothing without telling His servants the prophets.','Why does God warn people?',["Amos 3:7"]],
+['God reminds Israel how many times He tried to bring them back.','God said again and again, “Yet you did not return to me.”','What does God do to get your attention?',["Amos 4:6, 8–11"]],
+['God tells Israel to seek Him and live.','God wants justice to roll down like waters.','What does justice look like at school or at home?',["Amos 5:24"]],
+['God warns people who are rich and don’t care about others.','They lay on beds made of ivory.','How can we care about others when life is easy for us?',["Amos 6:4"]],
+['Amos sees visions, and a priest tells him to go away.','Amos saw God standing by a wall with a plumb line.','How do we know if our lives line up with what God wants?',["Amos 7:7"]],
+['God shows Amos a basket of summer fruit and warns people who cheat.','God said there would be a hunger for hearing His words.','How would you feel if you couldn’t hear God’s word?',["Amos 8:11"]],
+['God judges sin but promises to rebuild and restore His people.','The mountains will drip with sweet wine.','What has God rebuilt or fixed in your life?',["Amos 9:13"]]
+],
+OBA:[
+['God warns Edom for being proud and not helping Israel in trouble.','Edom felt safe because its people lived high in the rocks.','What should we do when someone we know is in trouble?',["Obadiah 1:3"]]
+],
+JON:[
+['God tells Jonah to go to Nineveh, but Jonah runs away and is swallowed by a big fish.','Jonah was fast asleep in the ship during the storm.','Why do we sometimes run from what God wants?',["Jonah 1:5"]],
+['Jonah prays from inside the fish, and God saves him.','Jonah said seaweed was wrapped around his head.','Where can you pray? Is there anywhere God can’t hear?',["Jonah 2:5"]],
+['Jonah goes to Nineveh, and the people turn from their evil.','The king ordered that even the animals be covered with sackcloth.','Who might surprise you by turning to God?',["Jonah 3:8"]],
+['Jonah is angry that God forgave Nineveh, and God teaches him about mercy.','God made a plant grow to give Jonah shade.','When is it hard to be glad that someone was forgiven?',["Jonah 4:6"]]
+],
+MIC:[
+['God warns Samaria and Jerusalem because of their sin.','Micah said he would howl like the jackals because he was so sad.','What makes you sad about the world?',["Micah 1:8"]],
+['God warns people who take what belongs to others.','Some people lay in bed planning evil and did it in the morning.','What do you think about before you go to sleep?',["Micah 2:1"]],
+['God warns unfair leaders and false prophets.','Micah said he was full of power by God’s Spirit.','What makes a leader fair?',["Micah 3:8"]],
+['Micah describes a day when nations will live in peace with God.','Everyone will sit under their own vine and fig tree without fear.','What would it feel like to never be afraid?',["Micah 4:4"]],
+['A ruler from Bethlehem will take care of God’s people.','This ruler will be great to the ends of the earth.','How is Jesus a good shepherd to us?',["Micah 5:4"]],
+['God tells His people what He wants from them.','God wants people to act justly, love mercy, and walk humbly with Him.','Which one is hardest for you: being fair, being kind, or being humble?',["Micah 6:8"]],
+['Micah trusts God even when everyone around him does wrong.','God will throw all our sins into the depths of the sea.','How does it feel to know God removes our sins?',["Micah 7:19"]]
+],
+NAM:[
+['God is powerful and patient, but He will judge Nineveh.','God is good, a strong place in the day of trouble.','How can God be both strong and good?',["Nahum 1:7"]],
+['Nahum describes Nineveh being attacked.','The chariots raced like lightning.','How does it help to know that God stops cruel people?',["Nahum 2:4"]],
+['Nahum says why Nineveh will be destroyed. This chapter is violent, so a parent should read it first.','Nineveh’s guards were compared to locusts that fly away when the sun rises.','Why does being cruel lead to trouble?',["Nahum 3:17"]]
+],
+HAB:[
+['Habakkuk asks God why He lets evil go on, and God says Babylon is coming.','God said He was doing something people wouldn’t believe even if they were told.','What would you ask God about something unfair?',["Habakkuk 1:5"]],
+['God tells Habakkuk to wait, and He warns proud and cruel people.','The earth will be filled with the knowledge of God’s glory as water covers the sea.','What are you waiting on God for?',["Habakkuk 2:14"]],
+['Habakkuk prays and says he will be joyful in God even if everything goes wrong.','Habakkuk said God makes his feet like deer’s feet.','How can we have joy when things go wrong?',["Habakkuk 3:19"]]
+],
+ZEP:[
+['God warns Judah that a day of judgment is coming.','God said He would search Jerusalem with lamps.','If God looked in our house with a lamp, what would He find?',["Zephaniah 1:12"]],
+['God tells people to seek Him and be humble, and He warns nearby nations.','Zephaniah told the humble people to seek righteousness.','How can we be humble this week?',["Zephaniah 2:3"]],
+['God warns Jerusalem but promises to save His people and sing over them.','God will rejoice over His people with singing.','What song do you think God sings over you?',["Zephaniah 3:17"]]
+],
+HAG:[
+['God tells the people to stop putting off building His house.','God said it was like putting money into a bag with holes.','What have you put off that you know you should do?',["Haggai 1:6"]],
+['God encourages the builders and promises to bless them.','God told the leaders and people to be strong three times in one verse.','What work do you need courage to keep doing?',["Haggai 2:4"]]
+],
+ZEC:[
+['God asks His people to come back to Him, and Zechariah sees visions of horses.','Zechariah saw a man riding a red horse among myrtle trees.','God said, “Return to me, and I will return to you.” How do we return to God?',["Zechariah 1:8"]],
+['God says He will protect Jerusalem.','God said whoever touches His people touches the apple of His eye.','How does it feel to be that special to God?',["Zechariah 2:8"]],
+['God takes away a priest’s dirty clothes and gives him clean ones.','A clean turban was put on the head of Joshua the high priest.','How does God make us clean?',["Zechariah 3:5"]],
+['Zechariah sees a gold lampstand and two olive trees.','God said work gets done by His Spirit, not by might or power.','What do you need God’s Spirit to help you do?',["Zechariah 4:6"]],
+['Zechariah sees a flying scroll and a woman in a basket.','The flying scroll was twenty cubits long.','Why is it good that God removes evil?',["Zechariah 5:2"]],
+['Zechariah sees four chariots, and a crown is made for the high priest.','The chariots were pulled by red, black, white, and spotted horses.','Who is our King and our Priest?',["Zechariah 6:2–3"]],
+['God tells people that being fair and kind matters more than fasting.','God told them not to mistreat widows, orphans, foreigners, or the poor.','Who can we show kindness to this week?',["Zechariah 7:10"]],
+['God promises that Jerusalem will be full of joy again.','Old people will sit in the streets, and children will play there.','What does a happy neighborhood look like?',["Zechariah 8:4–5"]],
+['God promises a King who will come riding on a donkey.','The King will speak peace to the nations.','How is Jesus different from other kings?',["Zechariah 9:10"]],
+['God promises to care for His people like a flock.','God said He will whistle for His people and gather them.','How does God call us to Himself?',["Zechariah 10:8"]],
+['Zechariah acts like a shepherd as a sign to the people.','The shepherd was paid thirty pieces of silver.','What makes someone a good shepherd?',["Zechariah 11:12"]],
+['God promises to protect Jerusalem, and the people will be sad for the one they pierced.','John quoted this chapter when he told how Jesus was pierced.','How do you feel when you think about Jesus on the cross?',["Zechariah 12:10; John 19:37"]],
+['God opens a fountain to wash away sin.','Jesus quoted this chapter the night He was arrested.','What does it mean to be washed clean?',["Zechariah 13:7; Matthew 26:31"]],
+['Zechariah tells of a day when God will be King over all the earth. Parts of this chapter are violent, so a parent should read it first.','Even the bells on the horses will say “Holy to the LORD.”','What everyday thing could you use for God?',["Zechariah 14:20"]]
+],
+MAL:[
+['God says He loves His people, but they bring Him poor offerings.','People brought blind and lame animals to offer to God.','How can we give God our best and not our leftovers?',["Malachi 1:8"]],
+['God warns priests who don’t teach well and people who break their promises.','God said a priest’s lips should keep knowledge.','Why is it important for teachers to tell the truth?',["Malachi 2:7"]],
+['God promises a messenger and tells people to trust Him with their giving.','God said, “I, the LORD, do not change.”','How does it help to know God never changes?',["Malachi 3:6"]],
+['God promises a day when wrong will end and those who respect Him will be joyful.','People who respect God will leap like calves let out of the stall.','What would make you jump for joy like that?',["Malachi 4:2"]]
 ],
 MAT:[
 ['Matthew traces Jesus’ family line from Abraham through David. An angel tells Joseph to take Mary as his wife, and Jesus is born.','Matthew’s family list includes four women besides Mary: Tamar, Rahab, Ruth, and the wife of Uriah.','Joseph obeyed God even when it was hard to understand. When is it hard for you to obey?',["Matthew 1:3, 5–6, 16"]],
@@ -1672,7 +2020,6 @@ function openReader(code,ch){
   if(!BMAP[code]||!ch)return;
   const my={code,ch,st:'load'},id=code+ch+(esvKey()?'E':S.ver);
   const show=()=>{if(U.opening!==my)return;U.opening=null;U.reader=my;render();toTop();};
-  lsSet('abide_last',JSON.stringify({ref:BMAP[code].name+' '+ch,d:today()}));
   U.opening=my;
   if(TXT[id]){Object.assign(my,{st:'ok'},TXT[id]);show();return;}
   setTimeout(show,1200);
@@ -1697,7 +2044,8 @@ function vReader(){
   const firstToday=rd&&S.read[r.code]['c'+r.ch]===today();
   const nextBtn=nx?'<button class="btn primary" data-a="read" data-p="'+r.code+'.'+nx+'">Next: '+b.name+' '+nx+'</button>':'';
   const done=!rd?'<div class="actions"><button class="btn primary" data-a="rmark">Mark '+ref+' read</button></div>':
-    '<div class="actions">'+(firstToday||reToday(r.code,r.ch)?'<div class="btn gilt">Read today ✓</div>':'<button class="btn ghost" data-a="rre">Log a re-read</button>')+nextBtn+'</div>';
+    '<div class="actions">'+(firstToday||reToday(r.code,r.ch)?'<div class="btn gilt">Read today ✓</div>':'<button class="btn ghost" data-a="rre">Log a re-read</button>')+nextBtn+'</div>'+
+    '<p class="note">First read '+fmtDate(S.read[r.code]['c'+r.ch])+(reCount(r.code,r.ch)?', plus '+reCount(r.code,r.ch)+(reCount(r.code,r.ch)===1?' re-read':' re-reads'):'')+'. <button class="link" style="margin:0 0 0 4px" data-a="runread">Mark unread</button></p>';
   return '<div class="rtop"><button class="back" data-a="rclose">‹ Done</button>'+tm+'</div>'+
     '<h2 class="title">'+ref+'</h2>'+(r.src?'<div class="ctx">'+esc(r.src)+(r.st==='ok'&&!esvKey()&&!U.esvAsk?' <button class="link" style="margin:0 0 0 6px" data-a="esvask">Read in the ESV</button>':'')+'</div>':'')+
     (U.esvAsk&&!esvKey()?'<div class="confirm"><strong>Turn on ESV text</strong><p class="note">Paste the free key from <a href="https://api.esv.org" target="_blank" rel="noopener">api.esv.org</a>. You only do this once on each phone.</p><input class="t" id="esvk" aria-label="ESV key" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="actions"><button class="btn ghost" data-a="esvask">Cancel</button><button class="btn primary" data-a="esvsave">Save</button></div></div>':'')+
@@ -1793,11 +2141,11 @@ function vToday(){
     (s?s+(s===1?' week':' weeks in a row')+' at 3 or more. Longest: '+lg+'.':'Read 3 days this week to start a streak.');
 
   const rt=readToday();
-  const todayEntry=entries().find(e=>e.date===today());
-  const suggestRef=rt.length?todayRef():(nx?b.name+' '+nx:'');
+  const todayEntry=entries().find(e=>e.date===today()&&(r=>r===topRef().toLowerCase()||r.startsWith(topRef().toLowerCase()+':'))(String(e.ref||'').trim().toLowerCase()));
+  const suggestRef=topRef();
   const journalBtn=todayEntry
     ?'<button class="btn gilt" data-a="open" data-p="'+todayEntry.id+'">Open today’s entry</button>'
-    :'<button class="btn gilt" data-a="newEntry" data-p="'+esc(suggestRef)+'">Write a SOAP entry'+(rt.length?' on '+esc(suggestRef):'')+'</button>';
+    :'<button class="btn gilt" data-a="newEntry" data-p="'+esc(suggestRef)+'">Write a SOAP entry on '+esc(suggestRef)+'</button>';
 
   const daysLeft=7-((new Date().getDay()+6)%7);
   const with_=nx?' with '+b.name+' '+nx:'';
@@ -1845,18 +2193,15 @@ function vBook(){
   let grid='';
   for(let i=1;i<=b.n;i++){
     const on=isRead(b.code,i);
-    grid+='<button class="ch'+(on?' on':'')+(i===nx?' next':'')+(on&&i===U.chSel?' sel':'')+'" data-a="ch" data-p="'+i+'" aria-label="Chapter '+i+(on?', read':'')+'">'+i+'</button>';
+    grid+='<button class="ch'+(on?' on':'')+(i===nx?' next':'')+'" data-a="ch" data-p="'+i+'" aria-label="Chapter '+i+(on?', read':'')+'">'+i+'</button>';
   }
-  const cur=S.cur===b.code,sel=(U.chSel&&isRead(b.code,U.chSel))?U.chSel:null,rc=sel?reCount(b.code,sel):0;
+  const cur=S.cur===b.code;
   return '<button class="back" data-a="back">‹ All books</button>'+
     '<h2 class="title">'+b.name+'</h2><div class="ctx">'+cnt+' of '+b.n+' chapters read</div>'+
     '<div class="bar"><i style="width:'+(cnt/b.n*100)+'%"></i></div>'+
     vIntro(b.code)+'<div class="actions">'+(cur?'<div class="btn gilt">Your current book</div>':'<button class="btn primary" data-a="setCur" data-p="'+b.code+'">Make this my current book</button>')+
       (nx?'<button class="btn ghost" data-a="read" data-p="'+b.code+'.'+nx+'">Read chapter '+nx+'</button>':'')+'</div>'+
-    '<p class="note" style="margin-top:18px">Tap a chapter to mark it read. Tap a read chapter to read it again or undo it.</p>'+
-    (sel?'<div class="confirm"><strong>'+b.name+' '+sel+'</strong><p class="note">First read '+fmtDate(S.read[b.code]['c'+sel])+(rc?', plus '+rc+(rc===1?' re-read':' re-reads'):'')+'.</p>'+
-      '<div class="actions"><button class="btn ghost" data-a="read" data-p="'+b.code+'.'+sel+'">Read it again</button><button class="btn primary" data-a="chre">Log a re-read</button></div>'+
-      '<div class="actions"><button class="btn ghost" data-a="chun">Mark unread</button><button class="btn ghost" data-a="chx">Close</button></div></div>':'')+
+    '<p class="note" style="margin-top:18px">Tap a chapter to read it. Mark it read at the bottom of the chapter.</p>'+
     '<div class="grid">'+grid+'</div>';
 }
 
@@ -1947,14 +2292,12 @@ document.addEventListener('click',e=>{
   else if(a==='test'){U.test=p;render();}
   else if(a==='book'){U.book=p;U.chSel=null;render();toTop();}
   else if(a==='back'){U.book=null;render();toTop();}
-  else if(a==='ch'){const n=+p;if(isRead(U.book,n)){U.chSel=U.chSel===n?null:n;render();}else{U.chSel=null;commit(()=>setRead(U.book,n,true),BMAP[U.book].name+' '+n+' marked read');}}
-  else if(a==='chre'){const n=U.chSel;U.chSel=null;if(n)commit(()=>logReread(U.book,n),BMAP[U.book].name+' '+n+' re-read logged');}
-  else if(a==='chun'){const n=U.chSel;U.chSel=null;if(n)commit(()=>setRead(U.book,n,false),BMAP[U.book].name+' '+n+' marked unread');}
-  else if(a==='chx'){U.chSel=null;render();}
+  else if(a==='ch')openReader(U.book,+p);
+  else if(a==='runread'){const r=U.reader;commit(()=>setRead(r.code,r.ch,false),BMAP[r.code].name+' '+r.ch+' marked unread');}
   else if(a==='again'){U.again=true;render();}
   else if(a==='againno'){U.again=false;render();}
   else if(a==='againyes'){U.again=false;commit(st=>{const sp=readSpan();st.passes['p'+Date.now()]={start:sp.start,end:sp.end,chapters:totalRead()};st.read={};st.cur='GEN';},'New read-through started');toTop();}
-  else if(a==='newEntry'){U.draft={id:null,date:today(),ref:p||todayRef(),s:'',o:'',a:'',p:''};U.tab='journal';U.open=null;U.reader=null;render();toTop();}
+  else if(a==='newEntry'){U.draft={id:null,date:today(),ref:p||topRef(),s:'',o:'',a:'',p:''};U.tab='journal';U.open=null;U.reader=null;render();toTop();}
   else if(a==='editEntry'){U.draft=Object.assign({s:'',o:'',a:'',p:'',ref:''},S.journal[p],{id:p});U.del=false;render();toTop();}
   else if(a==='cancelDraft'){U.draft=null;render();toTop();}
   else if(a==='saveDraft'){
