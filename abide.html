@@ -160,7 +160,7 @@ body.playing .toast{bottom:calc(196px + env(safe-area-inset-bottom,0px))}
 .seg button{flex:1;padding:8px;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted);text-align:center}
 .seg button.on{background:var(--wine);color:var(--on-wine)}
 .ver{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted);padding:10px 2px;border-bottom:1px solid var(--line)}
-.ver select{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:15px;color:var(--ink)}
+.ver select{max-width:70%;text-overflow:ellipsis;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:15px;color:var(--ink)}
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 2px;border-bottom:1px solid var(--line)}
 .row .nm{font-family:var(--serif);font-size:20px;flex:1;display:flex;align-items:center;gap:8px}
 .row .ct{font-size:13px;color:var(--muted);min-width:48px;text-align:right}
@@ -232,7 +232,14 @@ const BOOKS=[
 const BMAP={};
 BOOKS.forEach((b,i)=>{BMAP[b[0]]={code:b[0],name:b[1],n:b[2],i,nt:i>=39};});
 const TOTAL=1189;
-const VERS={ESV:59,NIV:111,NLT:116,NKJV:114,CSB:1713,KJV:1};
+const VERS={ESV:59,BSB:3034,KJV:1,WEB:206,ASV:12,NIV:111,NLT:116,NKJV:114,CSB:1713};
+// Free texts that load inside Abide. ESV uses its own key. The rest are under copyright and open in YouVersion.
+const FREE={BSB:['bsb','Berean Standard Bible'],KJV:['kjv','King James Version'],WEB:['web','World English Bible'],ASV:['asv','American Standard Version']};
+function readsIn(v){return v==='ESV'||!!FREE[v];}
+function verSel(){
+  const o=v=>'<option value="'+v+'"'+(v===S.ver?' selected':'')+'>'+v+(FREE[v]?', '+FREE[v][1]:v==='ESV'?', English Standard Version':'')+'</option>',k=Object.keys(VERS);
+  return '<label class="ver">Translation<select data-a="ver"><optgroup label="Reads in Abide">'+k.filter(readsIn).map(o).join('')+'</optgroup><optgroup label="Opens in YouVersion">'+k.filter(v=>!readsIn(v)).map(o).join('')+'</optgroup></select></label>';
+}
 const GOAL=3,GOAL_DAYS=[1,3,5],TMINS=[15,30,45,60];
 const SOAP=[
   ['s','Scripture','Write out the verse that stood out to you.'],
@@ -536,12 +543,12 @@ function lookup(force){
   const ref=d.ref.trim();
   if(!/\d+\s*:\s*\d+/.test(ref))return;
   if(!force&&d.text.trim()&&!d.auto)return;
-  const key=esvKey();
+  const free=FREE[S.ver]?S.ver:'WEB',key=FREE[S.ver]?'':esvKey();
   d.status='Looking up '+ref+'…';render();
   const req=key?
     fetch('https://api.esv.org/v3/passage/text/?q='+encodeURIComponent(ref)+'&include-passage-references=false&include-verse-numbers=false&include-first-verse-numbers=false&include-footnotes=false&include-headings=false&include-short-copyright=false',{headers:{Authorization:'Token '+key}})
       .then(r=>r.ok?r.json():Promise.reject()).then(j=>({text:(j.passages||[])[0]||'',reference:j.canonical}))
-    :fetch('https://bible-api.com/'+encodeURIComponent(ref)+'?translation='+(S.ver==='KJV'?'kjv':'web')).then(r=>r.ok?r.json():Promise.reject());
+    :fetch('https://bible-api.com/'+encodeURIComponent(ref)+'?translation='+FREE[free][0]).then(r=>r.ok?r.json():Promise.reject());
   req
     .then(j=>{
       if(!U.vdraft||U.vdraft.ref.trim()!==ref)return;
@@ -549,7 +556,7 @@ function lookup(force){
       if(!txt)throw 0;
       U.vdraft.text=txt;U.vdraft.auto=true;U.vdraft.src=key?'ESV':'';
       if(j.reference)U.vdraft.ref=j.reference;
-      U.vdraft.status=(key?'Filled in from the ESV.':'Filled in from the '+(j.translation_name||'World English Bible')+'.')+' You can edit it.';
+      U.vdraft.status=(key?'Filled in from the ESV.':'Filled in from the '+FREE[free][1]+'.')+' You can edit it.';
       if(!editing())render();
     })
     .catch(()=>{if(U.vdraft){U.vdraft.status='Couldn’t find that verse. Check the reference, or type it in.';if(!editing())render();}});
@@ -677,10 +684,10 @@ GEN:[
 ['Abram and Lot have too many animals to stay together. Abram lets Lot choose first, and God promises Abram the land.','God told Abram his family would be as many as the dust of the earth.','Abram let Lot pick first. When could you let someone else go first?',["Genesis 13:16"]],
 ['Lot is captured in a war, and Abram rescues him. Melchizedek, a king and priest, blesses Abram.','Abram took 318 trained men with him to rescue Lot.','Abram went to help his family. Who could use your help this week?',["Genesis 14:14"]],
 ['God promises Abram a son and more descendants than the stars. Abram believes God, and God makes a covenant with him.','God told Abram to look up and try to count the stars.','Abram believed God before he saw the answer. What are you waiting on God for?',["Genesis 15:5"]],
-['Sarai gives her servant Hagar to Abram. Hagar runs away, God finds her in the wilderness, and Ishmael is born.','Hagar called the Lord “a God of seeing” because He saw her.','God saw Hagar when she felt alone. How does it help to know God sees you?',["Genesis 16:13"]],
+['Sarai gives her servant Hagar to Abram. Hagar runs away, the angel of the LORD finds her in the wilderness, and Ishmael is born.','Hagar called the Lord “a God of seeing” because He saw her.','God saw Hagar when she felt alone. How does it help to know God sees you?',["Genesis 16:13"]],
 ['God changes Abram’s name to Abraham and Sarai’s to Sarah, gives circumcision as the sign of the covenant, and promises them a son named Isaac.','Abraham fell on his face and laughed at the idea of having a son at a hundred years old.','God’s promise sounded impossible. What seems too hard for you, but not for God?',["Genesis 17:17"]],
 ['Three visitors come to Abraham, and Sarah laughs when she hears she will have a son. Abraham asks God to spare Sodom if righteous people are there.','Abraham started by asking about fifty righteous people and ended at ten.','Abraham prayed for other people. Who can we pray for tonight?',["Genesis 18:24–32"]],
-['Two angels rescue Lot and his daughters before God destroys Sodom and Gomorrah for their great wickedness. The chapter ends with sin in Lot’s own family.','Lot’s wife looked back and became a pillar of salt.','Why is it important not to go back to things God has rescued us from?',["Genesis 19:26"]],
+['Two angels rescue Lot and his daughters before God destroys Sodom and Gomorrah for their great wickedness. The chapter ends with sin in Lot’s own family, so read it first before sharing it with kids.','Lot’s wife looked back and became a pillar of salt.','Why is it important not to go back to things God has rescued us from?',["Genesis 19:26"]],
 ['Abraham again says Sarah is his sister, and King Abimelech takes her. God warns Abimelech in a dream, and he gives Sarah back.','Abimelech gave Abraham a thousand pieces of silver.','Abraham told a half-truth because he was afraid. Why is it better to tell the whole truth?',["Genesis 20:16"]],
 ['Isaac is born, just as God promised. Hagar and Ishmael are sent away, and God saves them in the wilderness.','Abraham was a hundred years old when Isaac was born.','God kept His promise to Sarah. What promise of God do you love?',["Genesis 21:5"]],
 ['God tests Abraham by asking him to offer Isaac. At the last moment God stops him and provides a ram instead.','Abraham named the place “The LORD will provide.”','God provided what was needed. How has God provided for us?',["Genesis 22:14"]],
@@ -698,7 +705,7 @@ GEN:[
 ['Shechem violates Jacob’s daughter Dinah, and her brothers Simeon and Levi take violent revenge on the whole city. This chapter is hard, so read it first before sharing it with kids.','Jacob told Simeon and Levi they had brought trouble on him.','Two wrongs don’t make a right. What should we do when someone does something very wrong?',["Genesis 34:30"]],
 ['God sends Jacob back to Bethel. Rachel dies when Benjamin is born, and Isaac dies too.','Rachel was buried on the way to Bethlehem, and Jacob set up a pillar there.','Jacob went back to where God had met him. Where do you feel close to God?',["Genesis 35:19–20"]],
 ['A record of Esau’s family, who became the people of Edom.','Esau moved away because he and Jacob had too many animals to live in the same land.','God kept track of Esau’s family too. What does that tell you about God?',["Genesis 36:6–7"]],
-['Joseph’s father gives him a special robe, and Joseph dreams his family will bow to him. His jealous brothers sell him as a slave to Egypt.','Joseph’s brothers sold him for twenty shekels of silver.','Joseph’s brothers let jealousy grow. How can we stop jealousy early?',["Genesis 37:28"]],
+['Joseph’s father gives him a special robe, and Joseph dreams his family will bow to him. His jealous brothers sell him, and he is taken to Egypt as a slave.','Joseph’s brothers sold him for twenty shekels of silver.','Joseph’s brothers let jealousy grow. How can we stop jealousy early?',["Genesis 37:28"]],
 ['Judah fails to keep his word to his daughter-in-law Tamar, and she exposes his sin. This chapter is for grown-ups, so read it first before sharing it with kids.','Tamar and her son Perez are both named in Jesus’ family line.','Judah admitted he was wrong. Why is that hard to do?',["Genesis 38:29; Matthew 1:3"]],
 ['Joseph serves Potiphar well, runs from temptation, and is thrown into prison because of a lie. The LORD is with him the whole time.','The prison keeper put Joseph in charge of the other prisoners.','Joseph ran from doing wrong. What can you do when you’re tempted?',["Genesis 39:22"]],
 ['In prison, Joseph explains the dreams of Pharaoh’s cupbearer and baker, and both come true.','The cupbearer forgot about Joseph.','Joseph helped others while he was having a hard time. How could you do that?',["Genesis 40:23"]],
@@ -706,16 +713,16 @@ GEN:[
 ['Joseph’s brothers come to Egypt to buy grain and don’t recognize him. He tests them and keeps Simeon until they bring Benjamin.','The brothers bowed down to Joseph, just as his dreams had said.','The brothers felt guilty years later. Why is it better to make things right quickly?',["Genesis 42:6, 9"]],
 ['The brothers return with Benjamin and eat at Joseph’s house. Joseph is so moved he has to leave the room to cry.','Benjamin got five times as much food as his brothers.','Joseph loved his brother very much. How can you show love to your family?',["Genesis 43:34"]],
 ['Joseph has his silver cup hidden in Benjamin’s sack. Judah begs to be a slave in Benjamin’s place.','Judah was the brother who had once suggested selling Joseph.','Judah changed. How can God change people?',["Genesis 44:33; 37:26–27"]],
-['Joseph tells his brothers who he is, forgives them, and says God sent him ahead to save lives. He invites the whole family to Egypt.','Joseph gave Benjamin three hundred pieces of silver and five sets of clothes.','Joseph saw God’s plan in his hard times. How might God use something hard for good?',["Genesis 45:22"]],
+['Joseph tells his brothers who he is, cries with them, and says God sent him ahead to save lives. He invites the whole family to Egypt.','Joseph gave Benjamin three hundred pieces of silver and five sets of clothes.','Joseph saw God’s plan in his hard times. How might God use something hard for good?',["Genesis 45:22"]],
 ['Jacob travels to Egypt with his whole family and is reunited with Joseph.','Jacob’s family in Egypt numbered seventy people.','Jacob and Joseph hugged and cried. Who do you miss and want to see again?',["Genesis 46:27"]],
 ['Jacob’s family settles in Goshen, Jacob blesses Pharaoh, and Joseph manages Egypt’s food through the famine.','Jacob told Pharaoh he was 130 years old.','Joseph planned ahead to help others. How can we plan ahead to help someone?',["Genesis 47:9"]],
 ['Jacob blesses Joseph’s sons, Ephraim and Manasseh, and gives the greater blessing to the younger one.','Jacob crossed his hands so his right hand was on Ephraim, the younger boy.','Jacob blessed his grandsons. What kind words could you say to someone in our family?',["Genesis 48:14"]],
-['Jacob speaks a last blessing over each of his twelve sons and then dies.','Jacob called Judah a lion’s cub and said the scepter would not depart from him.','Jacob had something to say to each son. What do you hope to be known for?',["Genesis 49:9–10"]],
+['Jacob speaks last words over each of his twelve sons, with blessings and some hard truths, and then dies.','Jacob called Judah a lion’s cub and said the scepter would not depart from him.','Jacob had something to say to each son. What do you hope to be known for?',["Genesis 49:9–10"]],
 ['Joseph buries his father in Canaan and tells his fearful brothers that God meant their evil for good. Joseph dies in Egypt.','Joseph lived to be 110 years old.','Joseph said God meant it for good. When have you seen God bring good from something bad?',["Genesis 50:26"]]
 ],
 EXO:[
 ['Jacob’s family grows large in Egypt. A new king makes them slaves and orders the baby boys killed, but the midwives fear God and let them live.','The two midwives were named Shiphrah and Puah.','The midwives did what was right even when it was risky. When is that hard?',["Exodus 1:15"]],
-['Moses is born and hidden in a basket on the river, and Pharaoh’s daughter raises him. Grown up, he kills an Egyptian and runs to Midian.','Moses’ own mother was paid to nurse him.','God heard His people crying. How does it help to know God hears you?',["Exodus 2:8–9"]],
+['Moses is born and hidden in a basket by the river, and Pharaoh’s daughter raises him. Grown up, he kills an Egyptian and runs to Midian.','Moses’ own mother was paid to nurse him.','God heard His people crying. How does it help to know God hears you?',["Exodus 2:8–9"]],
 ['God speaks to Moses from a burning bush and sends him to bring Israel out of Egypt.','God told Moses to take off his sandals because he was on holy ground.','Moses asked, “Who am I?” What would you have said to God?',["Exodus 3:5"]],
 ['Moses makes excuses, and God gives him signs and sends his brother Aaron to help him speak.','Moses’ staff turned into a snake, and he ran from it.','God gave Moses a helper. Who helps you do hard things?',["Exodus 4:3"]],
 ['Pharaoh refuses to let Israel go and makes their work even harder.','The Israelites had to find their own straw but still make the same number of bricks.','Obeying God made things harder at first. How can we keep trusting Him?',["Exodus 5:18"]],
@@ -781,7 +788,7 @@ LEV:[
 ['God lists the special feasts for Israel, including Passover, Weeks, and Booths.','During the Feast of Booths, the people lived in shelters for seven days.','What special days help our family remember God?',["Leviticus 23:42"]],
 ['Directions for the lamps and holy bread, and a man is punished for cursing God’s name.','Twelve loaves of bread were set out in two piles.','How can we use God’s name with respect?',["Leviticus 24:5–6"]],
 ['God tells Israel to let the land rest every seventh year and to celebrate a year of Jubilee.','In the Jubilee, held every fiftieth year, people could go back to their family’s land.','God wants people and land to rest. How does our family rest?',["Leviticus 25:10"]],
-['God promises blessings for obeying and warns what will happen if Israel turns away.','God promised that if Israel confessed, He would remember His covenant.','Even when we fail, God listens. What do you need to tell Him?',["Leviticus 26:40–42"]],
+['God promises blessings for obeying and warns what will happen if Israel turns away. Some warnings are disturbing, so a parent should read it first.','God promised that if Israel confessed, He would remember His covenant.','Even when we fail, God listens. What do you need to tell Him?',["Leviticus 26:40–42"]],
 ['God gives directions about vows and gifts promised to Him.','A tenth of the land’s crops belonged to the LORD.','Why is it important to do what we say we’ll do?',["Leviticus 27:30"]]
 ],
 NUM:[
@@ -800,14 +807,14 @@ NUM:[
 ['Twelve spies explore Canaan. Ten are afraid of the people there, but Caleb says they can take it.','The spies carried back one cluster of grapes on a pole between two men.','The spies saw giants. What feels like a giant to you?',["Numbers 13:23"]],
 ['The people refuse to go into the land, so God says they will wander for forty years.','Only Caleb and Joshua, from that group of adults, would enter the land.','Caleb trusted God when others were afraid. How can you do that?',["Numbers 14:29–30"]],
 ['God gives more laws about offerings and tells the people to wear tassels as a reminder.','The tassels had a blue cord.','What helps you remember to follow God?',["Numbers 15:38–39"]],
-['Korah and others rebel against Moses and Aaron, and the ground swallows them.','Aaron stood between the dead and the living, and the plague stopped.','Korah was jealous. How can jealousy cause trouble?',["Numbers 16:48"]],
+['Korah and others rebel against Moses and Aaron. The ground swallows some of them, and fire kills others.','Aaron stood between the dead and the living, and the plague stopped.','Korah was jealous. How can jealousy cause trouble?',["Numbers 16:48"]],
 ['Aaron’s staff sprouts, showing that God chose him to be priest.','Aaron’s staff budded, blossomed, and grew ripe almonds overnight.','God settled the argument. How can we trust God when people disagree?',["Numbers 17:8"]],
 ['God explains the duties of priests and Levites and how they will be supported.','The priests received no land because God said He was their share.','How can we thank people who serve at our church?',["Numbers 18:20"]],
 ['God gives directions for making water to purify the unclean.','The ashes came from a red cow that had never worn a yoke.','God gave a way to be made clean. How does Jesus make us clean?',["Numbers 19:2"]],
 ['Moses strikes a rock instead of speaking to it, and God says he will not enter the land. Miriam and Aaron die.','Even though Moses disobeyed, plenty of water came out.','Moses acted out of anger. What can you do when you’re frustrated?',["Numbers 20:11"]],
 ['The people complain and are bitten by snakes. Those who look at a bronze snake live.','Jesus compared Himself being lifted up to the bronze snake.','What does it mean to look to Jesus?',["Numbers 21:9; John 3:14"]],
 ['The king of Moab hires Balaam to curse Israel, and an angel blocks his way.','God made Balaam’s donkey talk.','Balaam’s donkey saw what he couldn’t. Who helps you see when you’re wrong?',["Numbers 22:28"]],
-['Balaam tries to speak against Israel, but God has him bless them instead.','Balaam said God doesn’t lie or change His mind like people do.','God keeps His word. Which promise of His can you count on?',["Numbers 23:19"]],
+['King Balak wants Israel cursed, but Balaam can only say what God tells him, and he blesses them.','Balaam said God doesn’t lie or change His mind like people do.','God keeps His word. Which promise of His can you count on?',["Numbers 23:19"]],
 ['Balaam blesses Israel again and speaks of a star that will come out of Jacob.','King Balak was so angry that he clapped his hands together.','God turned a curse into a blessing. When have you seen God turn something around?',["Numbers 24:10"]],
 ['Israel turns to sexual sin and idols at Peor, and a plague kills many people. A parent should read this one first.','24,000 people died in the plague.','Why does God want us to worship only Him?',["Numbers 25:9"]],
 ['A new generation of Israel is counted before entering the land.','The new total was 601,730 men.','God was faithful to a new generation. What do you want to pass on to others?',["Numbers 26:51"]],
@@ -837,7 +844,7 @@ DEU:[
 ['Israel must worship only where God chooses and tear down idols.','Moses told them to rejoice together with their families in worship.','What makes worship joyful for you?',["Deuteronomy 12:7"]],
 ['Moses warns not to follow anyone who leads them to other gods.','This was true even if a prophet’s sign came true.','How can we tell if someone is teaching the truth about God?',["Deuteronomy 13:1–3"]],
 ['Moses repeats which foods are clean and tells the people to give a tenth.','Every three years the tenth was shared with Levites, foreigners, orphans, and widows.','How can we share what we have with someone in need?',["Deuteronomy 14:28–29"]],
-['Every seventh year, debts are forgiven and servants go free.','A freed servant was not to be sent away empty-handed.','Has anyone ever forgiven you something you owed?',["Deuteronomy 15:13"]],
+['Every seventh year, debts are canceled. Hebrew servants go free after six years.','A freed servant was not to be sent away empty-handed.','Has anyone ever forgiven you something you owed?',["Deuteronomy 15:13"]],
 ['Moses repeats the three yearly feasts and tells the people to choose fair judges.','No one was to come to the feasts empty-handed.','Why is it important for leaders to be fair?',["Deuteronomy 16:16"]],
 ['Moses gives rules for judges and for a future king.','The king had to write his own copy of God’s law and read it all his life.','The king read God’s word every day. How can we do that too?',["Deuteronomy 17:18–19"]],
 ['God warns against magic and promises to send a prophet like Moses.','Peter said this promise was about Jesus.','Moses told people to listen to that prophet. How do we listen to Jesus?',["Deuteronomy 18:15; Acts 3:22–26"]],
@@ -850,7 +857,7 @@ DEU:[
 ['Laws about fairness in court, family, and business.','An ox was not to be muzzled while it was treading grain.','God wants honest weights and measures. How can we be honest in small things?',["Deuteronomy 25:4"]],
 ['The people bring the first of their crops and thank God for bringing them out of Egypt.','They carried their first crops in a basket.','What “first” could you give to God?',["Deuteronomy 26:2"]],
 ['Moses tells the people to write the law on stones and to speak blessings and curses on two mountains.','The people were to answer “Amen” to each curse.','“Amen” shows we agree. What truth about God can you say amen to?',["Deuteronomy 27:15"]],
-['Moses describes blessings for obeying and terrible curses for turning from God.','The blessings cover the city, the field, coming in, and going out.','How does obeying God protect us?',["Deuteronomy 28:3, 6"]],
+['Moses describes blessings for obeying and terrible curses for turning from God. Some curses are disturbing, so a parent should read it first.','The blessings cover the city, the field, coming in, and going out.','How does obeying God protect us?',["Deuteronomy 28:3, 6"]],
 ['Moses renews the covenant with everyone, from leaders to children.','Moses said the secret things belong to God.','What’s something about God you don’t understand yet?',["Deuteronomy 29:29"]],
 ['Moses promises God will bring His people back if they return to Him, and tells them to choose life.','Moses said God’s command is not too hard or too far away.','What does it look like to choose God today?',["Deuteronomy 30:11"]],
 ['Moses tells Israel to be strong and names Joshua as the next leader.','Moses was 120 years old.','Moses said God will not leave you. When do you need to remember that?',["Deuteronomy 31:2"]],
@@ -944,7 +951,7 @@ RUT:[
 ['Saul breaks God’s law by visiting a medium before battle.','Saul wore different clothes so no one would know him.','Saul was afraid and went to the wrong place for help. Where should we go?',["1 Samuel 28:8"]],
 ['The Philistine leaders don’t trust David and send him home.','The commanders remembered the song about David striking down ten thousands.','God kept David out of a bad situation. When has a “no” turned out to be good?',["1 Samuel 29:5"]],
 ['David rescues the families taken from Ziklag.','David made a rule that those who guarded the supplies got an equal share.','David strengthened himself in God. How do you do that?',["1 Samuel 30:24–25"]],
-['Saul and his sons die in battle.','Men from Jabesh-gilead walked all night to bring back Saul’s body.','The men of Jabesh remembered Saul’s kindness. What kindness do you remember?',["1 Samuel 31:12"]]
+['Saul and three of his sons die in battle.','Men from Jabesh-gilead walked all night to bring back Saul’s body.','The men of Jabesh remembered Saul’s kindness. What kindness do you remember?',["1 Samuel 31:12"]]
 ],
 '2SA':[
 ['David hears that Saul and Jonathan have died, and he sings a song of sadness.','David said Saul and Jonathan were swifter than eagles and stronger than lions.','David was sad even for Saul. How can we honor someone who has died?',["2 Samuel 1:23"]],
@@ -962,7 +969,7 @@ RUT:[
 ['David’s son Amnon does a terrible wrong to Tamar, and Absalom kills him. This chapter is not for children, so a parent should read it alone first.','Absalom ran away and stayed gone for three years.','What should we do when someone has been hurt?',["2 Samuel 13:38"]],
 ['Joab gets David to bring Absalom home.','Absalom cut his hair once a year, and it weighed two hundred shekels.','David and Absalom lived in the same city without speaking. How can we make peace?',["2 Samuel 14:26"]],
 ['Absalom turns people against David, and David flees Jerusalem.','David went up the Mount of Olives barefoot and crying.','How do you think David felt when his own son turned on him?',["2 Samuel 15:30"]],
-['Shimei curses David as he leaves, and Absalom takes over Jerusalem.','Shimei threw stones at David as he walked by.','David didn’t fight back. When is it wise to stay quiet?',["2 Samuel 16:6"]],
+['Shimei curses David as he leaves, and Absalom takes over Jerusalem. The end is about sexual sin, so a parent should read it first.','Shimei threw stones at David as he walked by.','David didn’t fight back. When is it wise to stay quiet?',["2 Samuel 16:6"]],
 ['God protects David by turning Absalom from good advice.','Two messengers hid in a well to keep from being caught.','Friends brought David food in the wilderness. How can we help someone who is struggling?',["2 Samuel 17:18–19"]],
 ['Absalom dies in battle, and David cries for him.','Absalom’s head got caught in an oak tree while he rode a mule.','David loved his son even after what he did. How is God’s love like that?',["2 Samuel 18:9"]],
 ['David returns to Jerusalem and forgives some who had wronged him.','Barzillai, who had helped David, was eighty years old.','David forgave Shimei. Why is forgiving hard?',["2 Samuel 19:32"]],
@@ -979,7 +986,7 @@ RUT:[
 ['Solomon’s kingdom is rich and at peace, and his wisdom is famous.','Solomon spoke 3,000 proverbs, and his songs numbered 1,005.','Where can we find wisdom today?',["1 Kings 4:32"]],
 ['Solomon gets ready to build the temple with help from King Hiram.','Seventy thousand workers carried loads, and eighty thousand cut stone.','It took many people to build the temple. How can we work together?',["1 Kings 5:15"]],
 ['Solomon builds the temple.','No hammer or iron tool was heard at the temple while it was being built.','Solomon built carefully for God. What can you do with care for Him?',["1 Kings 6:7"]],
-['Solomon builds his palace, and Hiram makes the bronze work for the temple.','A huge bronze basin rested on twelve bronze oxen.','Hiram was very skilled. What skill would you like to learn?',["1 Kings 7:23–25"]],
+['Solomon builds his palace, and a craftsman named Hiram makes the bronze work for the temple.','A huge bronze basin rested on twelve bronze oxen.','Hiram was very skilled. What skill would you like to learn?',["1 Kings 7:23–25"]],
 ['The ark is brought into the temple, and Solomon prays for the people.','There was nothing in the ark except the two stone tablets.','Solomon said even heaven can’t hold God. How big is God?',["1 Kings 8:9"]],
 ['God answers Solomon’s prayer and warns him to stay faithful.','Solomon’s ships brought back gold from Ophir.','God said He heard Solomon’s prayer. How do you know God hears you?',["1 Kings 9:28"]],
 ['The queen of Sheba visits Solomon and is amazed.','Solomon’s ivory throne had twelve lions on its steps.','The queen came a long way to learn. What would you travel far to learn?',["1 Kings 10:18–20"]],
@@ -987,7 +994,7 @@ RUT:[
 ['The kingdom splits in two when Rehoboam listens to bad advice.','Jeroboam made two golden calves for the northern kingdom.','Whose advice should we listen to?',["1 Kings 12:28"]],
 ['A prophet warns Jeroboam but then disobeys God himself.','The king’s hand dried up when he pointed at the prophet.','Why is it important to check what people say against what God says?',["1 Kings 13:4"]],
 ['God judges Jeroboam’s family, and Judah also turns away from Him.','The king of Egypt took the gold shields Solomon had made.','Jeroboam’s wife tried to trick God’s prophet. Why can’t we fool God?',["1 Kings 14:25–26"]],
-['Some kings of Judah follow God, but the kings of Israel do not.','King Asa removed Maacah from being queen mother because she made an idol.','Asa did what was right even in his own family. When is that hard?',["1 Kings 15:13"]],
+['King Asa of Judah follows God, but his father Abijam and the kings of Israel do not.','King Asa removed Maacah from being queen mother because she made an idol.','Asa did what was right even in his own family. When is that hard?',["1 Kings 15:13"]],
 ['One bad king follows another in Israel, and Ahab becomes king.','King Zimri ruled for only seven days.','What makes someone a good leader?',["1 Kings 16:15"]],
 ['Elijah tells Ahab there will be no rain, and God takes care of Elijah.','Ravens brought Elijah bread and meat every morning and evening.','The widow shared her last bit of food. How can we share?',["1 Kings 17:6"]],
 ['Elijah challenges the prophets of Baal, and God sends fire from heaven.','Elijah had water poured on the altar three times.','Elijah stood alone for God. When have you had to stand alone?',["1 Kings 18:33–34"]],
@@ -1002,7 +1009,7 @@ RUT:[
 ['Three kings go to war against Moab, and God gives them water. The ending is disturbing, so read it first.','Elisha asked for a musician before he gave God’s message.','How does music help you think about God?',["2 Kings 3:15"]],
 ['God helps people through Elisha: a widow, a family, and hungry prophets.','The widow’s oil kept flowing until she ran out of jars.','God used what the widow already had. What do you have that God could use?',["2 Kings 4:6"]],
 ['Naaman is healed of a skin disease when he washes in the Jordan River.','A young servant girl told Naaman’s wife about the prophet.','A young girl made a difference. How could you?',["2 Kings 5:2–3"]],
-['God protects Elisha, and an army is led away blind and then fed.','Elisha’s servant saw horses and chariots of fire all around.','Elisha fed his enemies. How can we show kindness to someone who isn’t kind?',["2 Kings 6:17"]],
+['God protects Elisha, and an army is led away blind and then fed. The end describes a terrible famine, so a parent should read it first.','Elisha’s servant saw horses and chariots of fire all around.','Elisha fed his enemies. How can we show kindness to someone who isn’t kind?',["2 Kings 6:17"]],
 ['Four men with leprosy find the enemy camp empty, and a hungry city is saved.','The enemy army ran because God made them hear the sound of chariots and horses.','The four men shared the good news. What good news can we share?',["2 Kings 7:6"]],
 ['A woman gets her land back, and new kings rule.','The woman had been gone for seven years because of a famine.','The king listened when she asked for help. Why is it good to listen?',["2 Kings 8:2–3"]],
 ['Jehu is made king and brings judgment on Ahab’s family. This chapter is violent, so read it first.','The watchman knew Jehu was coming because he drove so wildly.','God sees when people do wrong. How does that help when things seem unfair?',["2 Kings 9:20"]],
@@ -1011,7 +1018,7 @@ RUT:[
 ['King Joash repairs the temple.','The priest made a hole in a chest’s lid so people could drop in money.','The workers were trusted because they were honest. How can people trust you?',["2 Kings 12:9"]],
 ['Elisha gets sick and dies, and Israel still turns from God.','A dead man came back to life when his body touched Elisha’s bones.','God was still kind to Israel. Why do you think God is so patient?',["2 Kings 13:21"]],
 ['Amaziah becomes proud, and Judah is defeated.','Israel’s king told a story about a thistle and a cedar to warn him.','How can pride get us into trouble?',["2 Kings 14:9"]],
-['Many kings rule for a short time, and most do evil.','Azariah became king of Judah at sixteen and ruled for fifty-two years.','What do you hope people remember about you?',["2 Kings 15:2"]],
+['Many kings rule for a short time, and most do evil. One verse is very violent, so a parent should read it first.','Azariah became king of Judah at sixteen and ruled for fifty-two years.','What do you hope people remember about you?',["2 Kings 15:2"]],
 ['King Ahaz of Judah copies other nations and their false worship.','Ahaz had a copy made of an altar he saw in Damascus.','When is it tempting to copy others?',["2 Kings 16:10–11"]],
 ['Assyria captures Israel because the people kept turning from God.','The people Assyria moved into the land worshiped the LORD but served their own gods too.','Why can’t we follow God and other things in the same way?',["2 Kings 17:33"]],
 ['Hezekiah trusts God, and Assyria threatens Jerusalem.','Hezekiah broke the bronze snake Moses had made because people were burning incense to it.','Can something good become too important to us?',["2 Kings 18:4"]],
@@ -1096,7 +1103,7 @@ EZR:[
 ['King Cyrus of Persia lets God’s people go home to rebuild the temple.','Cyrus gave back 5,400 gold and silver items.','God moved a king’s heart. Who can we pray for in leadership?',["Ezra 1:11"]],
 ['A list of the people who returned to Jerusalem.','The whole group was 42,360 people, not counting servants and singers.','They left what they knew to follow God. When is change hard?',["Ezra 2:64–65"]],
 ['The people rebuild the altar and start on the temple.','People couldn’t tell the shouts of joy from the sound of crying.','Have you ever felt happy and sad at the same time?',["Ezra 3:13"]],
-['Enemies try to stop the work on the temple.','People were paid to work against the builders.','What do you do when someone tries to discourage you?',["Ezra 4:5"]],
+['Enemies get the king to stop the work on Jerusalem and the temple.','People were paid to work against the builders.','What do you do when someone tries to discourage you?',["Ezra 4:5"]],
 ['The people start building again, and leaders question them.','The prophets Haggai and Zechariah encouraged the builders.','Who could you encourage today?',["Ezra 5:1–2"]],
 ['King Darius lets the work go on, and the temple is finished.','The temple was finished in the sixth year of King Darius.','How does it feel to finish something hard?',["Ezra 6:15"]],
 ['Ezra comes to Jerusalem to teach God’s law.','Ezra’s trip from Babylon took about four months.','How can we learn God’s word better?',["Ezra 7:9"]],
@@ -1144,7 +1151,7 @@ JOB:[
 ['Job asks God why He made him only to suffer.','Job said God made him from clay.','How can we be honest with God when we don’t understand?',["Job 10:9"]],
 ['Zophar tells Job he deserves even worse.','Zophar said no one can find the limits of God.','How can we be gentle with someone who is suffering?',["Job 11:7"]],
 ['Job says God is wise and powerful over everything.','Job said the animals and birds could teach us that God made everything.','What can an animal teach you about God?',["Job 12:7–9"]],
-['Job says he will keep trusting God and wants to speak to Him.','Job told his friends that staying silent would be wise.','When is staying quiet the wisest thing to do?',["Job 13:5"]],
+['Job wants to speak to God Himself and defend his ways, even if it costs him his life.','Job told his friends that staying silent would be wise.','When is staying quiet the wisest thing to do?',["Job 13:5"]],
 ['Job thinks about death and hopes God will remember him.','Job said there is hope for a tree that is cut down, because it can grow again.','What gives you hope when things look finished?',["Job 14:7"]],
 ['Eliphaz speaks again and accuses Job of being proud.','Eliphaz asked Job if he was the first man ever born.','How can we listen before we accuse someone?',["Job 15:7"]],
 ['Job calls his friends poor comforters and says his witness is in heaven.','Job called his friends “miserable comforters.”','What does a good comforter do?',["Job 16:2"]],
@@ -1186,7 +1193,7 @@ PSA:[
 ['David is amazed that the God who made the heavens cares about people.','David called the moon and stars the work of God’s fingers.','What in the sky makes you think of God?',["Psalm 8:3"]],
 ['David thanks God for His justice and care for people who are hurting.','David called the LORD a safe place in times of trouble.','What can you thank God for with your whole heart?',["Psalm 9:9"]],
 ['The writer wonders why God seems far away while the wicked do harm, then trusts Him to help.','The writer called God the helper of the fatherless.','Is it okay to ask God hard questions?',["Psalm 10:14"]],
-['David’s friends tell him to run away, but he trusts God.','David said the LORD is in His holy temple and His throne is in heaven.','When you’re scared, where do you go for help?',["Psalm 11:4"]],
+['People tell David to run away, but he trusts God.','David said the LORD is in His holy temple and His throne is in heaven.','When you’re scared, where do you go for help?',["Psalm 11:4"]],
 ['David asks for help when it seems like everyone lies, and he trusts God’s words.','God’s words are compared to silver refined seven times.','Why does it matter that God always tells the truth?',["Psalm 12:6"]],
 ['David asks how long he must wait, and ends by singing.','David asked “How long?” four times in the first two verses.','What are you waiting for that you can pray about?',["Psalm 13:1–2"]],
 ['David says it is foolish to live as if there is no God.','Paul quoted this psalm to show that everyone needs God.','How can you tell that God is real?',["Psalm 14:1–3; Romans 3:10–12"]],
@@ -1333,7 +1340,7 @@ PRO:[
 ['Trust God with all your heart, and be kind to your neighbor.','Wisdom is called more precious than jewels.','What is hard to trust God with?',["Proverbs 3:15"]],
 ['A father tells his son to hold on to wisdom and stay on the right path.','The path of the righteous is like morning light that gets brighter and brighter.','What good advice has someone in our family given you?',["Proverbs 4:18"]],
 ['A father warns his son to be faithful in marriage. A parent should read this one first.','God sees everything a person does.','Why is it important to keep promises to the people we love?',["Proverbs 5:21"]],
-['Warnings about laziness, lying, and things God hates.','Lazy people are told to go learn from the ant.','What can we learn from watching an ant?',["Proverbs 6:6"]],
+['Warnings about laziness, lying, and things God hates. The end warns about adultery, so a parent should read it first.','Lazy people are told to go learn from the ant.','What can we learn from watching an ant?',["Proverbs 6:6"]],
 ['A father warns his son about someone who leads people into sin. A parent should read this one first.','We are told to write God’s teaching on our hearts.','How can you say no when something looks fun but is wrong?',["Proverbs 7:3"]],
 ['Wisdom calls out to everyone and says she was there when God made the world.','Wisdom is better than gold or silver.','What is something wise you did this week?',["Proverbs 8:10"]],
 ['Wisdom and foolishness each invite people to follow them.','Wise people love you when you correct them.','How do you feel when someone corrects you?',["Proverbs 9:8"]],
@@ -1445,7 +1452,7 @@ ISA:[
 ['God explains that true worship means helping others.','God asked His people to share their bread with the hungry.','How can we help someone who is hungry?',["Isaiah 58:7"]],
 ['Isaiah says sin separates people from God, but God will save them.','God is pictured putting on goodness like armor.','What does sin do to our friendship with God?',["Isaiah 59:17"]],
 ['Isaiah describes a bright future for God’s people.','God will be their light forever, instead of the sun.','How is God like light?',["Isaiah 60:19"]],
-['God’s servant brings good news to people who are hurting.','Jesus read from this chapter in Nazareth and said it had come true.','What good news does Jesus bring to people who are hurting?',["Isaiah 61:1–2; Luke 4:17–21"]],
+['A messenger with God’s Spirit brings good news to people who are hurting. Jesus said these words were about Him (Luke 4:21).','Jesus read from this chapter in Nazareth and said it had come true.','What good news does Jesus bring to people who are hurting?',["Isaiah 61:1–2; Luke 4:17–21"]],
 ['God promises to give His people a new name and joy.','God said He will rejoice over His people like a groom over his bride.','How does it feel to know God is happy about you?',["Isaiah 62:5"]],
 ['Isaiah remembers God’s kindness and asks Him to come and help.','Isaiah said God was hurt when His people were hurt.','How does it help to know God cares when you hurt?',["Isaiah 63:9"]],
 ['Isaiah asks God to come down and forgive His people.','Isaiah said God is the potter and we are the clay.','How is God shaping you?',["Isaiah 64:8"]],
@@ -1483,13 +1490,13 @@ JER:[
 ['A false prophet named Hananiah gives people false hope.','Hananiah broke the wooden yoke off Jeremiah’s neck.','How can we tell if someone is telling the truth about God?',["Jeremiah 28:10"]],
 ['Jeremiah writes a letter to God’s people in Babylon and tells them God has plans for them.','God told the people to build houses and plant gardens in Babylon.','How can we do good right where we live?',["Jeremiah 29:5"]],
 ['God promises to bring His people home and heal them.','God promised to heal their wounds because people called them an outcast.','How does God care for people others leave out?',["Jeremiah 30:17"]],
-['God promises a new covenant and a new heart for His people.','God said He has loved His people with an everlasting love.','What does it mean for God to write His law on our hearts?',["Jeremiah 31:3"]],
+['God promises a new covenant and says He will write His law on His people’s hearts.','God said He has loved His people with an everlasting love.','What does it mean for God to write His law on our hearts?',["Jeremiah 31:3"]],
 ['Jeremiah buys a field to show that God’s people will live in the land again.','Jeremiah paid seventeen shekels of silver for the field.','How can we show that we trust God’s promises?',["Jeremiah 32:9"]],
 ['God promises to heal the city and send a good King from David’s family.','God told Jeremiah to call to Him, and He would show him great things.','What would you like God to show you?',["Jeremiah 33:3"]],
 ['The people free their slaves but then take them back, and God is angry.','God’s law said a Hebrew slave should go free after six years.','Why should we keep our word even when it costs us?',["Jeremiah 34:14"]],
 ['God praises the Rechabites for obeying their family’s rule.','The Rechabites lived in tents and never drank wine.','What good family rule would you want to keep?',["Jeremiah 35:6–7"]],
 ['The king burns Jeremiah’s scroll, but God has him write it again.','The king cut the scroll with a knife and burned it piece by piece.','Can anyone destroy God’s word? Why not?',["Jeremiah 36:23"]],
-['Jeremiah is put in prison for telling the truth.','King Zedekiah gave Jeremiah a loaf of bread every day.','What do you do when telling the truth gets you in trouble?',["Jeremiah 37:21"]],
+['Jeremiah is falsely accused of going over to the enemy and is put in prison.','King Zedekiah gave Jeremiah a loaf of bread every day.','What do you do when telling the truth gets you in trouble?',["Jeremiah 37:21"]],
 ['Jeremiah is thrown into a muddy well and rescued by a man from Ethiopia.','Ebed-melech used old rags and worn-out clothes to pad the ropes.','Who could you help get out of a hard place?',["Jeremiah 38:11–12"]],
 ['Babylon captures Jerusalem, and God protects Ebed-melech. Parts of this chapter are hard, so a parent should read it first.','Babylon’s king gave orders for Jeremiah to be treated well.','God remembered Ebed-melech’s kindness. Whose kindness do you remember?',["Jeremiah 39:11–12"]],
 ['Jeremiah chooses to stay with the poor people left in Judah.','The captain of the guard gave Jeremiah food and a gift.','Would you go or stay with people who needed help?',["Jeremiah 40:5"]],
@@ -1511,7 +1518,7 @@ LAM:[
 ['God’s anger has come on Jerusalem, and the people cry. Parts of this chapter are very sad, so a parent should read it first.','The elders sat on the ground in silence with dust on their heads.','What can we do when we’re very sad?',["Lamentations 2:10"]],
 ['The writer remembers that God’s love never ends.','The writer said it is good to wait quietly for God.','What new kindness has God shown you today?',["Lamentations 3:26"]],
 ['Jerusalem’s suffering during the attack is described. This chapter is very sad, so a parent should read it first.','The enemies who chased them were faster than eagles.','How can we pray for people living in a war?',["Lamentations 4:19"]],
-['The people ask God to remember them and bring them back.','The people said they had to pay for water to drink.','What would you ask God to make new?',["Lamentations 5:4"]]
+['The people ask God to remember them and bring them back. It mentions terrible things done in war, so a parent should read it first.','The people said they had to pay for water to drink.','What would you ask God to make new?',["Lamentations 5:4"]]
 ],
 EZK:[
 ['Ezekiel sees a vision of God’s glory with four living creatures and wheels.','Each living creature had four faces: a man, a lion, an ox, and an eagle.','What do you imagine God’s glory looks like?',["Ezekiel 1:10"]],
@@ -1580,7 +1587,7 @@ DAN:[
 HOS:[
 ['God tells Hosea to marry an unfaithful woman as a picture of Israel. A parent should read this one first.','Hosea’s third child was named Lo-ammi, which means “not my people.”','How does God feel when His people leave Him?',["Hosea 1:9"]],
 ['God says Israel has been unfaithful, but He will win her back. A parent should read this one first.','God promised to turn the Valley of Achor into a door of hope.','What does it mean that God keeps loving us?',["Hosea 2:15"]],
-['Hosea brings his wife home again, showing God’s love. A parent should read this one first.','Hosea paid fifteen shekels of silver and some barley.','How far would you go to forgive someone?',["Hosea 3:2"]],
+['God tells Hosea to love an unfaithful woman, as God loves Israel. Many readers think she is his wife, Gomer. A parent should read this one first.','Hosea paid fifteen shekels of silver and some barley.','How far would you go to forgive someone?',["Hosea 3:2"]],
 ['God says His people don’t know Him.','God said His people are destroyed because they lack knowledge.','How can we get to know God better?',["Hosea 4:6"]],
 ['God warns the priests and leaders of Israel.','God said He would be like a lion to Ephraim.','Why does God discipline people He loves?',["Hosea 5:14"]],
 ['The people say they’ll return to God, but their love doesn’t last.','God said their love was like dew that goes away early.','How can our love for God last?',["Hosea 6:4"]],
@@ -1590,7 +1597,7 @@ HOS:[
 ['God tells Israel it’s time to turn to Him.','God told the people to break up their hard ground.','What hard place in your heart needs to be softened?',["Hosea 10:12"]],
 ['God speaks about Israel like a loving father.','God said He taught Ephraim to walk.','How is God like a good parent?',["Hosea 11:3"]],
 ['God reminds Israel how He helped them.','Jacob held his brother’s heel before they were born.','What has God done for our family in the past?',["Hosea 12:3"]],
-['God says only He can save.','Israel is compared to morning mist and smoke from a chimney.','What lasts, and what disappears quickly?',["Hosea 13:3"]],
+['God says only He can save. The last verse is very violent, so a parent should read it first.','Israel is compared to morning mist and smoke from a chimney.','What lasts, and what disappears quickly?',["Hosea 13:3"]],
 ['God invites Israel to come home and promises to heal them.','God said He will be like dew to Israel.','What would you say to God when you come back to Him?',["Hosea 14:5"]]
 ],
 JOL:[
@@ -1714,22 +1721,22 @@ MRK:[
 ['Jesus predicts the temple’s fall and tells His followers to stay awake and watch for His return.','','How can we stay ready for Jesus every day?'],
 ['Jesus is anointed, shares the Last Supper, prays in Gethsemane, is arrested, and Peter denies Him three times.','Mark tells about a young man who ran away and left his linen cloth behind when Jesus was arrested.','Peter failed, but Jesus didn’t give up on him. How does that encourage you?',["Mark 14:51–52"]],
 ['Jesus is tried before Pilate, crucified, and buried. A Roman centurion says, Truly this man was the Son of God.','Simon of Cyrene, who carried Jesus’ cross, is named as the father of Alexander and Rufus.','The soldier realized who Jesus was. Who do you believe Jesus is?',["Mark 15:21"]],
-['Women find the empty tomb, and an angel tells them Jesus has risen. Jesus appears and sends His followers into all the world.','Two of the most respected early manuscripts end at verse 8, which is why many Bibles add a note before verses 9–20.','The angel told them to go tell others. Who can you tell that Jesus is alive?',["Mark 16:8–9", ["NET Bible notes", "https://biblia.com/bible/gs-netbible/Mk16.9"], ["Logos", "https://www.logos.com/grow/min-preaching-john-8-mark-16/"]]]
+['Women find the empty tomb, and a young man in white tells them Jesus has risen. In verses 9–20, Jesus appears and sends His followers into all the world.','Two of the most respected early manuscripts end at verse 8, which is why many Bibles add a note before verses 9–20.','The young man in white told them to go tell others. Who can you tell that Jesus is alive?',["Mark 16:8–9", ["NET Bible notes", "https://biblia.com/bible/gs-netbible/Mk16.9"], ["Logos", "https://www.logos.com/grow/min-preaching-john-8-mark-16/"]]]
 ],
 LUK:[
-['Luke writes an orderly account. Angels announce the births of John the Baptist and Jesus, Mary visits Elizabeth, and Zechariah praises God.','Zechariah couldn’t speak until his son was born and named John.','Mary said yes to God’s plan. How can we say yes to God?',["Luke 1:20, 64"]],
+['Luke writes an orderly account. The angel Gabriel announces the births of John the Baptist and Jesus, Mary visits Elizabeth, and Zechariah praises God.','Zechariah couldn’t speak until his son was born and named John.','Mary said yes to God’s plan. How can we say yes to God?',["Luke 1:20, 64"]],
 ['Jesus is born in Bethlehem, angels tell shepherds, Simeon and Anna recognize Him, and at twelve He stays behind at the temple.','Mary laid baby Jesus in a manger because there was no room in the inn.','The shepherds hurried to see Jesus and then told everyone. How can we share good news?',["Luke 2:7"]],
 ['John the Baptist preaches, Jesus is baptized, and Luke traces Jesus’ family line all the way back to Adam.','Luke says Jesus was about thirty when He began His ministry.','John told people to share and be honest. What is one way we can do that?',["Luke 3:23"]],
 ['Jesus is tempted, announces His mission in the Nazareth synagogue by reading Isaiah, is rejected, and heals many.','The crowd in Nazareth tried to throw Jesus off a cliff.','Jesus came to bring good news to the poor. How can we help people in need?',["Luke 4:29"]],
 ['A miraculous catch of fish, Peter’s call, a leper and a paralyzed man healed, and the call of Levi.','After the catch, Peter fell at Jesus’ knees and said he was a sinful man.','Jesus called ordinary fishermen. What might He be calling you to do?',["Luke 5:8"]],
 ['Jesus chooses the twelve and preaches about blessings and woes, loving enemies, and the wise and foolish builders.','Luke’s version of this sermon happens on a level place.','Jesus said to do good to people who are mean to us. How could you do that?',["Luke 6:17"]],
-['Jesus heals a centurion’s servant, raises a widow’s son, encourages John the Baptist, and forgives a sinful woman who anoints His feet.','','The woman loved much because she was forgiven much. How does forgiveness make us love God?'],
+['Jesus heals a centurion’s servant, raises a widow’s son, answers John the Baptist’s question, and forgives a sinful woman who anoints His feet.','','The woman loved much because she was forgiven much. How does forgiveness make us love God?'],
 ['Women support Jesus’ ministry, the parable of the sower, a storm calmed, a man freed from demons, and Jairus’s daughter raised.','Luke names women who supported Jesus with their own money, like Joanna and Susanna.','Jesus calmed the wind and waves. What does that show us about Him?',["Luke 8:3"]],
 ['The twelve are sent out, about 5,000 men are fed, Peter confesses Jesus as the Christ, Jesus shines with glory, and He calls followers to count the cost.','','Jesus said not to look back once we follow Him. What might make someone look back?'],
-['Seventy-two are sent out, Jesus tells the parable of the good Samaritan, and Mary sits at Jesus’ feet while Martha is busy.','Jews had no dealings with Samaritans, so a Samaritan hero was a surprise.','Are you more like Mary or Martha? How can we slow down with Jesus?',["Luke 10:33; John 4:9"]],
+['Jesus sends out seventy-two (some Bibles say seventy), tells the parable of the good Samaritan, and Mary sits at His feet while Martha is busy.','Jews had no dealings with Samaritans, so a Samaritan hero was a surprise.','Are you more like Mary or Martha? How can we slow down with Jesus?',["Luke 10:33; John 4:9"]],
 ['Jesus teaches the Lord’s Prayer and persistent prayer, answers His critics, and warns the religious leaders.','Jesus said the Father gives the Holy Spirit to those who ask Him.','Jesus taught us to keep asking. What can we pray for together?',["Luke 11:13"]],
 ['Warnings against hypocrisy and greed, the parable of the rich fool, don’t worry, and be ready for the master’s return.','','Jesus said life is more than our stuff. What matters more than things?'],
-['Jesus calls for repentance, heals a bent-over woman on the Sabbath, tells of the mustard seed and yeast, and weeps over Jerusalem.','The woman had been bent over for eighteen years.','Jesus noticed someone others ignored. Who can you notice this week?',["Luke 13:11"]],
+['Jesus calls for repentance, heals a bent-over woman on the Sabbath, tells of the mustard seed and yeast, and grieves over Jerusalem.','The woman had been bent over for eighteen years.','Jesus noticed someone others ignored. Who can you notice this week?',["Luke 13:11"]],
 ['Jesus heals at a Sabbath dinner, teaches humility and inviting the poor, tells the parable of the great banquet, and says to count the cost.','','Jesus said to invite people who can’t pay you back. Who could we invite?'],
 ['Three stories of lost things: a lost sheep, a lost coin, and a lost son whose father runs to welcome him home.','All three stories end with a celebration when the lost is found.','The father ran to his son. What does that show about how God loves us?',["Luke 15:6, 9, 24"]],
 ['The parable of the shrewd manager, teaching about money, and the story of the rich man and Lazarus.','Jesus gives the poor man in this story a name, Lazarus, but not the rich man.','Jesus said we can’t serve both God and money. What does that mean?',["Luke 16:19–20"]],
@@ -1927,7 +1934,7 @@ JAS:[
 ['Whoever has the Son has life, and we can know for sure that we have eternal life.','','How can we know we belong to God?']
 ],
 '2JN':[
-['John urges a church to walk in truth and love and not to welcome teachers who deny Jesus came in the flesh.','The whole letter is only 13 verses long.','How do truth and love go together?',["2 John 1–13"]]
+['John writes to “the chosen lady,” whom many understand to be a church. He urges walking in truth and love and not welcoming teachers who deny Jesus came in the flesh.','The whole letter is only 13 verses long.','How do truth and love go together?',["2 John 1–13"]]
 ],
 '3JN':[
 ['John praises Gaius for welcoming traveling teachers, warns about proud Diotrephes, and commends Demetrius.','John says nothing makes him happier than hearing that his children are walking in the truth.','Gaius helped people serving God. How can our family help missionaries or pastors?',["3 John 4"]]
@@ -2018,17 +2025,18 @@ function fmtESV(t){return esc(String(t).trim()).split(/\n\s*\n/).map(p=>'<p>'+p.
 const TXT={};
 function openReader(code,ch){
   if(!BMAP[code]||!ch)return;
-  const my={code,ch,st:'load'},id=code+ch+(esvKey()?'E':S.ver);
+  const my={code,ch,st:'load'},ver=S.ver,useEsv=ver==='ESV'&&!!esvKey(),fv=FREE[ver]?ver:'WEB',id=code+ch+(useEsv?'ESV':fv);
   const show=()=>{if(U.opening!==my)return;U.opening=null;U.reader=my;render();toTop();};
   U.opening=my;
+  if(!readsIn(ver)){my.st='ext';show();return;}
   if(TXT[id]){Object.assign(my,{st:'ok'},TXT[id]);show();return;}
   setTimeout(show,1200);
-  const key=esvKey(),q=esvQ(code,ch);
+  const key=useEsv?esvKey():'',q=esvQ(code,ch);
   const p=key?
     fetch('https://api.esv.org/v3/passage/text/?q='+encodeURIComponent(q)+'&include-headings=false&include-footnotes=false&include-short-copyright=false&include-passage-references=false&include-verse-numbers=true&include-first-verse-numbers=true',{headers:{Authorization:'Token '+key}})
       .then(r=>r.ok?r.json():Promise.reject()).then(j=>{const t=(j.passages||[])[0];if(!t)throw 0;return{src:'ESV',html:fmtESV(t)};})
-    :fetch('https://bible-api.com/'+encodeURIComponent(BMAP[code].name+' '+ch)+'?single_chapter_book_matching=indifferent&translation='+(S.ver==='KJV'?'kjv':'web'))
-      .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.verses||!j.verses.length)throw 0;return{src:(j.translation_name||'World English Bible')+'',html:'<p>'+j.verses.map(v=>'<sup>'+v.verse+'</sup>'+esc(String(v.text).trim())).join(' ')+'</p>'};});
+    :fetch('https://bible-api.com/'+encodeURIComponent(BMAP[code].name+' '+ch)+'?single_chapter_book_matching=indifferent&translation='+FREE[fv][0])
+      .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.verses||!j.verses.length)throw 0;return{src:FREE[fv][1],html:'<p>'+j.verses.map(v=>'<sup>'+v.verse+'</sup>'+esc(String(v.text).trim())).join(' ')+'</p>'};});
   p.then(res=>{TXT[id]=res;Object.assign(my,{st:'ok'},res);if(U.opening===my)show();else if(U.reader===my&&!editing())render();})
    .catch(()=>{my.st='err';if(U.opening===my)show();else if(U.reader===my)render();});
 }
@@ -2038,20 +2046,21 @@ function vReader(){
   let body;
   if(r.st==='load')body='<p class="note">Loading '+ref+'…</p>';
   else if(r.st==='err')body='<p class="note">Couldn’t load the text'+(SYNC?'. Check your connection and try again.':'. In-app reading works once Abide is on your GitHub site.')+'</p>';
+  else if(r.st==='ext')body='<div class="actions"><a class="btn primary" style="text-align:center;text-decoration:none" href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener">Read '+ref+' in the '+S.ver+'</a></div><p class="note">The '+S.ver+' is under copyright, so it opens in YouVersion. Come back here to mark it read. To read inside Abide, pick a translation from the top group of the menu.</p>';
   else body='<div class="scripture">'+r.html+'</div>';
   const tm=(T.end||T.left)?'<div class="minitimer"><span class="tclk">'+fmtClock(T.end?T.end-Date.now():T.left)+'</span> left'+(T.left?', paused':'')+'</div>':(T.done?'<div class="minitimer">Time’s up</div>':'');
-  const au=AUDS.ref===ref&&AUDS.st!=='err'?'':'<button class="btn ghost" data-a="aud">Listen</button>'+(AUDS.ref===ref?'<span class="note" style="margin:0">Couldn’t load the audio. Check your connection and try again.</span>':'');
+  const au=AUDS.ref===ref&&AUDS.st!=='err'?'':'<button class="btn ghost" data-a="aud">Listen'+(S.ver==='ESV'?'':' (ESV audio)')+'</button>'+(AUDS.ref===ref?'<span class="note" style="margin:0">Couldn’t load the audio. Check your connection and try again.</span>':'');
   const firstToday=rd&&S.read[r.code]['c'+r.ch]===today();
   const nextBtn=nx?'<button class="btn primary" data-a="read" data-p="'+r.code+'.'+nx+'">Next: '+b.name+' '+nx+'</button>':'';
   const done=!rd?'<div class="actions"><button class="btn primary" data-a="rmark">Mark '+ref+' read</button></div>':
     '<div class="actions">'+(firstToday||reToday(r.code,r.ch)?'<div class="btn gilt">Read today ✓</div>':'<button class="btn ghost" data-a="rre">Log a re-read</button>')+nextBtn+'</div>'+
     '<p class="note">First read '+fmtDate(S.read[r.code]['c'+r.ch])+(reCount(r.code,r.ch)?', plus '+reCount(r.code,r.ch)+(reCount(r.code,r.ch)===1?' re-read':' re-reads'):'')+'. <button class="link" style="margin:0 0 0 4px" data-a="runread">Mark unread</button></p>';
   return '<div class="rtop"><button class="back" data-a="rclose">‹ Done</button>'+tm+'</div>'+
-    '<h2 class="title">'+ref+'</h2>'+(r.src?'<div class="ctx">'+esc(r.src)+(r.st==='ok'&&!esvKey()&&!U.esvAsk?' <button class="link" style="margin:0 0 0 6px" data-a="esvask">Read in the ESV</button>':'')+'</div>':'')+
+    '<h2 class="title">'+ref+'</h2>'+verSel()+(r.src&&S.ver==='ESV'&&!esvKey()&&!U.esvAsk?'<div class="ctx">Showing the '+esc(r.src)+' because the ESV needs a free key. <button class="link" style="margin:0 0 0 6px" data-a="esvask">Turn on the ESV</button></div>':'')+
     (U.esvAsk&&!esvKey()?'<div class="confirm"><strong>Turn on ESV text</strong><p class="note">Paste the free key from <a href="https://api.esv.org" target="_blank" rel="noopener">api.esv.org</a>. You only do this once on each phone.</p><input class="t" id="esvk" aria-label="ESV key" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="actions"><button class="btn ghost" data-a="esvask">Cancel</button><button class="btn primary" data-a="esvsave">Save</button></div></div>':'')+
     (au?'<div class="aurow">'+au+'</div>':'')+body+done+
     '<div class="actions"><button class="btn ghost" data-a="newEntry" data-p="'+esc(ref)+'">Write a SOAP entry</button></div>'+
-    '<p class="note"><a href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener" style="color:var(--accent)">Open '+ref+' in YouVersion</a></p>'+
+    (r.st==='ext'?'':'<p class="note"><a href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener" style="color:var(--accent)">Open '+ref+' in YouVersion</a></p>')+
     (r.src==='ESV'||AUDS.ref===ref?esvNote():'');
 }
 
@@ -2180,11 +2189,10 @@ function vBible(){
       '<span class="mini"><span class="bar" style="display:block"><i style="width:'+(cnt/b[2]*100)+'%"></i></span></span>'+
       '<span class="ct">'+cnt+'/'+b[2]+'</span></button>';
   }).join('');
-  const opts=Object.keys(VERS).map(v=>'<option'+(v===S.ver?' selected':'')+'>'+v+'</option>').join('');
   return '<div class="total" style="padding-top:12px"><div class="big">'+t.toLocaleString()+' <span>of 1,189 chapters</span></div>'+
       '<div class="bar"><i style="width:'+(t/TOTAL*100)+'%"></i></div><p class="note">'+(t/TOTAL*100).toFixed(1)+'% of the whole Bible</p></div>'+
     '<div class="seg"><button data-a="test" data-p="ot" class="'+(!nt?'on':'')+'">Old Testament</button><button data-a="test" data-p="nt" class="'+(nt?'on':'')+'">New Testament</button></div>'+
-    '<label class="ver">Translation for reading links<select data-a="ver">'+opts+'</select></label>'+
+    verSel()+
     list;
 }
 
@@ -2369,7 +2377,7 @@ document.addEventListener('input',e=>{
   if(vf&&U.vdraft){U.vdraft[vf]=e.target.value;if(vf==='text')U.vdraft.auto=false;}
 });
 document.addEventListener('change',e=>{
-  if(e.target.dataset&&e.target.dataset.a==='ver'){const v=e.target.value;commit(st=>{st.ver=v;});}
+  if(e.target.dataset&&e.target.dataset.a==='ver'){const v=e.target.value,r=U.reader;e.target.blur();commit(st=>{st.ver=v;});if(r)openReader(r.code,r.ch);}
   if(e.target.dataset&&e.target.dataset.vf==='ref')lookup(false);
   if(e.target.dataset&&'tmin' in e.target.dataset){
     const m=Math.round(+e.target.value);
