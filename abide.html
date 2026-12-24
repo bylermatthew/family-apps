@@ -2095,12 +2095,16 @@ plq('plbar').addEventListener('change',()=>{const d=AUD.duration;if(isFinite(d))
 function plClose(){AUDS.ref=null;AUDS.st=null;AUD.pause();AUD.removeAttribute('src');AUD.load();plPaint();if(U.reader&&!editing())render();}
 function esvQ(code,ch){const b=BMAP[code];return b.n===1?b.name:b.name+' '+ch;}
 // Recordings: ESV from Crossway; BSB (Bob Souer) and KJV from OpenBible, public domain; WEB (David Williams) from AudioTreasure, public domain.
-const WEBA='Genesis Exodus Leviticus Numbers Deuteronomy Joshua Judges Ruth 1Samuel 2Samuel 1Kings 2Kings 1Chronicles 2Chronicles Ezra Nehemiah Esther Job Psalm Prov Ecclesiastes Song_of_Soloman Isaiah Jeremiah Lam Ezekiel Daniel Hosea Joel Amos Obadiah Jonah Micah Nahum Habakkuk Zephaniah Haggai Zechariah Malachi Matt Mark Luke John Acts Romans 1Cor 2Cor Gal Ephesians Philippians Colossians 1Thess 2Thess 1Timothy 2Timothy Titus Philemon Hebrews James 1Peter 2Peter 1John 2John 3John Jude Revelation'.split(' ');
+const WEBA='Genesis Exodus Leviticus Numbers Deuteronomy Joshua Judges Ruth 1Samuel 2Samuel 1Kings 2Kings 1Chronicles 2Chronicles Ezra Nehemiah Esther Job Psalm Prov Ecclesiastes Song_of_Solomon Isaiah Jeremiah Lam Ezekiel Daniel Hosea Joel Amos Obadiah Jonah Micah Nahum Habakkuk Zephaniah Haggai Zechariah Malachi Matt Mark Luke John Acts Romans 1Cor 2Cor Gal Ephesians Philippians Colossians 1Thess 2Thess 1Timothy 2Timothy Titus Philemon Hebrews James 1Peter 2Peter 1John 2John 3John Jude Revelation'.split(' ');
 function audVer(){return ['ESV','BSB','KJV','WEB'].includes(S.ver)?S.ver:'ESV';}
 function audSrc(v,code,ch){
   const i=BOOKS.findIndex(b=>b[0]===code),nn=String(i+1).padStart(2,'0'),c3=String(ch).padStart(3,'0'),c2=String(ch).padStart(2,'0');
   if(v==='BSB'||v==='KJV')return 'https://openbible.com/audio/'+(v==='BSB'?'souer':'kjv')+'/'+v+'_'+nn+'_'+(code==='TIT'?'Tts':code.slice(0,1)+(/\d/.test(code[0])?code[1]+code[2].toLowerCase():code.slice(1).toLowerCase()))+'_'+c3+'.mp3';
-  if(v==='WEB')return 'https://audiotreasure.com/content/WEBD_AT/'+nn+'_'+(code==='LAM'?(ch===5?'Lamentations05':'Lam'+ch):WEBA[i]+'_'+(code==='PSA'?c3:c2))+'.mp3';
+  if(v==='WEB'&&(code==='1TH'||code==='2TH')){ // missing from AudioTreasure, so these use eBible's recording by Winfred Henson
+    const f=code==='1TH',w=['One','Two','Three','Four','Five'][ch-1];
+    return 'https://ebible.org/eng-web/audio/'+(f?'52_First':'53_Second')+'_Thessalonians/01%20'+(!f&&ch===3?'%20':'')+((f?1110:1115)+ch)+'%20'+(f?'First':'Second')+'%20Thessalonians-Chapter%20'+w+'.mp3';
+  }
+  if(v==='WEB')return 'https://audiotreasure.com/content/WEBD_AT/'+nn+'_'+(code==='LAM'?'Lam'+ch:WEBA[i]+(['OBA','PHM','2JN','3JN','JUD'].includes(code)?'':'_'+(code==='PSA'?c3:c2)))+'.mp3';
   return 'https://audio.esv.org/hw/mq/'+encodeURIComponent(esvQ(code,ch)).replace(/%20/g,'+')+'.mp3';
 }
 function playAudio(hold){
