@@ -33,6 +33,7 @@
 html,body{background:var(--bg);color:var(--ink)}
 body{font-family:var(--sans);font-size:16px;line-height:1.5;overflow:hidden;overscroll-behavior:none}
 #app{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--bg)}
+@media (display-mode:standalone){html{min-height:calc(100% + env(safe-area-inset-top,0px))}body{overflow:visible}}
 #scr{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none;text-align:inherit}
@@ -502,7 +503,7 @@ function vFamily(c){
     (cn&&cn[1]?'<h3>Fun fact for the kids</h3><p>'+cn[1]+'</p>':'')+
     (has('a')?'<h3>Your takeaway to share</h3><div class="body">'+esc(e.a)+'</div>':'')+
     '<h3>Pray</h3><p>'+(has('p')?'Pray together. The prayer in today’s journal is a good place to start.':'Take turns thanking God for one thing from tonight’s reading.')+'</p>'+
-    '<div class="actions">'+(S.fam[today()]?'<div class="btn gilt">Done tonight ✓</div>':'<button class="btn primary" data-a="famdone">We did it tonight</button>')+'</div></section>';
+    '<div class="actions">'+(S.fam[today()]?'<button class="btn gilt" data-a="famundo" aria-pressed="true">Done tonight ✓ <span style="font-weight:400">(tap to undo)</span></button>':'<button class="btn primary" data-a="famdone">We did it tonight</button>')+'</div></section>';
 }
 
 // ── verse lookup (public-domain text) ──
@@ -526,7 +527,7 @@ function lookup(force){
       if(!txt)throw 0;
       U.vdraft.text=txt;U.vdraft.auto=true;U.vdraft.src=key?'ESV':'';
       if(j.reference)U.vdraft.ref=j.reference;
-      U.vdraft.status=(key?'Filled in from the ESV.':'Filled in from the '+(j.translation_name||'World English Bible')+'. Add your ESV key in the Bible tab to get ESV.')+' You can edit it.';
+      U.vdraft.status=(key?'Filled in from the ESV.':'Filled in from the '+(j.translation_name||'World English Bible')+'.')+' You can edit it.';
       if(!editing())render();
     })
     .catch(()=>{if(U.vdraft){U.vdraft.status='Couldn’t find that verse. Check the reference, or type it in.';if(!editing())render();}});
@@ -689,6 +690,206 @@ GEN:[
 ['Jacob blesses Joseph’s sons, Ephraim and Manasseh, and gives the greater blessing to the younger one.','Jacob crossed his hands so his right hand was on Ephraim, the younger boy.','Jacob blessed his grandsons. What kind words could you say to someone in our family?',["Genesis 48:14"]],
 ['Jacob speaks a last blessing over each of his twelve sons and then dies.','Jacob called Judah a lion’s cub and said the scepter would not depart from him.','Jacob had something to say to each son. What do you hope to be known for?',["Genesis 49:9–10"]],
 ['Joseph buries his father in Canaan and tells his fearful brothers that God meant their evil for good. Joseph dies in Egypt.','Joseph lived to be 110 years old.','Joseph said God meant it for good. When have you seen God bring good from something bad?',["Genesis 50:26"]]
+],
+EXO:[
+['Jacob’s family grows large in Egypt. A new king makes them slaves and orders the baby boys killed, but the midwives fear God and let them live.','The two midwives were named Shiphrah and Puah.','The midwives did what was right even when it was risky. When is that hard?',["Exodus 1:15"]],
+['Moses is born and hidden in a basket on the river, and Pharaoh’s daughter raises him. Grown up, he kills an Egyptian and runs to Midian.','Moses’ own mother was paid to nurse him.','God heard His people crying. How does it help to know God hears you?',["Exodus 2:8–9"]],
+['God speaks to Moses from a burning bush and sends him to bring Israel out of Egypt.','God told Moses to take off his sandals because he was on holy ground.','Moses asked, “Who am I?” What would you have said to God?',["Exodus 3:5"]],
+['Moses makes excuses, and God gives him signs and sends his brother Aaron to help him speak.','Moses’ staff turned into a snake, and he ran from it.','God gave Moses a helper. Who helps you do hard things?',["Exodus 4:3"]],
+['Pharaoh refuses to let Israel go and makes their work even harder.','The Israelites had to find their own straw but still make the same number of bricks.','Obeying God made things harder at first. How can we keep trusting Him?',["Exodus 5:18"]],
+['God promises again to rescue Israel and make them His people, but they are too discouraged to listen.','Moses and Aaron’s parents were named Amram and Jochebed.','What helps you when you feel discouraged?',["Exodus 6:20"]],
+['Moses and Aaron stand before Pharaoh. Aaron’s staff becomes a serpent, and the Nile turns to blood.','Moses was eighty years old, and Aaron was eighty-three.','God used Moses at eighty. Is anyone too old or too young to serve God?',["Exodus 7:7"]],
+['Plagues of frogs, gnats, and flies come on Egypt, and Pharaoh keeps changing his mind.','The frogs even got into the ovens and kneading bowls.','Pharaoh broke his promises. Why is it important to keep ours?',["Exodus 8:3"]],
+['Egypt’s livestock die, and boils and hail strike the land, but Pharaoh’s heart stays hard.','There was no hail in Goshen, where the people of Israel lived.','What do you think it means to have a hard heart?',["Exodus 9:26"]],
+['Locusts eat every plant, and darkness covers Egypt for three days.','The darkness was so thick it could be felt.','Israel had light while Egypt was dark. How is God like a light to us?',["Exodus 10:21"]],
+['Moses warns of the last plague: every firstborn in Egypt will die.','Moses was considered a great man by Pharaoh’s servants.','God gave Pharaoh many warnings. Why is it good to listen the first time?',["Exodus 11:3"]],
+['God gives Israel the Passover. The firstborn of Egypt die, and Pharaoh finally sends Israel out.','Israel had lived in Egypt for 430 years.','The people remembered this night every year. What has God done that we should remember?',["Exodus 12:40"]],
+['Israel is told to remember the day they left Egypt. God leads them with a pillar of cloud and a pillar of fire.','Moses took Joseph’s bones with him, just as Joseph had asked.','God led His people every day. How does God lead us?',["Exodus 13:19"]],
+['Pharaoh chases Israel to the sea. God opens a path through the water, and the Egyptian army is drowned.','The water stood like a wall on their right and on their left.','The people were trapped, and God made a way. When have you needed God’s help?',["Exodus 14:22"]],
+['Moses and the people sing to the LORD. Later God makes bitter water sweet at Marah.','Miriam played a tambourine and led the women in dancing.','They sang after God rescued them. What song could we sing to thank God?',["Exodus 15:20"]],
+['The people complain about food, and God sends quail and manna.','Manna tasted like wafers made with honey.','God gave them enough for each day. What does God give you every day?',["Exodus 16:31"]],
+['God brings water from a rock, and Israel defeats Amalek while Moses holds up his hands.','When Moses got tired, Aaron and Hur held up his hands.','Moses needed friends to help him. Who could you help this week?',["Exodus 17:12"]],
+['Moses’ father-in-law, Jethro, visits and tells him to share the work of judging the people.','Jethro told Moses that the way he was working was not good and he would wear himself out.','Moses took good advice. Whose advice do you trust?',["Exodus 18:17–18"]],
+['Israel camps at Mount Sinai. God comes down with thunder, fire, and smoke to meet with His people.','The people heard a very loud trumpet blast from the mountain.','God is powerful and holy. How should we act when we worship Him?',["Exodus 19:16"]],
+['God gives the Ten Commandments, and the people tremble at the thunder and lightning.','The command to honor your father and mother comes with a promise.','Which of the Ten Commandments is hardest for you?',["Exodus 20:12"]],
+['God gives laws about servants, injuries, and making things right.','The rule “eye for eye, tooth for tooth” is found in this chapter.','How can we be fair when someone hurts us?',["Exodus 21:24"]],
+['God gives laws about stealing, paying people back, and caring for strangers, widows, and orphans.','Someone who stole an ox and got rid of it had to pay back five.','God cares about people who are easily hurt. Who could we look out for?',["Exodus 22:1"]],
+['God gives laws about honesty, rest, and three yearly feasts, and promises to send an angel ahead of Israel.','If you found your enemy’s ox wandering, you had to bring it back.','God says to help even an enemy. How could you do that?',["Exodus 23:4"]],
+['The people agree to obey, and the covenant is confirmed. Moses goes up the mountain.','Moses stayed on the mountain forty days and forty nights.','The people promised to obey God. What makes a promise hard to keep?',["Exodus 24:18"]],
+['God asks for gifts to build the tabernacle and describes the ark, the table, and the lampstand.','The lampstand was made of pure gold and held seven lamps.','The people gave what they had to God. What could you give Him?',["Exodus 25:31, 37"]],
+['God describes the curtains, frames, and veil of the tabernacle.','A veil separated the Holy Place from the Most Holy Place.','Why do you think God gave such careful directions?',["Exodus 26:33"]],
+['God describes the bronze altar, the courtyard, and the oil for the lamps.','The lamps burned pure oil from beaten olives.','The lamps were kept burning. How can we keep our faith strong?',["Exodus 27:20"]],
+['God describes the special clothes for Aaron and his sons, who will serve as priests.','The high priest’s robe had gold bells around the bottom.','Aaron carried the names of Israel’s tribes on his heart. Who do you carry in your prayers?',["Exodus 28:33–35"]],
+['God explains how the priests will be set apart to serve Him.','The ceremony to set the priests apart lasted seven days.','God wanted to live among His people. How do we know God is with us?',["Exodus 29:35"]],
+['God describes the incense altar, the washing basin, and the holy oil.','The priests had to wash their hands and feet before serving.','How can we get our hearts ready to worship God?',["Exodus 30:19"]],
+['God chooses skilled workers for the tabernacle and reminds the people to keep the Sabbath.','God filled a craftsman named Bezalel with His Spirit and gave him skill.','God gives people skill with their hands. What are you good at making?',["Exodus 31:2–3"]],
+['While Moses is away, the people make a golden calf. Moses breaks the tablets and prays for the people.','Aaron claimed he threw the gold in the fire and the calf came out.','Aaron made an excuse. Why is it better to just admit when we’re wrong?',["Exodus 32:24"]],
+['Moses pleads for God to stay with Israel and asks to see His glory.','The LORD spoke to Moses face to face, as a man speaks to his friend.','What would you like to talk to God about, like a friend?',["Exodus 33:11"]],
+['God makes new tablets, tells Moses His name and character, and renews the covenant.','Moses’ face shone after he talked with God.','God said He is merciful and slow to anger. How can we be like that?',["Exodus 34:29"]],
+['The people gladly bring gifts for the tabernacle, and skilled workers get ready to build.','Skilled women spun yarn and brought it as their gift.','People gave because their hearts were moved. What makes you want to give?',["Exodus 35:25"]],
+['The workers build the tabernacle’s curtains, frames, and veil.','The people gave so much that Moses had to tell them to stop.','Can you imagine giving too much? How can we be that generous?',["Exodus 36:6–7"]],
+['Bezalel makes the ark, the table, the lampstand, and the incense altar.','The ark was made of acacia wood and covered with pure gold inside and out.','Bezalel did careful work for God. How can you do your best for Him?',["Exodus 37:1–2"]],
+['The workers make the bronze altar, the basin, and the courtyard, and the metal is counted.','The bronze basin was made from the mirrors of the women who served at the tent.','The women gave up something useful for God. What could you share?',["Exodus 38:8"]],
+['The priests’ clothes are finished, and Moses sees that all the work was done as God commanded.','The high priest wore a gold plate that said, “Holy to the LORD.”','Moses blessed the workers. Who could you thank for their hard work?',["Exodus 39:30"]],
+['The tabernacle is set up, and the glory of the LORD fills it.','Even Moses couldn’t go in because the cloud had settled on it.','God came to live with His people. How does that make you feel?',["Exodus 40:35"]]
+],
+LEV:[
+['God tells Moses how the people should bring burnt offerings.','People who couldn’t bring a larger animal could bring turtledoves or pigeons.','God made a way for everyone to come to Him. How does that make you feel?',["Leviticus 1:14"]],
+['God gives directions for grain offerings.','Every grain offering had to be seasoned with salt.','What can you offer God to say thank you?',["Leviticus 2:13"]],
+['God gives directions for peace offerings.','The fat of the offering belonged to the LORD.','What does it mean to have peace with God?',["Leviticus 3:16"]],
+['God explains the sin offering for people who sin without meaning to.','There were directions for a priest, a leader, the whole nation, and an ordinary person.','Have you ever hurt someone by accident? How did you make it right?',["Leviticus 4:3, 13, 22, 27"]],
+['God explains when people must confess and bring a guilt offering.','A very poor person could bring fine flour instead of an animal.','Why is it good to admit when we’ve done wrong?',["Leviticus 5:11"]],
+['People who cheat others must pay them back, and the priests get more directions.','The fire on the altar was never allowed to go out.','God said to pay back more than was taken. How can we make things right?',["Leviticus 6:13"]],
+['More directions about guilt offerings and peace offerings.','A peace offering given to say thank you came with bread.','What are you thankful for today?',["Leviticus 7:12–13"]],
+['Aaron and his sons are washed, dressed, and set apart as priests.','Moses poured oil on Aaron’s head.','God set Aaron apart for a job. What job might God have for you?',["Leviticus 8:12"]],
+['Aaron offers the first sacrifices as priest, and God’s glory appears.','Fire came out from the LORD and burned up the offering.','The people shouted and fell on their faces. How can we show God respect?',["Leviticus 9:24"]],
+['Aaron’s sons Nadab and Abihu disobey God in worship and die.','Aaron stayed silent when he heard what God said.','Why does it matter how we treat God?',["Leviticus 10:3"]],
+['God tells Israel which animals they may eat and which they may not.','Locusts and grasshoppers were on the list of foods they could eat.','God’s people lived differently. How should we be different?',["Leviticus 11:22"]],
+['God gives directions for a mother after a baby is born.','Jesus’ mother, Mary, gave the offering that this chapter allows for someone who couldn’t afford a lamb.','Jesus’ family wasn’t rich. What does that tell you about Him?',["Leviticus 12:8; Luke 2:22–24"]],
+['God tells the priests how to check for skin diseases.','A person with the disease had to call out, “Unclean, unclean!”','How can we care for someone who feels left out?',["Leviticus 13:45"]],
+['God explains how someone healed of a skin disease can come back to the community.','After Jesus healed a man with leprosy, He told him to offer the gift Moses commanded.','How can we welcome someone back?',["Leviticus 14:2; Matthew 8:4"]],
+['God gives laws about being clean and unclean in the body. This one is best read by a parent first.','God said these laws kept the people from making His tabernacle unclean.','God cares about every part of life. What can you bring to Him today?',["Leviticus 15:31"]],
+['God gives the Day of Atonement, when the priest makes offerings for everyone’s sins.','One goat was sent away into the wilderness, carrying the people’s sins.','God takes our sins far away. How does that make you feel?',["Leviticus 16:21–22"]],
+['God tells the people where to bring sacrifices and not to eat blood.','God said that the life of the flesh is in the blood.','Why do you think God told them to worship only Him?',["Leviticus 17:11"]],
+['God tells His people not to copy the sexual sins of the nations around them. A parent should read this one first.','God told Israel not to live the way Egypt or Canaan did.','When is it hard to be different from people around you?',["Leviticus 18:3"]],
+['God tells His people to be holy because He is holy, and to love their neighbors.','Farmers had to leave some of the harvest for the poor and for strangers.','How can we love our neighbor this week?',["Leviticus 19:9–10"]],
+['God gives serious punishments for serious sins. A parent should read this one first.','God called the promised land “a land flowing with milk and honey.”','God called Israel His own. What does it mean to belong to God?',["Leviticus 20:24"]],
+['God gives rules for how the priests must live.','The high priest was not to tear his clothes.','Leaders set an example. Who watches what you do?',["Leviticus 21:10"]],
+['God gives rules about holy food and offerings without defects.','A newborn animal had to stay with its mother for seven days before it could be offered.','God asks for our best. How can we give Him our best?',["Leviticus 22:27"]],
+['God lists the special feasts for Israel, including Passover, Weeks, and Booths.','During the Feast of Booths, the people lived in shelters for seven days.','What special days help our family remember God?',["Leviticus 23:42"]],
+['Directions for the lamps and holy bread, and a man is punished for cursing God’s name.','Twelve loaves of bread were set out in two piles.','How can we use God’s name with respect?',["Leviticus 24:5–6"]],
+['God tells Israel to let the land rest every seventh year and to celebrate a year of Jubilee.','In the Jubilee, held every fiftieth year, people could go back to their family’s land.','God wants people and land to rest. How does our family rest?',["Leviticus 25:10"]],
+['God promises blessings for obeying and warns what will happen if Israel turns away.','God promised that if Israel confessed, He would remember His covenant.','Even when we fail, God listens. What do you need to tell Him?',["Leviticus 26:40–42"]],
+['God gives directions about vows and gifts promised to Him.','A tenth of the land’s crops belonged to the LORD.','Why is it important to do what we say we’ll do?',["Leviticus 27:30"]]
+],
+NUM:[
+['God tells Moses to count the men of Israel who can go to war.','The total came to 603,550 men.','God knew each person by name. How does it feel that He knows yours?',["Numbers 1:46"]],
+['God tells each tribe where to camp around the tabernacle.','Judah camped on the east side, toward the sunrise.','God’s tent was in the middle. How can we keep God at the center?',["Numbers 2:3"]],
+['The Levites are counted and given jobs caring for the tabernacle.','The Levites belonged to God in place of Israel’s firstborn.','Everyone had a job. What is your job in our family?',["Numbers 3:12"]],
+['Each group of Levites is told what to carry when the camp moves.','The men who did this work were thirty to fifty years old.','Some jobs are hidden but important. What quiet job could you do well?',["Numbers 4:3"]],
+['God gives directions about making things right and about a wife accused of being unfaithful. A parent should read this one first.','A person who wronged someone had to confess, pay it back, and add a fifth.','What does it take to make something right?',["Numbers 5:7"]],
+['God explains the Nazirite vow and gives a blessing for the priests to say.','A Nazirite didn’t cut his hair or drink wine.','Who could you bless with kind words tonight?',["Numbers 6:3–5"]],
+['The leaders of each tribe bring gifts for the tabernacle.','The leaders brought six wagons and twelve oxen.','Each tribe gave the same gift. Why is every person’s gift important?',["Numbers 7:3"]],
+['The lamps are set up, and the Levites are set apart to serve.','Levites stopped their regular service at age fifty.','How can older people and younger people serve God together?',["Numbers 8:25"]],
+['Israel keeps the Passover, and a cloud over the tabernacle shows them when to move.','When the cloud lifted they set out, and when it settled they camped.','Israel waited for God to lead. When is it hard for you to wait?',["Numbers 9:17"]],
+['Silver trumpets are made, and Israel leaves Mount Sinai.','The two trumpets were made of hammered silver.','What reminds you to listen to God?',["Numbers 10:2"]],
+['The people complain, God sends quail, and seventy elders help Moses.','The people missed the fish, cucumbers, and melons of Egypt.','It’s easy to complain. What can we thank God for instead?',["Numbers 11:5"]],
+['Miriam and Aaron speak against Moses, and God defends him.','Moses is called more humble than anyone on earth.','What does it mean to be humble?',["Numbers 12:3"]],
+['Twelve spies explore Canaan. Ten are afraid of the people there, but Caleb says they can take it.','The spies carried back one cluster of grapes on a pole between two men.','The spies saw giants. What feels like a giant to you?',["Numbers 13:23"]],
+['The people refuse to go into the land, so God says they will wander for forty years.','Only Caleb and Joshua, from that group of adults, would enter the land.','Caleb trusted God when others were afraid. How can you do that?',["Numbers 14:29–30"]],
+['God gives more laws about offerings and tells the people to wear tassels as a reminder.','The tassels had a blue cord.','What helps you remember to follow God?',["Numbers 15:38–39"]],
+['Korah and others rebel against Moses and Aaron, and the ground swallows them.','Aaron stood between the dead and the living, and the plague stopped.','Korah was jealous. How can jealousy cause trouble?',["Numbers 16:48"]],
+['Aaron’s staff sprouts, showing that God chose him to be priest.','Aaron’s staff budded, blossomed, and grew ripe almonds overnight.','God settled the argument. How can we trust God when people disagree?',["Numbers 17:8"]],
+['God explains the duties of priests and Levites and how they will be supported.','The priests received no land because God said He was their share.','How can we thank people who serve at our church?',["Numbers 18:20"]],
+['God gives directions for making water to purify the unclean.','The ashes came from a red cow that had never worn a yoke.','God gave a way to be made clean. How does Jesus make us clean?',["Numbers 19:2"]],
+['Moses strikes a rock instead of speaking to it, and God says he will not enter the land. Miriam and Aaron die.','Even though Moses disobeyed, plenty of water came out.','Moses acted out of anger. What can you do when you’re frustrated?',["Numbers 20:11"]],
+['The people complain and are bitten by snakes. Those who look at a bronze snake live.','Jesus compared Himself being lifted up to the bronze snake.','What does it mean to look to Jesus?',["Numbers 21:9; John 3:14"]],
+['The king of Moab hires Balaam to curse Israel, and an angel blocks his way.','God made Balaam’s donkey talk.','Balaam’s donkey saw what he couldn’t. Who helps you see when you’re wrong?',["Numbers 22:28"]],
+['Balaam tries to speak against Israel, but God has him bless them instead.','Balaam said God doesn’t lie or change His mind like people do.','God keeps His word. Which promise of His can you count on?',["Numbers 23:19"]],
+['Balaam blesses Israel again and speaks of a star that will come out of Jacob.','King Balak was so angry that he clapped his hands together.','God turned a curse into a blessing. When have you seen God turn something around?',["Numbers 24:10"]],
+['Israel turns to sexual sin and idols at Peor, and a plague kills many people. A parent should read this one first.','24,000 people died in the plague.','Why does God want us to worship only Him?',["Numbers 25:9"]],
+['A new generation of Israel is counted before entering the land.','The new total was 601,730 men.','God was faithful to a new generation. What do you want to pass on to others?',["Numbers 26:51"]],
+['Five sisters ask for their father’s land, and Joshua is chosen to follow Moses.','God said the daughters of Zelophehad were right.','The sisters spoke up respectfully. When should you speak up?',["Numbers 27:7"]],
+['God lists the offerings for each day, each week, each month, and the feasts.','Two lambs were offered every day, one in the morning and one in the evening.','What could you do with God each morning and night?',["Numbers 28:3–4"]],
+['God gives directions for the offerings of the seventh month.','The first day of the seventh month was a day for blowing trumpets.','How can we make time to celebrate God?',["Numbers 29:1"]],
+['God gives laws about keeping promises made to Him.','A man who made a vow to God had to do everything he said.','What promise do you need to keep?',["Numbers 30:2"]],
+['Israel fights the Midianites, and the captured goods are divided. This is a hard chapter, so a parent should read it first.','Not one of Israel’s soldiers was missing after the battle.','This chapter is hard to understand. What questions would you like to ask God?',["Numbers 31:49"]],
+['Reuben and Gad ask to live east of the Jordan and promise to help the other tribes first.','Moses warned them, “Be sure your sin will find you out.”','They promised to help the others before resting. How can we put others first?',["Numbers 32:23"]],
+['Moses records Israel’s journey from Egypt to the plains of Moab.','Aaron was 123 years old when he died.','Moses wrote down where God had led them. What has God brought our family through?',["Numbers 33:39"]],
+['God sets the borders of the land and names men to divide it.','The Great Sea was the western border.','God planned a home for His people. What do you love about our home?',["Numbers 34:6"]],
+['God sets aside cities for the Levites and places of safety for someone who kills by accident.','There were six cities of refuge.','Where do you go when you need to feel safe?',["Numbers 35:6"]],
+['A rule is given to keep each tribe’s land in the family.','The daughters of Zelophehad did just what God commanded.','How can we do what’s fair for everyone?',["Numbers 36:10"]]
+],
+DEU:[
+['Moses reminds Israel how they refused to enter the land and wandered in the wilderness.','The trip from Horeb to Kadesh-barnea should have taken eleven days.','Israel was afraid and didn’t trust God. What are you afraid of?',["Deuteronomy 1:2"]],
+['Moses recalls the years of wandering and the defeat of King Sihon.','Moses told them they had lacked nothing for forty years.','God took care of Israel for forty years. How has He cared for us?',["Deuteronomy 2:7"]],
+['Israel defeats King Og, and Moses is told he will only see the land from a mountain.','King Og’s iron bed was nine cubits long.','God told Moses no. What can we do when God’s answer is no?',["Deuteronomy 3:11"]],
+['Moses tells the people to obey God’s laws and never worship idols.','Moses told them to teach what they had seen to their children and grandchildren.','What story about God could our family tell again and again?',["Deuteronomy 4:9"]],
+['Moses repeats the Ten Commandments to the new generation.','God wrote the commandments on two tablets of stone.','Why do you think Moses repeated these rules?',["Deuteronomy 5:22"]],
+['Moses tells Israel to love God with all their heart, soul, and strength.','Jesus called this command the greatest one.','Moses said to talk about God at home and on the road. When can we do that?',["Deuteronomy 6:5; Matthew 22:37–38"]],
+['Moses says God chose Israel because He loved them, not because they were a large nation.','Moses said Israel was the fewest of all peoples.','God loves you because He chooses to. How does that make you feel?',["Deuteronomy 7:7"]],
+['Moses tells the people to remember God when life gets easy.','Their clothes didn’t wear out for forty years.','Why is it easy to forget God when things are going well?',["Deuteronomy 8:4"]],
+['Moses reminds Israel that God gives them the land because of His promise, not their goodness.','Moses prayed forty days and nights for the people.','God was patient with Israel. When has someone been patient with you?',["Deuteronomy 9:18"]],
+['God gives new stone tablets, and Moses tells Israel to fear and love God.','God commands His people to love the foreigner, because they were foreigners in Egypt.','Who is new around you that needs a friend?',["Deuteronomy 10:19"]],
+['Moses sets before Israel a blessing for obeying and a curse for disobeying.','Moses told them to write God’s words on their doorposts.','Where could we put a Bible verse in our house?',["Deuteronomy 11:20"]],
+['Israel must worship only where God chooses and tear down idols.','Moses told them to rejoice together with their families in worship.','What makes worship joyful for you?',["Deuteronomy 12:7"]],
+['Moses warns not to follow anyone who leads them to other gods.','This was true even if a prophet’s sign came true.','How can we tell if someone is teaching the truth about God?',["Deuteronomy 13:1–3"]],
+['Moses repeats which foods are clean and tells the people to give a tenth.','Every three years the tenth was shared with Levites, foreigners, orphans, and widows.','How can we share what we have with someone in need?',["Deuteronomy 14:28–29"]],
+['Every seventh year, debts are forgiven and servants go free.','A freed servant was not to be sent away empty-handed.','Has anyone ever forgiven you something you owed?',["Deuteronomy 15:13"]],
+['Moses repeats the three yearly feasts and tells the people to choose fair judges.','No one was to come to the feasts empty-handed.','Why is it important for leaders to be fair?',["Deuteronomy 16:16"]],
+['Moses gives rules for judges and for a future king.','The king had to write his own copy of God’s law and read it all his life.','The king read God’s word every day. How can we do that too?',["Deuteronomy 17:18–19"]],
+['God warns against magic and promises to send a prophet like Moses.','Peter said this promise was about Jesus.','Moses told people to listen to that prophet. How do we listen to Jesus?',["Deuteronomy 18:15; Acts 3:22–26"]],
+['Cities of refuge are set apart, and truthful witnesses are required.','One witness wasn’t enough to convict someone. It took two or three.','Why is it wrong to say something false about someone?',["Deuteronomy 19:15"]],
+['Moses gives rules for going to war.','Fruit trees were not to be cut down during a siege.','God told them not to be afraid. What helps you be brave?',["Deuteronomy 20:19"]],
+['Moses gives laws about unsolved deaths, family matters, and burial.','Paul applied a verse in this chapter to Jesus’ death on the cross.','What did Jesus take on Himself for us?',["Deuteronomy 21:23; Galatians 3:13"]],
+['Laws about helping neighbors, safety, and marriage. The second half is best read by a parent first.','New houses needed a railing around the roof so no one would fall.','How can we help keep other people safe?',["Deuteronomy 22:8"]],
+['Laws about the community, runaway slaves, and keeping vows.','You could eat grapes in a neighbor’s vineyard but not carry any away in a bag.','Why should we keep our promises to God?',["Deuteronomy 23:24"]],
+['Laws about marriage, loans, and fair treatment of the poor.','A newly married man stayed home from war for one year.','God cares how workers are paid. How can we treat people fairly?',["Deuteronomy 24:5"]],
+['Laws about fairness in court, family, and business.','An ox was not to be muzzled while it was treading grain.','God wants honest weights and measures. How can we be honest in small things?',["Deuteronomy 25:4"]],
+['The people bring the first of their crops and thank God for bringing them out of Egypt.','They carried their first crops in a basket.','What “first” could you give to God?',["Deuteronomy 26:2"]],
+['Moses tells the people to write the law on stones and to speak blessings and curses on two mountains.','The people were to answer “Amen” to each curse.','“Amen” shows we agree. What truth about God can you say amen to?',["Deuteronomy 27:15"]],
+['Moses describes blessings for obeying and terrible curses for turning from God.','The blessings cover the city, the field, coming in, and going out.','How does obeying God protect us?',["Deuteronomy 28:3, 6"]],
+['Moses renews the covenant with everyone, from leaders to children.','Moses said the secret things belong to God.','What’s something about God you don’t understand yet?',["Deuteronomy 29:29"]],
+['Moses promises God will bring His people back if they return to Him, and tells them to choose life.','Moses said God’s command is not too hard or too far away.','What does it look like to choose God today?',["Deuteronomy 30:11"]],
+['Moses tells Israel to be strong and names Joshua as the next leader.','Moses was 120 years old.','Moses said God will not leave you. When do you need to remember that?',["Deuteronomy 31:2"]],
+['Moses teaches Israel a song about God’s faithfulness and their unfaithfulness.','Moses said God cared for Israel like an eagle with its young.','Songs help us remember. Which song reminds you of God?',["Deuteronomy 32:11"]],
+['Moses blesses each tribe before he dies.','Moses said, “Underneath are the everlasting arms.”','What do you picture when you hear that God’s arms are under you?',["Deuteronomy 33:27"]],
+['Moses sees the promised land from Mount Nebo and dies. Joshua leads Israel.','No one knows where Moses is buried.','Moses finished what God gave him to do. What do you want to finish well?',["Deuteronomy 34:6"]]
+],
+JOS:[
+['God tells Joshua to be strong and courageous and to lead Israel into the land.','God told Joshua to think about His law day and night.','God told Joshua, “Be strong.” When do you need to be brave?',["Joshua 1:8"]],
+['Rahab hides two spies in Jericho and asks them to save her family.','Rahab hung a scarlet cord in her window as a sign.','Rahab trusted God even though she wasn’t an Israelite. What does that show?',["Joshua 2:18, 21"]],
+['God stops the Jordan River, and Israel crosses on dry ground.','The river was at flood stage when it stopped.','The priests stepped in first. When have you had to take a first step?',["Joshua 3:15–16"]],
+['Israel sets up twelve stones to remember how God brought them across the Jordan.','One man from each tribe carried a stone.','What could we keep to remember something God did?',["Joshua 4:4–5"]],
+['Israel keeps the Passover in the land, and Joshua meets the commander of the LORD’s army.','The manna stopped the day after they ate food from the land.','Joshua took off his sandals to show respect. How do you show God respect?',["Joshua 5:12"]],
+['Israel marches around Jericho, and the walls fall down. Rahab’s family is saved.','They marched around the city seven times on the seventh day.','God’s plan sounded strange, but they obeyed. When is it hard to obey?',["Joshua 6:15"]],
+['Israel loses a battle because Achan stole and hid what belonged to God.','Achan buried a robe, silver, and gold under his tent.','Achan’s sin hurt others. How can what we do affect our family?',["Joshua 7:21"]],
+['Israel captures the city of Ai, and Joshua reads God’s law to everyone.','Joshua read every word, with women, children, and foreigners listening.','Everyone listened together. How can our family listen to God’s word?',["Joshua 8:35"]],
+['The people of Gibeon trick Israel into making a peace treaty.','They brought dry, crumbly bread and worn-out sandals to look like they came from far away.','Israel didn’t ask God first. What should you ask God about?',["Joshua 9:4–5"]],
+['Israel defends Gibeon, and the sun stands still during the battle.','More men died from hailstones than from Israel’s swords.','Joshua kept his promise to Gibeon. Why should we keep our word?',["Joshua 10:11"]],
+['Joshua defeats the kings of the north.','Joshua left nothing undone that God had commanded Moses.','How can you finish a job you’ve been given?',["Joshua 11:15"]],
+['A list of the kings Israel defeated.','Joshua’s list has thirty-one kings.','God kept His promises one battle at a time. What is He helping you with now?',["Joshua 12:24"]],
+['Joshua is old, and God tells him there is still land to take. The eastern land is divided.','The tribe of Levi received no land because the LORD was their inheritance.','What is better than owning a lot of things?',["Joshua 13:33"]],
+['Caleb asks for the hill country God promised him.','Caleb was eighty-five and said he was still as strong as when he was forty.','Caleb followed God with his whole heart. How can we do that?',["Joshua 14:10–11"]],
+['The borders and cities of Judah are listed, and Caleb’s daughter asks for springs of water.','Caleb’s daughter Achsah received the upper and lower springs.','Achsah asked her father for what she needed. What can you ask your heavenly Father for?',["Joshua 15:19"]],
+['The land given to Ephraim is described.','Ephraim did not drive out the Canaanites who lived in Gezer.','They stopped before the job was done. What job do you need to finish?',["Joshua 16:10"]],
+['Manasseh receives land, and the tribes of Joseph ask for more.','The five daughters of Zelophehad received their land here.','God kept His promise to the sisters. What promise are you waiting on?',["Joshua 17:3–4"]],
+['Joshua sends men to map the rest of the land, and Benjamin receives its share.','Three men from each tribe were sent to survey the land.','Joshua asked why they were waiting. What have you been putting off?',["Joshua 18:4"]],
+['The last tribes receive their land, and Joshua receives a city.','Joshua received his own land last.','Joshua let everyone else go first. When can you do that?',["Joshua 19:49"]],
+['Six cities of refuge are set apart.','Foreigners living in Israel could use the cities too.','God’s safety was for everyone. Who could you help feel safe?',["Joshua 20:9"]],
+['The Levites receive cities to live in from the other tribes.','Not one of God’s good promises to Israel failed.','Which of God’s promises has He kept for you?',["Joshua 21:45"]],
+['The eastern tribes build an altar, and the others almost go to war until they talk it out.','They named the altar a witness that the LORD is God.','They listened before fighting. How could that help in an argument?',["Joshua 22:34"]],
+['Joshua, now old, tells Israel’s leaders to stay faithful to God.','Joshua told them that one of them could chase a thousand because God fought for them.','What helps you stay close to God?',["Joshua 23:10"]],
+['Joshua reviews God’s goodness and calls Israel to choose whom they will serve. Joshua dies.','Joshua said, “As for me and my house, we will serve the LORD.”','How can our house serve the LORD?',["Joshua 24:15"]]
+],
+JDG:[
+['Some tribes take their land, but many fail to drive out the Canaanites.','Judah couldn’t drive out the people of the plain because they had iron chariots.','Israel only partly obeyed. Why does that cause trouble?',["Judges 1:19"]],
+['A new generation forgets God, and a pattern begins: they sin, suffer, and God sends judges to save them.','That generation did not know the LORD or what He had done for Israel.','How can we make sure we don’t forget God?',["Judges 2:10"]],
+['God uses Othniel, Ehud, and Shamgar to rescue Israel. Ehud’s story is violent, so a parent should read it first.','Ehud was left-handed.','God used something different about Ehud. What’s different about you that God can use?',["Judges 3:15"]],
+['Deborah and Barak defeat Sisera’s army, and a woman named Jael kills Sisera.','Deborah judged Israel under a palm tree.','Barak wanted Deborah with him. Who helps you be brave?',["Judges 4:4–5"]],
+['Deborah and Barak sing about God’s victory.','The land had peace for forty years after this.','What could you sing or say to thank God for helping you?',["Judges 5:31"]],
+['God calls Gideon to save Israel from Midian, and Gideon asks for signs.','Gideon was beating out wheat in a winepress to hide it from the Midianites.','Gideon felt too small. When do you feel that way?',["Judges 6:11"]],
+['God shrinks Gideon’s army and defeats Midian with trumpets, jars, and torches.','Gideon’s army went from 32,000 men down to 300.','God didn’t need a big army. What does that teach us?',["Judges 7:3, 6–7"]],
+['Gideon chases Midian’s kings and refuses to be king, but he makes an ephod that becomes an idol.','Gideon said, “The LORD will rule over you.”','Something good turned into a trap. What can take God’s place in our hearts?',["Judges 8:23"]],
+['Gideon’s son Abimelech kills his brothers to become king, and he later dies in battle.','A woman dropped a millstone on Abimelech’s head.','Abimelech wanted power more than what was right. Why is that dangerous?',["Judges 9:53"]],
+['Tola and Jair lead Israel, and the people turn from God again and then cry out to Him.','Jair had thirty sons who rode thirty donkeys.','Israel got rid of its idols. What might you need to get rid of?',["Judges 10:4"]],
+['Jephthah defeats Ammon but makes a foolish vow that costs him his daughter. A parent should read this one first.','Jephthah had been driven away by his half brothers.','Why should we think carefully before making a promise?',["Judges 11:2"]],
+['Ephraim quarrels with Jephthah, and three more judges lead Israel.','People were caught because they said “Sibboleth” instead of “Shibboleth.”','A quarrel turned into a war. How can we stop a fight early?',["Judges 12:6"]],
+['An angel promises Manoah and his wife a son, and Samson is born.','The angel went up in the flame of the altar.','Manoah asked God how to raise his son. What can parents ask God for?',["Judges 13:20"]],
+['Samson kills a lion, marries a Philistine woman, and tells a riddle at the wedding.','Samson found bees and honey in the lion’s body.','Samson often did what he wanted. How do we choose what’s right?',["Judges 14:8"]],
+['Samson fights the Philistines after they wrong him.','Samson struck down a thousand men with a donkey’s jawbone.','One side hurt the other, back and forth. How can we stop getting even?',["Judges 15:15"]],
+['Delilah tricks Samson, and he is captured. He dies bringing down the Philistine temple.','Samson’s hair began to grow again in prison.','Samson prayed at the end. Is it ever too late to talk to God?',["Judges 16:22"]],
+['A man named Micah makes idols and hires his own priest.','Micah had stolen 1,100 pieces of silver from his mother and gave it back.','Micah made up his own way to worship. Why does God’s way matter?',["Judges 17:2–3"]],
+['The tribe of Dan steals Micah’s idols and takes a city for itself.','Dan’s spies said the land lacked nothing.','They took what wasn’t theirs. How should we treat other people’s things?',["Judges 18:10"]],
+['A terrible crime is done to a woman in Gibeah. This chapter is not for children, so a parent should read it alone first.','People said nothing like this had happened since Israel left Egypt.','What can we do when we hear about something very wrong?',["Judges 19:30"]],
+['The other tribes go to war against Benjamin over the crime. A parent should read this one first.','Benjamin had 700 left-handed men who could sling a stone at a hair and not miss.','The people wept and prayed. What makes you sad that you can pray about?',["Judges 20:16"]],
+['Israel tries to save the tribe of Benjamin in ways that hurt more people. A parent should read this one first.','There was no king in Israel in those days.','What happens when everyone does whatever they want?',["Judges 21:25"]]
+],
+RUT:[
+['Naomi loses her husband and sons in Moab. Her daughter-in-law Ruth refuses to leave her, and they go to Bethlehem.','Ruth told Naomi, “Your people shall be my people, and your God my God.”','Ruth was a loyal friend. How can you be loyal to someone?',["Ruth 1:16"]],
+['Ruth gathers leftover grain in the field of Boaz, who treats her kindly.','Boaz told his workers to leave extra grain on purpose for Ruth.','Boaz was kind without being asked. How could you do that?',["Ruth 2:16"]],
+['Ruth asks Boaz to take care of her as a family redeemer.','Boaz gave Ruth six measures of barley to take home to Naomi.','Boaz wanted to do things the right way. Why does that matter?',["Ruth 3:15, 17"]],
+['Boaz marries Ruth, and they have a son named Obed, King David’s grandfather.','A man took off his sandal to make the agreement official.','God turned Naomi’s sadness into joy. When has God done that for you?',["Ruth 4:7–8"]]
 ],
 MAT:[
 ['Matthew traces Jesus’ family line from Abraham through David. An angel tells Joseph to take Mary as his wife, and Jesus is born.','Matthew’s family list includes four women besides Mary: Tamar, Rahab, Ruth, and the wife of Uriah.','Joseph obeyed God even when it was hard to understand. When is it hard for you to obey?',["Matthew 1:3, 5–6, 16"]],
@@ -1045,7 +1246,7 @@ function openReader(code,ch){
     fetch('https://api.esv.org/v3/passage/text/?q='+encodeURIComponent(q)+'&include-headings=false&include-footnotes=false&include-short-copyright=false&include-passage-references=false&include-verse-numbers=true&include-first-verse-numbers=true',{headers:{Authorization:'Token '+key}})
       .then(r=>r.ok?r.json():Promise.reject()).then(j=>{const t=(j.passages||[])[0];if(!t)throw 0;return{src:'ESV',html:fmtESV(t)};})
     :fetch('https://bible-api.com/'+encodeURIComponent(BMAP[code].name+' '+ch)+'?single_chapter_book_matching=indifferent&translation='+(S.ver==='KJV'?'kjv':'web'))
-      .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.verses||!j.verses.length)throw 0;return{src:(j.translation_name||'World English Bible')+'. Add your ESV key in the Bible tab to read the ESV.',html:'<p>'+j.verses.map(v=>'<sup>'+v.verse+'</sup>'+esc(String(v.text).trim())).join(' ')+'</p>'};});
+      .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.verses||!j.verses.length)throw 0;return{src:(j.translation_name||'World English Bible')+'',html:'<p>'+j.verses.map(v=>'<sup>'+v.verse+'</sup>'+esc(String(v.text).trim())).join(' ')+'</p>'};});
   p.then(res=>{if(U.reader!==my)return;Object.assign(my,{st:'ok'},res);if(!editing())render();})
    .catch(()=>{if(U.reader!==my)return;my.st='err';render();});
 }
@@ -1067,7 +1268,8 @@ function vReader(){
   const done=!rd?'<div class="actions"><button class="btn primary" data-a="rmark">Mark '+ref+' read</button></div>':
     '<div class="actions">'+(firstToday||reToday(r.code,r.ch)?'<div class="btn gilt">Read today ✓</div>':'<button class="btn ghost" data-a="rre">Log a re-read</button>')+nextBtn+'</div>';
   return '<div class="rtop"><button class="back" data-a="rclose">‹ Done</button>'+tm+'</div>'+
-    '<h2 class="title">'+ref+'</h2>'+(r.src?'<div class="ctx">'+esc(r.src)+'</div>':'')+
+    '<h2 class="title">'+ref+'</h2>'+(r.src?'<div class="ctx">'+esc(r.src)+(r.st==='ok'&&!esvKey()&&!U.esvAsk?' <button class="link" style="margin:0 0 0 6px" data-a="esvask">Read in the ESV</button>':'')+'</div>':'')+
+    (U.esvAsk&&!esvKey()?'<div class="confirm"><strong>Turn on ESV text</strong><p class="note">Paste the free key from <a href="https://api.esv.org" target="_blank" rel="noopener">api.esv.org</a>. You only do this once on each phone.</p><input class="t" id="esvk" aria-label="ESV key" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="actions"><button class="btn ghost" data-a="esvask">Cancel</button><button class="btn primary" data-a="esvsave">Save</button></div></div>':'')+
     '<div class="aurow">'+au+'</div>'+body+done+
     '<div class="actions"><button class="btn ghost" data-a="newEntry" data-p="'+esc(ref)+'">Write a SOAP entry</button></div>'+
     '<p class="note"><a href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener" style="color:var(--accent)">Open '+ref+' in YouVersion</a></p>'+
@@ -1183,8 +1385,7 @@ function vBible(){
       '<div class="bar"><i style="width:'+(t/TOTAL*100)+'%"></i></div><p class="note">'+(t/TOTAL*100).toFixed(1)+'% of the whole Bible</p></div>'+
     '<div class="seg"><button data-a="test" data-p="ot" class="'+(!nt?'on':'')+'">Old Testament</button><button data-a="test" data-p="nt" class="'+(nt?'on':'')+'">New Testament</button></div>'+
     '<label class="ver">Translation for reading links<select data-a="ver">'+opts+'</select></label>'+
-    (esvKey()?'<div class="ver"><span>ESV verse auto-fill is on</span><button class="link" style="margin:0" data-a="esvoff">Remove key</button></div>':
-      '<div class="ver" style="flex-wrap:wrap;gap:8px"><span>ESV verse auto-fill</span><span style="display:flex;gap:8px;width:100%"><input class="t" id="esvk" placeholder="Paste your ESV API key" autocomplete="off" style="margin:0"><button class="btn primary" style="flex:0 0 auto;padding:10px 16px" data-a="esvsave">Save</button></span><span class="note" style="margin:0">Get a free key at <a href="https://api.esv.org" target="_blank" rel="noopener">api.esv.org</a>. It’s saved on this phone only.</span></div>')+list;
+    list;
 }
 
 function vBook(){
@@ -1267,6 +1468,13 @@ function render(){
   if(y)document.getElementById('scr').scrollTop=y;
 }
 function editing(){const a=document.activeElement;return a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')&&a.closest('#app');}
+function fitApp(){
+  const el=document.getElementById('app');if(!el)return;
+  const home=navigator.standalone===true,tall=matchMedia('(orientation:portrait)').matches;
+  if(home&&tall){el.style.bottom='auto';el.style.height=Math.max(screen.width,screen.height)+'px';}
+  else{el.style.bottom='';el.style.height='';}
+}
+fitApp();window.addEventListener('resize',fitApp);window.addEventListener('pageshow',fitApp);
 function toTop(){const el=document.getElementById('scr');if(el)el.scrollTop=0;}
 
 // ── events ──────────────────────────────────
@@ -1344,15 +1552,16 @@ document.addEventListener('click',e=>{
     commit(st=>{delete st.verses[id];},'Memory verse deleted');
   }
   else if(a==='famdone'){commit(st=>{st.fam[today()]=true;},'Family devotion marked done');}
+  else if(a==='famundo'){commit(st=>{delete st.fam[today()];},'Family devotion unchecked');}
   else if(a==='vlookup'){lookup(true);}
   else if(a==='pbook'){U.tab='bible';U.book=p;render();toTop();}
-  else if(a==='esvsave'){const el=document.getElementById('esvk'),v=el?el.value.trim():'';if(v){try{localStorage.setItem('abide_esv',v);}catch(x){}}render();}
+  else if(a==='esvsave'){const el=document.getElementById('esvk'),v=el?el.value.trim():'';if(v){try{localStorage.setItem('abide_esv',v);}catch(x){}U.esvAsk=false;if(U.reader){openReader(U.reader.code,U.reader.ch);return;}}render();}
+  else if(a==='esvask'){U.esvAsk=!U.esvAsk;render();}
   else if(a==='augo')auSubmit(false);
   else if(a==='aureset')auSubmit(true);
   else if(a==='aumode'){const el=document.getElementById('auem');if(el)AS.email=el.value;AS.mode=AS.mode==='up'?'in':'up';AS.err=AS.msg='';render();}
   else if(a==='auretry')auConnect();
   else if(a==='auout'){AS.email=A?A.email:'';AS.mode='in';AS.err=AS.msg='';auStop();A=null;saveA();UNDO=[];U.snack=null;render();toTop();}
-  else if(a==='esvoff'){try{localStorage.removeItem('abide_esv');}catch(x){}render();}
   else if(a==='open'){U.tab='journal';U.open=p;U.del=false;U.draft=null;render();toTop();}
   else if(a==='closeEntry'){U.open=null;U.del=false;render();toTop();}
   else if(a==='askDel'){U.del=true;render();}
