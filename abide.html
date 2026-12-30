@@ -155,7 +155,21 @@ body.picking .toast{bottom:calc(var(--hbh,176px) + 70px + env(safe-area-inset-bo
 .trname{font-size:13px;font-weight:600;color:var(--muted);margin-top:16px}
 header .gear{position:absolute;right:96px;top:calc(env(safe-area-inset-top,0px) + 12px);width:44px;height:44px;display:flex;align-items:center;justify-content:center}
 header .gear svg,.rbar svg,.chk svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-header{padding-right:146px}
+header{padding-right:190px}
+header .gear.sb{right:140px}
+.sfab{display:none;position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:14;width:44px;height:44px;border-radius:50%;background:var(--wine);color:var(--on-wine);align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.sfab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+html.scr .sfab{display:flex}
+#tsheet.srch{top:0;max-height:none;border-radius:0;padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
+#tsheet.srch .shx{top:calc(env(safe-area-inset-top,0px) + 10px)}
+#tsheet.srch .find{margin:0 44px 0 0}
+#tsheet.srch>.back{margin:0}
+#sres{margin-top:10px}
+#sres .askb{display:flex;align-items:center;gap:12px;font-family:var(--sans);font-size:16px;font-weight:600;border:1px solid var(--gilt);border-radius:12px;padding:13px 14px;background:var(--gilt-soft);margin-bottom:6px}
+#sres .askb small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+#sres h3{font-family:var(--sans);font-size:14px;font-weight:600;color:var(--muted);margin:20px 2px 2px}
+#sres button.mine{font-family:var(--sans);font-size:16px;font-weight:600;padding:12px 4px}
+#sres .mine small{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rbar{position:sticky;top:0;z-index:12;background:var(--wine);color:var(--on-wine);padding:calc(env(safe-area-inset-top,0px) + 6px) 6px 6px;display:flex;align-items:center;gap:2px}
 .rbar button{min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px}
 .rbar .rb{padding:0 10px 0 4px;font-size:15px}
@@ -307,6 +321,8 @@ html.scr .tpill.fl{display:inline-flex}
 #tsheet.big .title{padding-right:44px;padding-top:18px}
 .hrowset{display:flex;align-items:center;border-bottom:1px solid var(--line)}.hrowset .set{border-bottom:0;flex:1;padding-left:8px}
 .mv{flex:0 0 40px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--accent)}.mv:disabled{opacity:.25}.mv svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.toast{pointer-events:none}.toast button{pointer-events:auto}
+body.snk main{padding-bottom:64px}
 .np{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pct{display:flex;align-items:baseline;gap:12px}.pct b{font-family:var(--serif);font-size:58px;font-weight:600;line-height:1}
 .pct+.bar{height:10px;border-radius:5px;margin-top:14px}
@@ -346,7 +362,7 @@ h2 small{font-family:var(--sans);font-size:13px;font-weight:400;color:var(--mute
 window.onerror=function(m,s,l){var a=document.getElementById('app');if(a&&a.querySelector('.loading'))a.innerHTML='<div style="padding:60px 20px;font-family:sans-serif;color:#b00">App error: '+String(m).replace(/</g,'&lt;')+' (line '+l+')</div>';};
 </script>
 <script>
-const SK='abide_v1',BUILD='2026-12-30b';
+const SK='abide_v1',BUILD='2026-12-30d';
 const FB='https://family-fit-78619-default-rtdb.firebaseio.com/abide';
 
 // Firebase web key: identifies the project only. The database rules protect the data.
@@ -565,6 +581,8 @@ function isRead(c,ch){return !!(S.read[c]&&S.read[c]['c'+ch]);}
 function countRead(c){return S.read[c]?Object.keys(S.read[c]).length:0;}
 function nextCh(c){const b=BMAP[c];for(let i=1;i<=b.n;i++)if(!isRead(c,i))return i;return null;}
 function totalRead(){return Object.keys(S.read).reduce((a,c)=>a+(BMAP[c]?countRead(c):0),0);}
+// Share of the Bible read. It says 100 only when every chapter is done.
+function pctRead(t){return t>=TOTAL?'100':t?Math.min(99.9,Math.max(.1,t/TOTAL*100)).toFixed(1):'0';}
 function link(c,ch){return 'https://www.bible.com/bible/'+VERS[S.ver]+'/'+c+'.'+ch+'.'+S.ver;}
 function setRead(c,ch,on){
   if(!S.read[c])S.read[c]={};
@@ -595,11 +613,6 @@ function longest(){
   let best=0,run=0;
   while(ws<=end){run=weekCount(ws)>=goalN()?run+1:0;if(run>best)best=run;ws.setDate(ws.getDate()+7);}
   return best;
-}
-function gapDays(){
-  const ks=Object.keys(S.days).filter(k=>S.days[k]).sort();
-  if(!ks.length)return null;
-  return Math.round((parseDk(today())-parseDk(ks[ks.length-1]))/864e5);
 }
 function reKey(c,ch){return c+'-'+ch;}
 function reCount(c,ch){const r=S.re[reKey(c,ch)];return r?Object.keys(r).reduce((a,k)=>a+r[k],0):0;}
@@ -655,6 +668,7 @@ function chime(){
 function swMs(){return T.sw?(T.sw.acc||0)+(T.sw.at?Date.now()-T.sw.at:0):0;}
 function swFmt(ms){const s=Math.floor(ms/1000),h=Math.floor(s/3600);return (h?h+':'+pad(Math.floor(s%3600/60)):Math.floor(s/60))+':'+pad(s%60);}
 function tick(){
+  if(U.day!==today()){const was=U.day;if(!was||!editing()){U.day=today();if(was&&U.synced)render();}}
   if(T.sw&&T.sw.at)document.querySelectorAll('.swclk').forEach(el=>{el.textContent=swFmt(swMs());});
   if(!T.end)return;
   const rem=T.end-Date.now();
@@ -674,7 +688,7 @@ function vTimer(){
   }else if(T.done){
     const n=nextCh(S.cur);
     inner=H+'<h3 style="margin-top:14px">Time’s up</h3><p class="note">Well done. Mark your chapter or write down what stood out.</p><div class="actions">'+
-      (n?'<button class="btn primary" data-a="tdone" data-p="mark">Mark '+BMAP[S.cur].name+' '+n+' read</button>':'')+
+      (n?'<button class="btn primary" data-a="tdone" data-p="mark">Mark '+chName(S.cur,n)+' read</button>':'')+
       '<button class="btn ghost" data-a="tdone">Close timer</button></div>';
   }else if(T.end||T.left){
     const rem=T.end?T.end-Date.now():T.left;
@@ -699,7 +713,87 @@ function vPill(cls){
 }
 // What's playing, in the timer panel, so music can be paused without leaving a chapter.
 function vNow(){const x=FTR.find(q=>q[0]===FOC.id);return x?'<section class="section np"><strong>♪ '+x[1]+'</strong><button class="btn ghost" data-a="foc" data-p="'+x[0]+'">'+(FOC.a.paused?'Play':'Pause')+'</button></section>':'';}
+// ── search: the Bible, your own words, and Ask AI ──
+function vSearch(){
+  const x='<button class="shx" data-a="sclose" aria-label="Close">✕</button>';
+  if(U.ask)return x+vAsk();
+  return x+'<form class="find" id="find" role="search"><input class="t" id="fq" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="sentences" placeholder="Search or ask a question" aria-label="Search the Bible and your notes, or ask a question" value="'+esc(U.q||'')+'"></form><div id="sres"></div>';
+}
+function srchOpen(){U.tp=false;U.dig=null;U.snack=null;U.sq=true;render();const f=document.getElementById('fq');if(f){f.focus();const n=f.value.length;try{f.setSelectionRange(n,n);}catch(e){}}}
+// Your journal, highlights, memory verses and saved answers. Every word has to be there.
+function mineHits(q){
+  const ws=nrm(q).split(' ').filter(Boolean);if(nrm(q).length<3)return[];
+  const has=t=>{const k=' '+nrm(t)+' ';return ws.every((w,i)=>k.includes(i===ws.length-1?' '+w:' '+w+' '));},o=[];
+  entries().forEach(e=>{const t=[e.ref,e.s,e.o,e.a,e.p].filter(Boolean).join(' ');if(has(t))o.push(['e',e.id,'Journal: '+(e.ref||'Untitled entry'),fmtDate(e.date)]);});
+  hlAll().forEach(h=>{if(has(hlRef(h)+' '+hlText(h)+' '+(h.n||'')))o.push(['h',h.id,'Highlight: '+hlRef(h),h.n||hlText(h)]);});
+  Object.keys(S.verses).forEach(k=>{const v=S.verses[k];if(has(v.ref+' '+v.text))o.push(['v',k,'Memory verse: '+v.ref,v.text]);});
+  studies().forEach(x=>{if(has((x.q||x.ref)+' '+x.t))o.push(['s',x.k,x.q?'Question: '+x.q:'Study: '+x.ref,fmtDate(x.d)]);});
+  return o;
+}
+function mineRow(x){return '<button type="button" class="mine" data-a="smine" data-p="'+x[0]+'.'+esc(x[1])+'">'+esc(x[2])+'<small>'+esc(x[3])+'</small></button>';}
+function mineGo(p){
+  const k=p[0],id=p.slice(2);
+  if(k==='s'){const x=S.study[id];if(!x)return;if(x.q){U.ask={k:id,q:x.q,st:''};render();digTop();}else{U.sq=false;digOpen(x.b,x.ch,hlVs(x),x.x,x.v);}return;}
+  if(k==='e'&&dfDirty()){U.sq=false;dfOpen({});return;}
+  U.sq=false;U.sfrom=false;U.reader=null;U.setv=false;U.hopen=null;U.hn=null;U.draft=null;U.rev=null;U.vdraft=null;U.open=null;U.tab=k==='v'?'verses':'journal';
+  if(k==='e')U.open=id;if(k==='h'){U.jt='h';U.hopen=id;}
+  render();toTop();
+  if(k==='v'){const b=[...document.querySelectorAll('[data-a="vone"]')].find(e=>e.dataset.p===id);if(b)b.click();}
+}
+// Questions are answered only from the sites in DSITES. The search tool can't open any others, and an answer that cites none of them isn't shown.
+const aRules=()=>'You answer questions about the Bible and the Christian faith for an ordinary reader. Rules:\n'+
+'- If the question is not about the Bible, Christian belief, Christian living or church history, reply with only: OFF TOPIC\n'+
+'- If the person may be thinking of suicide or self-harm, or may be in danger, reply with only: CARE\n'+
+'- Otherwise search first, and use only these sites: '+DSITES.join(', ')+'. The Bible text itself is the first source.\n'+
+'- Answer only from what you find there. Every fact and every claim about what Christians believe needs a source. Never fill a gap from memory. If those sites don’t answer it, reply with only: NOT FOUND\n'+
+'- For history and archaeology, find two independent sources, at least one scholarly, or leave it out.\n'+
+'- Give the Bible reference whenever you point to a verse, and only say what that verse says.\n'+
+'- Where Christians or scholars disagree, say so fairly and don’t pick a side.\n'+
+'- For medical, legal or serious personal matters, share what the sources say and suggest talking with a pastor or the right professional.\n'+
+'- Plain, warm words. About 150 to 350 words. No introduction or closing remarks.\n'+
+'Use these headings, each starting with "## ": Short answer, What the Bible says, More to know. End with "## Where Christians differ" only if it matters here.';
+function askPrompt(d){return aRules()+'\n- Link each source next to what it supports.\n\nQuestion: '+d.q;}
+const aiO=()=>U.dig||U.ask;
+const aiP=()=>U.dig?digPrompt(U.dig):askPrompt(U.ask);
+function vSrcList(src){return src.length?'<h3 class="dh">Sources</h3><ol class="dsrc">'+src.map(x=>'<li><a href="'+esc(x[1])+'" target="_blank" rel="noopener">'+esc(x[0]||x[1])+'</a></li>').join('')+'</ol>':'';}
+function vAsk(){
+  const d=U.ask,s=d.k&&S.study[d.k],key=aiKey(),src=s?digSrc(s.s):[],h='<button class="back" data-a="asknew">‹ Search</button>';
+  if(d.st==='busy')return h+'<h2 class="title">'+esc(d.q)+'</h2><div class="nudge" role="status"><strong>'+(d.n?'Reading the sources…':'Looking into it…')+'</strong><p>This can take a minute or two. You can close this and keep reading. Just keep Abide open.</p></div>';
+  if(s)return h+'<h2 class="title">'+esc(d.q)+'</h2><div class="dig">'+mdLite(s.t,src)+'</div>'+vSrcList(src)+
+    '<p class="note">Written by AI on '+shortDate(s.d)+(src.length?'. Tap a number to check its source':'')+'. Test it against the Bible before you teach it.</p>'+
+    '<div class="actions"><button class="btn primary" data-a="asknew">Ask something else</button><button class="btn ghost" data-a="askdel">Remove</button></div>';
+  const er=d.care?'<div class="confirm" role="alert"><strong>You don’t have to carry this alone.</strong><p>If you or someone else is in danger, call 911 now. In the U.S. you can call or text 988 any time, day or night, to talk with someone. Please also reach out to a pastor or someone you trust today.</p></div>':d.err?'<p class="lgerr" role="alert">'+esc(d.err)+'</p>':'';
+  const box=h+'<h2 class="title">Ask AI</h2><label class="lbl">Your question<textarea data-askq placeholder="What does the Bible say about worry?">'+esc(d.q)+'</textarea></label>'+er;
+  const from='<p class="note">Answers come only from Enduring Word, GotQuestions, NET Bible, Bible Odyssey, Biblical Archaeology Society, Bible Gateway and BibleProject. ';
+  if(!key&&!d.app)return box+vAiAsk();
+  if(key)return box+'<div class="actions"><button class="btn primary" data-a="askgo">Ask</button></div>'+from+'Your question goes to Claude, made by Anthropic. Answers are saved in your Journal under Studies.</p>';
+  return box+'<div class="actions col"><a class="btn primary" data-a="dclaude" href="https://claude.ai/new" target="_blank" rel="noopener">Ask in the Claude app</a><button class="btn ghost" data-a="dcopy">Copy the question</button></div>'+
+    '<p class="note">This opens Claude with your question and your list of sources written for you. Claude is told to use only those, but outside Abide nothing enforces it.</p>'+
+    '<label class="lbl">Keep the answer<textarea data-dpaste placeholder="Paste Claude’s answer here to save it.">'+esc(d.paste||'')+'</textarea></label><div class="actions"><button class="btn ghost" data-a="dsave">Save answer</button></div><button class="link" data-a="dkey">Get answers right inside Abide instead</button>';
+}
+const ASKR={}; // questions still being answered, so the same one is never paid for twice
+async function askRun(){
+  const d=U.ask;if(!d||d.st==='busy'||!aiKey())return;
+  d.q=d.q.trim().slice(0,1000);if(nrm(d.q).length<3){say('Type a question first');return;}
+  const rk=nrm(d.q);if(ASKR[rk]){U.ask=ASKR[rk];render();digTop();return;}
+  ASKR[rk]=d;d.st='busy';d.err='';d.care=false;d.n=0;const a=document.activeElement;if(a&&a.blur)a.blur();render();digTop();
+  const here=()=>U.ask===d&&U.sq&&!U.dig;
+  try{
+    const x=await aiRun(aRules(),'Question: '+d.q,()=>{if(!d.n){d.n=1;if(here()&&!editing())render();}});
+    const w=x.t.replace(/[^A-Za-z ]/g,'').trim();d.st='';
+    if(/^CARE$/.test(w))d.care=true;
+    else if(/^OFF TOPIC/.test(w))d.err='That one is outside what I can help with here. Ask me about the Bible or the Christian faith.';
+    else if(/^NOT FOUND/.test(w)||x.stop!=='end_turn'||x.t.indexOf('## ')<0||!x.src.length)d.err='Your sources didn’t give a clear answer to that, so I won’t guess. Try asking it another way.';
+    else{
+      const k='Q'+Date.now(),t=x.t.slice(x.t.indexOf('## ')).trim();d.k=k;
+      commit(st=>{st.study[k]={q:d.q,t,s:JSON.stringify(x.src),d:today(),at:Date.now()};});
+    }
+    if(here()){render();digTop();}else{if(!U.ask||U.ask.st!=='busy')U.ask=d;d.fresh=true;say(d.k?'Your answer is ready. Open Search to read it':'Your question needs another look. Open Search');}
+  }catch(e){d.st='';d.err=aiErr(e);if(here()){render();digTop();}else{if(!U.ask||U.ask.st!=='busy')U.ask=d;d.fresh=true;say(d.err);}}
+  delete ASKR[rk];
+}
 function vSheet(){
+  if(U.sq&&!U.dig)return '<div id="tshade" data-a="sclose"></div><div id="tsheet" class="srch" role="dialog" aria-label="Search">'+vSearch()+'</div>';
   if(U.dig)return '<div id="tshade" data-a="dback"></div><div id="tsheet" class="big" role="dialog" aria-label="Dig deeper"><button class="shx" data-a="dback" aria-label="Close">✕</button>'+vDig()+'</div>';
   if(!U.tp)return'';
   return '<div id="tshade" data-a="tx"></div><div id="tsheet" role="dialog" aria-label="Timer"><button class="shx" data-a="tx" aria-label="Close">✕</button>'+vTimer()+vNow()+'</div>';
@@ -729,10 +823,10 @@ function vFocus(){
 
 // ── highlight colors ──
 const HC0=[['y','Promise'],['b','Command'],['g','Prayer'],['p','Question'],['o','Warning'],['v','Praise'],['t','God'],['r','Turn from']];
-const HID=/^c\d+$/,HEX=/^#[0-9a-f]{6}$/i;
+const HCID=/^c\d+$/,HEX=/^#[0-9a-f]{6}$/i;
 function hcs(all){
   const n=S.set.hn||{},c=S.set.hc||{};
-  return HC0.map(x=>[x[0],n[x[0]]||x[1]]).concat(Object.keys(c).filter(k=>HID.test(k)&&HEX.test(c[k].h)&&(all||!c[k].x)).sort().map(k=>[k,c[k].n||'My color',c[k].h]));
+  return HC0.map(x=>[x[0],n[x[0]]||x[1]]).concat(Object.keys(c).filter(k=>HCID.test(k)&&HEX.test(c[k].h)&&(all||!c[k].x)).sort().map(k=>[k,c[k].n||'My color',c[k].h]));
 }
 function hcOf(c){return hcs(true).find(x=>x[0]===c)||hcs()[0];}
 function hcCss(){
@@ -754,6 +848,7 @@ const AIK='abide_ai';
 const aiKey=()=>lsGet(AIK)||'';
 const DRULES='Help an ordinary Christian reader understand a Bible passage. Rules:\n'+
 '- Search first, and use only these sites: '+DSITES.join(', ')+'. The Bible text itself is the first source.\n'+
+'- Check BibleProject for the background and design of the book, and use it when it bears on the passage.\n'+
 '- Every fact that is not in the passage needs a source. For history and archaeology, find two independent sources, at least one scholarly. If you can’t confirm something, leave it out. Never fill a gap from memory.\n'+
 '- Give the reference whenever you point to another verse, and only say what that verse says.\n'+
 '- Where Christians or scholars disagree, say so fairly in a sentence or two instead of picking a side.\n'+
@@ -763,7 +858,8 @@ const DRULES='Help an ordinary Christian reader understand a Bible passage. Rule
 function digAsk(d){return 'Passage: '+d.ref+(d.ver?' ('+d.ver+')':'')+'\n"'+d.text+'"'+((d.me||'').trim()?'\n\nWhat’s going on in my life right now: '+d.me.trim():'');}
 function digKey(b,ch,vs){return b+'-'+ch+'-'+[...vs].sort((x,y)=>x-y).join(',');}
 function digTop(){const q=document.getElementById('tsheet');if(q)q.scrollTop=0;}
-function digOpen(b,ch,vs,text,ver){U.tp=false;U.snack=null;U.dig={k:digKey(b,ch,vs),ref:chName(b,ch)+':'+vRange(vs),b,ch,vs:[...vs].sort((x,y)=>x-y).join(','),text,ver,me:'',st:''};render();digTop();}
+const DIGR={};
+function digOpen(b,ch,vs,text,ver){U.tp=false;U.snack=null;U.dig=DIGR[digKey(b,ch,vs)]||{k:digKey(b,ch,vs),ref:chName(b,ch)+':'+vRange(vs),b,ch,vs:[...vs].sort((x,y)=>x-y).join(','),text,ver,me:'',st:''};render();digTop();}
 function digSrc(s){try{const l=JSON.parse(s||'[]');return Array.isArray(l)?l.filter(x=>x&&/^https:\/\//.test(x[1])):[];}catch(e){return[];}}
 function mdLite(t,src){
   const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>').replace(/⟦(\d+)⟧/g,(m,n)=>src[n-1]?'<a class="cite" href="'+esc(src[n-1][1])+'" target="_blank" rel="noopener">'+n+'</a>':'');
@@ -777,7 +873,7 @@ function vDig(){
   const d=U.dig,s=S.study[d.k],key=aiKey(),src=s?digSrc(s.s):[];
   let h='<h2 class="title">'+esc(d.ref)+'</h2><div class="hq" style="background:var(--gilt-soft)">'+esc(d.text)+'</div>';
   if(d.st==='busy')return h+'<div class="nudge" role="status"><strong>'+(d.n?'Reading the sources…':'Looking into it…')+'</strong><p>This can take a minute or two. You can close this panel and keep reading. Just keep Abide open.</p></div>';
-  if(s&&!d.again)return h+'<div class="dig">'+mdLite(s.t,src)+'</div>'+(src.length?'<h3 class="dh">Sources</h3><ol class="dsrc">'+src.map(x=>'<li><a href="'+esc(x[1])+'" target="_blank" rel="noopener">'+esc(x[0]||x[1])+'</a></li>').join('')+'</ol>':'')+
+  if(s&&!d.again)return h+'<div class="dig">'+mdLite(s.t,src)+'</div>'+(src.length?'<h3 class="dh">Sources</h3><ol class="dsrc">'+src.map(x=>'<li><a href="'+esc(x[1])+'" target="_blank" rel="noopener">'+esc(x[0]||x[1])+'</a></li>').join('')+'</ol>':'')+'<div class="golinks">'+bpA(d.b,'BibleProject video and guide to '+BMAP[d.b].name)+'</div>'+
     '<p class="note">Written by AI on '+shortDate(s.d)+(src.length?'. Tap a number to check its source':'')+'. Test it against the Bible before you teach it.</p>'+
     '<div class="actions"><button class="btn ghost" data-a="dagain">Ask again</button><button class="btn ghost" data-a="ddel">Remove</button></div>'+(d.ver==='ESV'?esvNote():'');
   const er=d.err?'<p class="lgerr" role="alert">'+esc(d.err)+'</p>':'';
@@ -824,48 +920,56 @@ async function aiTurn(body,key,tick){
   if(!stop)throw new TypeError('cut off');
   return{stop,content:out.filter(Boolean)};
 }
-async function digRun(){
-  const d=U.dig,key=aiKey();if(!d||d.st==='busy'||!key)return;
-  d.st='busy';d.err='';d.n=0;render();digTop();
-  const msgs=[{role:'user',content:digAsk(d)}];let sites=DSITES,all=[],stop='';
-  try{
-    for(let i=0,cut=false;i<5;i++){
-      const body={model:'claude-opus-5-6',max_tokens:16000,stream:true,fallbacks:'default',output_config:{effort:'medium'},system:DRULES,messages:msgs,
-        tools:[{type:'web_search_20260318',name:'web_search',allowed_callers:['direct'],max_uses:4,allowed_domains:sites}]};
-      let r;
-      try{r=await aiTurn(body,key,()=>{if(!d.n){d.n=1;if(U.dig===d&&!editing())render();}});}
-      catch(e){ // a site that blocks Claude's search is named in the error; go on without it
-        const left=sites.filter(s=>!String(e.message).includes(s));
-        if(e.code===400&&!cut&&!all.length&&left.length&&left.length<sites.length){cut=true;sites=left;continue;}
-        throw e;
-      }
-      all=all.concat(r.content);stop=r.stop;
-      if(stop!=='pause_turn')break;
-      msgs.push({role:'assistant',content:r.content});
+// Runs one question through Claude's web search, limited to the sites above, and returns the text with numbered sources.
+async function aiRun(sys,ask,tick){
+  const key=aiKey(),msgs=[{role:'user',content:ask}];let sites=DSITES,all=[],stop='';
+  for(let i=0,cut=false;i<5;i++){
+    const body={model:'claude-opus-5-6',max_tokens:16000,stream:true,fallbacks:'default',output_config:{effort:'medium'},system:sys,messages:msgs,
+      tools:[{type:'web_search_20260318',name:'web_search',allowed_callers:['direct'],max_uses:4,allowed_domains:sites}]};
+    let r;
+    try{r=await aiTurn(body,key,tick);}
+    catch(e){ // a site that blocks Claude's search is named in the error; go on without it
+      const left=sites.filter(s=>!String(e.message).includes(s));
+      if(e.code===400&&!cut&&!all.length&&left.length&&left.length<sites.length){cut=true;sites=left;continue;}
+      throw e;
     }
-    if(stop==='refusal')throw new Error('no answer');
-    const src=[];let t='';
-    all.filter(b=>b.type==='text').forEach(b=>{
-      const n=[...new Set((b.citations||[]).filter(c=>/^https:\/\//.test(c.url||'')).map(c=>{let i=src.findIndex(s=>s[1]===c.url);if(i<0)i=src.push([c.title||c.url,c.url])-1;return i+1;}))];
-      const m=String(b.text||'').match(/^([\s\S]*?)(\s*)$/);t+=m[1].replace(/[⟦⟧]/g,'')+n.map(x=>'⟦'+x+'⟧').join('')+m[2];
-    });
-    const at=t.indexOf('## ');if(at<0||stop!=='end_turn')throw new Error('no answer');
-    t=t.slice(at).trim();
+    all=all.concat(r.content);stop=r.stop;
+    if(stop!=='pause_turn')break;
+    msgs.push({role:'assistant',content:r.content});
+  }
+  if(stop==='refusal')throw new Error('no answer');
+  const src=[];let t='';
+  all.filter(b=>b.type==='text').forEach(b=>{
+    const n=[...new Set((b.citations||[]).filter(c=>/^https:\/\//.test(c.url||'')).map(c=>{let i=src.findIndex(s=>s[1]===c.url);if(i<0)i=src.push([c.title||c.url,c.url])-1;return i+1;}))];
+    const m=String(b.text||'').match(/^([\s\S]*?)(\s*)$/);t+=m[1].replace(/[⟦⟧]/g,'')+n.map(x=>'⟦'+x+'⟧').join('')+m[2];
+  });
+  return{t,src,stop};
+}
+function aiErr(e){
+  return e.code===401?'Anthropic didn’t accept your key. Check it in Settings.':e.code===400&&/credit|billing/i.test(e.message)?'Your Anthropic account is out of credit. Add some on their Billing page, then try again.':e.code===429||e.code>=500?'Claude is busy right now. Try again in a minute.':
+    e instanceof TypeError?'The connection dropped before the answer finished. Keep Abide open and try again.':e.code?'Claude couldn’t take that request: '+e.message:'Claude didn’t finish an answer for this one. Try again.';
+}
+async function digRun(){
+  const d=U.dig;if(!d||d.st==='busy'||!aiKey())return;
+  DIGR[d.k]=d;d.st='busy';d.err='';d.n=0;render();digTop();
+  try{
+    const x=await aiRun(DRULES,digAsk(d),()=>{if(!d.n){d.n=1;if(U.dig===d&&!editing())render();}}),src=x.src,at=x.t.indexOf('## ');
+    if(at<0||x.stop!=='end_turn')throw new Error('no answer');
+    const t=x.t.slice(at).trim();
     d.st='';d.again=false;
     commit(st=>{st.study[d.k]={ref:d.ref,b:d.b,ch:d.ch,vs:d.vs,x:d.text,v:d.ver||'',t,s:JSON.stringify(src),d:today(),at:Date.now()};});
     if(U.dig===d)digTop();else say('Your study of '+d.ref+' is ready in the Journal');
   }catch(e){
-    d.st='';
-    d.err=e.code===401?'Anthropic didn’t accept your key. Check it in Settings.':e.code===400&&/credit|billing/i.test(e.message)?'Your Anthropic account is out of credit. Add some on their Billing page, then try again.':e.code===429||e.code>=500?'Claude is busy right now. Try again in a minute.':
-      e instanceof TypeError?'The connection dropped before the answer finished. Keep Abide open and try again.':e.code?'Claude couldn’t take that request: '+e.message:'Claude didn’t finish an answer for this one. Try again.';
-    if(U.dig===d&&!editing())render();
+    d.st='';d.err=aiErr(e);
+    if(U.dig===d){if(!editing())render();}else say(d.ref+': '+d.err);
   }
+  delete DIGR[d.k];
 }
-function studies(){return Object.keys(S.study).map(k=>Object.assign({k},S.study[k])).filter(x=>x.t&&BMAP[x.b]).sort((a,b)=>(b.at||0)-(a.at||0));}
+function studies(){return Object.keys(S.study).map(k=>Object.assign({k},S.study[k])).filter(x=>x.t&&(x.q||BMAP[x.b])).sort((a,b)=>(b.at||0)-(a.at||0));}
 function vStudies(){
   const l=studies();
-  return l.length?l.map(x=>'<button class="entry" data-a="dopen" data-p="'+esc(x.k)+'"><div class="d">'+fmtDate(x.d)+'</div><div class="r">'+esc(x.ref)+'</div><div class="x">'+esc(x.x)+'</div></button>').join(''):
-    '<p class="empty">No studies yet. Tap a verse in the Bible, then Dig deeper.</p>';
+  return l.length?l.map(x=>x.q?'<button class="entry" data-a="aopen" data-p="'+esc(x.k)+'"><div class="d">'+fmtDate(x.d)+' · Question</div><div class="r">'+esc(x.q)+'</div></button>':'<button class="entry" data-a="dopen" data-p="'+esc(x.k)+'"><div class="d">'+fmtDate(x.d)+'</div><div class="r">'+esc(x.ref)+'</div><div class="x">'+esc(x.x)+'</div></button>').join(''):
+    '<p class="empty">No studies yet. Tap a verse in the Bible, then Dig deeper, or ask a question from Search.</p>';
 }
 
 // ── ways to practice a verse ──
@@ -918,8 +1022,9 @@ const xaSub=s=>{const j=s.toJSON();return{endpoint:s.endpoint,p256dh:j.keys.p256
 function memRefs(){const l=Object.keys(S.verses).filter(k=>!vDone(S.verses[k])),due=dueIds();return[...new Set(due.filter(k=>l.includes(k)).concat(l))].slice(0,7).map(k=>String(S.verses[k].ref).slice(0,40));}
 function memSync(force){
   if(!XA.can.includes('m')||!XA.mem)return Promise.resolve();
-  const refs=memRefs(),tz=Intl.DateTimeFormat().resolvedOptions().timeZone,sig=JSON.stringify([refs,XA.time,tz]);if(!force&&sig===XA.sig)return Promise.resolve();
-  return remSub().then(s=>remPost('/mem',Object.assign(xaSub(s),{time:XA.time,tz,refs}))).then(()=>{XA.sig=sig;xaKeep();});
+  if(!force&&(!remOk()||Notification.permission!=='granted'))return Promise.resolve();
+  const refs=memRefs(),tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return remSub().then(s=>{const sig=JSON.stringify([refs,XA.time,tz,s.endpoint]);if(!force&&sig===XA.sig)return;return remPost('/mem',Object.assign(xaSub(s),{time:XA.time,tz,refs})).then(()=>{XA.sig=sig;xaKeep();});});
 }
 function memOff(){XA.sig='';xaKeep();if(XA.can.includes('m'))remSub().then(s=>remPost('/memoff',{endpoint:s.endpoint})).catch(()=>{});}
 // Tell the sender when the timer will end, or that it was stopped.
@@ -1014,7 +1119,7 @@ function vMemToday(c){
   const due=dueIds().length,addedToday=Object.keys(S.verses).some(id=>S.verses[id].added===today());
   let body='';
   if(due)body+='<button class="btn primary" data-a="vreview">Review '+due+(due===1?' verse':' verses')+'</button>';
-  if(c.last&&!addedToday)body+='<button class="btn gilt" data-a="vtoday">Memorize a verse from '+BMAP[c.last.code].name+' '+c.last.ch+'</button>';
+  if(c.last&&!addedToday)body+='<button class="btn gilt" data-a="vtoday">Memorize a verse from '+chName(c.last.code,c.last.ch)+'</button>';
   if(!body)return'';
   return '<section class="section"><h2>Memory verse'+(due?'<small>'+due+' to review</small>':'')+'</h2><div class="actions col">'+body+'</div></section>';
 }
@@ -1063,7 +1168,7 @@ function genre(code){
 }
 function vFamily(c){
   if(!c.last)return '<section class="section fam"><h2>Family devotion</h2><p class="note">Read a chapter today and tonight’s family devotion will be built from it.</p></section>';
-  const b=BMAP[c.last.code],ref=b.name+' '+c.last.ch,e=c.entry,Q=QS[genre(b.code)];
+  const b=BMAP[c.last.code],ref=chName(b.code,c.last.ch),e=c.entry,Q=QS[genre(b.code)];
   const cn=chNote(b.code,c.last.ch);
   const qs=(cn?[cn[2]]:[]).concat([0,1,2].map(i=>Q[(c.last.ch+i)%Q.length])).slice(0,3);
   const has=k=>e&&e[k]&&e[k].trim();
@@ -1072,6 +1177,7 @@ function vFamily(c){
       '<p>Read '+ref+' aloud, or pick one verse from it. <button class="link" style="margin:0;color:var(--accent)" data-a="read" data-p="'+b.code+'.'+c.last.ch+'">Open '+ref+'</button></p>')+
     '<h3>Talk about it</h3><ol class="qs">'+qs.map(q=>'<li>'+q+'</li>').join('')+'</ol>'+
     (cn&&cn[1]?'<h3>Fun fact for the kids</h3><p>'+cn[1]+'</p>':'')+
+    '<div class="golinks">'+bpA(b.code,'BibleProject video and guide to '+b.name)+'</div>'+
     (has('a')?'<h3>Your takeaway to share</h3><div class="body">'+esc(e.a)+'</div>':'')+
     '<h3>Pray</h3><p>'+(has('p')?'Pray together. The prayer in today’s journal is a good place to start.':'Take turns thanking God for one thing from tonight’s reading.')+'</p>'+
     '<div class="actions">'+(S.fam[today()]?'<button class="btn gilt" data-a="famundo" aria-pressed="true">Done tonight ✓ <span style="font-weight:400">(tap to undo)</span></button>':'<button class="btn primary" data-a="famdone">We did it tonight</button>')+'</div></section>';
@@ -1129,9 +1235,8 @@ function vProgress(){
   const stat=(v,k)=>'<div class="stat"><div class="v">'+v+'</div><div class="k">'+k+'</div></div>';
   const tl=(name,n,of)=>'<div class="tline"><div class="ctx"><span>'+name+'</span><span>'+n+' of '+of+'</span></div><div class="bar"><i style="width:'+(n/of*100)+'%"></i></div></div>';
   const prog=inprog.map(x=>{const b=BMAP[x[0]];return '<button class="row" data-a="pbook" data-p="'+b.code+'"><span class="nm">'+b.name+'</span><span class="mini"><span class="bar" style="display:block"><i style="width:'+(x[1]/b.n*100)+'%"></i></span></span><span class="ct">'+x[1]+'/'+b.n+'</span></button>';}).join('');
-  const pc=tot>=TOTAL?'100':tot?Math.max(.1,Math.floor(tot/TOTAL*1000)/10).toFixed(1):'0';
   return '<h2 style="padding-top:12px">Progress</h2>'+
-    '<section class="section" id="pct" style="border-top:0;padding-top:0"><div class="pct"><b>'+pc+'%</b><span class="ctx">of the Bible read</span></div><div class="bar"><i style="width:'+(tot/TOTAL*100)+'%"></i></div><p class="note">'+tot.toLocaleString()+' of '+TOTAL.toLocaleString()+' chapters'+(passList().length?', this time through':'')+'</p></section>'+
+    '<section class="section" id="pct" style="border-top:0;padding-top:0"><div class="pct"><b>'+pctRead(tot)+'%</b><span class="ctx">of the Bible read</span></div><div class="bar"><i style="width:'+(tot/TOTAL*100)+'%"></i></div><p class="note">'+tot.toLocaleString()+' of '+TOTAL.toLocaleString()+' chapters'+(passList().length?', this time through':'')+'</p></section>'+
     '<div class="stats">'+stat(lifetime().toLocaleString(),'chapters read all time, including re-reads')+stat(passList().length,'times through the whole Bible')+stat(fin.length,'of 66 books finished')+
       stat(streak(),'week streak. Longest: '+longest())+stat(Object.keys(S.journal).length,'journal entries')+
       stat(mem,'verses memorized, '+vs.length+' saved')+stat(Object.keys(S.dev).filter(d=>S.dev[d].all).length,'devotions finished')+(cfg('w_fam')||Object.keys(S.fam).length?stat(Object.keys(S.fam).length,'family devotions'):'')+'</div>'+
@@ -1187,7 +1292,7 @@ MAL:['Malachi, named in 1:1','God confronts careless worship and promises a mess
 MAT:['Traditionally Matthew','Jesus as the promised King and Messiah, with much of His teaching, including the Sermon on the Mount.','The first verse calls Jesus the son of David and the son of Abraham.',["Matthew 1:1"]],
 MRK:['Traditionally John Mark, from Peter’s preaching','The fast-moving story of Jesus as the servant who came to give His life as a ransom for many.','Mark says what his book is about in the first verse: the good news of Jesus Christ, the Son of God.',["Mark 1:1"]],
 LUK:['Traditionally Luke, called a doctor in Colossians 4:14','A careful, orderly account of Jesus’ life, with special attention to the poor, women, outsiders, and prayer.','Luke wrote this Gospel for a man named Theophilus.',["Luke 1:3"]],
-JHN:['Traditionally John the apostle','Written so readers would believe Jesus is the Christ, the Son of God, and have life in His name (20:31).','John records seven “I am” sayings, like “I am the bread of life” and “I am the good shepherd.”',["John 6:35; 8:12; 10:7, 11; 11:25; 14:6; 15:1"],'The Gospel doesn’t name its author. It points to “the disciple whom Jesus loved” (21:20, 24). Early church writers said this was John the apostle. Some scholars disagree.',[["Christianity.com","https://www.christianity.com/bible/summaries/book-of-john-summary.html"]]],
+JHN:['Traditionally John the apostle','Written so readers would believe Jesus is the Christ, the Son of God, and have life in His name (20:31).','John records seven “I am” sayings, like “I am the bread of life” and “I am the good shepherd.”',["John 6:35; 8:12; 10:7, 11; 11:25; 14:6; 15:1"],'The Gospel doesn’t name its author. It points to “the disciple whom Jesus loved” (21:20, 24). Early church writers said this was John the apostle. Some scholars disagree.',[['GotQuestions','https://www.gotquestions.org/who-wrote-the-book-of-John.html'],['Biblical Archaeology Society','https://www.biblicalarchaeology.org/daily/biblical-topics/new-testament/gospel-of-john-commentary-who-wrote-the-gospel-of-john/']]],
 ACT:['Traditionally Luke','The risen Jesus sends His Spirit, and the church spreads from Jerusalem to Rome through Peter and Paul.','Acts is a second book to the same man as Luke’s Gospel, Theophilus.',["Acts 1:1; Luke 1:3"]],
 ROM:['Paul, named in 1:1','Paul’s fullest explanation of the gospel: all have sinned, and all are made right with God by grace through faith in Jesus.','A man named Tertius wrote this letter down for Paul and added his own greeting.',["Romans 16:22"]],
 '1CO':['Paul, named in 1:1','Paul writes to a gifted but divided church about unity, purity, worship, and the resurrection.','Paul calls love the greatest, even next to faith and hope.',["1 Corinthians 13:13"]],
@@ -2526,7 +2631,7 @@ JHN:[
 ['Jesus is the good shepherd who knows His sheep by name and lays down His life for them. He is also the door through which they find life.','The Feast of Dedication in this chapter is the holiday we know today as Hanukkah.','How has Jesus taken care of you like a shepherd?',["John 10:22", ["NET Bible notes", "https://biblia.com/bible/gs-netbible/john/10/22"], ["Encyclopedia of the Bible", "https://www.biblegateway.com/resources/encyclopedia-of-the-bible/Feast-Dedication"]]],
 ['Lazarus dies, Jesus weeps with his sisters, and then raises him after four days in the tomb, saying, “I am the resurrection and the life.”','“Jesus wept” is the shortest verse in John’s Gospel, only two words long.','Jesus cried with His friends even though He knew He would raise Lazarus. What does that tell you about how He feels when you are sad?',["John 11:35"]],
 ['Mary pours expensive perfume on Jesus’ feet, crowds welcome Him into Jerusalem on a donkey, and Jesus says a grain of wheat must die to bear fruit.','Mary’s perfume was worth 300 denarii. In one of Jesus’ parables, a denarius is a full day’s pay, so that’s about 300 days of work.','Mary gave Jesus her very best. What is something you can give Him this week?',["John 12:5; Matthew 20:2"]],
-['At the Last Supper, Jesus washes His disciples’ feet, predicts Judas’s betrayal and Peter’s denial, and gives a new command: love one another as I have loved you.','Washing feet was usually a job for slaves. Disciples might do it for their teacher, but here the teacher does it for his disciples.','Jesus served His friends. How can you serve someone in our family this week?',["John 13:4–5, 14", ["IVP New Testament Commentary", "https://www.biblegateway.com/resources/ivp-nt/Jesus-Washes-Disciples-Feet"], ["CSB Study Bible notes", "https://www.biblestudytools.com/commentaries/csb-study-bible/john-13.html"]]],
+['At the Last Supper, Jesus washes His disciples’ feet, predicts Judas’s betrayal and Peter’s denial, and gives a new command: love one another as I have loved you.','Washing feet was usually a job for the lowest servant. Here the teacher does it for His disciples.','Jesus served His friends. How can you serve someone in our family this week?',["John 13:4–5, 14", ["Andreas Köstenberger, quoted by Crossway","https://www.crossway.org/articles/whats-the-deal-with-footwashing/"],["GotQuestions","https://www.gotquestions.org/Jesus-washing-feet.html"]]],
 ['Jesus comforts His disciples. He is preparing a place for them, He is the way, the truth, and the life, and He will send the Holy Spirit as their Helper.','The Greek word translated “Helper” means someone called to your side to help. It was also used for a person who defends you in court.','Jesus said, “Let not your hearts be troubled.” What is worrying you right now?',["John 14:16", ["Thayer’s Greek Lexicon", "https://www.blueletterbible.org/lexicon/g3875/kjv/"], ["HELPS Word-studies", "https://biblehub.com/greek/3875.htm"]]],
 ['Jesus is the true vine and His followers are the branches. Staying connected to Him produces fruit, and He calls them His friends.','This chapter is where this app gets its name: “Abide in me, and I in you” (15:4).','A branch has to stay connected to the vine. What helps you stay close to Jesus?',["John 15:4"]],
 ['Jesus explains the Spirit’s work, warns of hard times ahead, and promises their sorrow will turn to joy. He tells them to take heart, because He has overcome the world.','Jesus compares the disciples’ coming grief to a mother in labor whose pain turns to joy when her baby is born.','Jesus said we would have trouble but He has overcome the world. What trouble can we trust Him with?',["John 16:21"]],
@@ -2538,7 +2643,10 @@ JHN:[
 ]
 };
 function ewLink(code,ch){const n=BMAP[code].name.toLowerCase().replace(/^psalms$/,'psalm').replace(/\s+/g,'-');return 'https://enduringword.com/bible-commentary/'+n+'-'+ch+'/';}
-function bpLink(code){return 'https://www.youtube.com/results?search_query='+encodeURIComponent('BibleProject '+BMAP[code].name+' overview');}
+// A few books share a guide. Addresses checked against bibleproject.com/guides on December 30, 2026.
+const BPG={'1SA':'books-of-samuel','2SA':'books-of-samuel','1KI':'books-of-kings','2KI':'books-of-kings','1CH':'books-of-chronicles','2CH':'books-of-chronicles',EZR:'book-of-ezra-nehemiah',NEH:'book-of-ezra-nehemiah',SNG:'book-of-song-of-songs','1JN':'books-of-1-3-john','2JN':'books-of-1-3-john','3JN':'books-of-1-3-john'};
+function bpLink(code){return 'https://bibleproject.com/guides/'+(BPG[code]||'book-of-'+BMAP[code].name.toLowerCase().replace(/\s+/g,'-'))+'/';}
+function bpA(code,t){return '<a href="'+bpLink(code)+'" target="_blank" rel="noopener">'+t+'</a>';}
 function chNote(code,ch){const c=CH[code],r=c&&c[ch-1];if(!r)return null;return Array.isArray(r)?r:r.split('|');}
 function vSrc(l){
   if(!l)return '<p class="src">No source yet</p>';
@@ -2548,15 +2656,15 @@ function vIntro(code){
   const b=BMAP[code],it=INTRO[code];if(!it)return'';
   return '<div class="card intro"><div class="ctx">Written by: '+it[0]+'</div><p class="sum">'+it[1]+'</p>'+
     (it[4]?'<p class="src">'+it[4]+'</p>'+vSrc(it[5]):'')+'<div class="fact"><strong>Fun fact</strong><p>'+it[2]+'</p>'+vSrc(it[3])+'</div>'+
-    '<div class="golinks"><a href="'+bpLink(code)+'" target="_blank" rel="noopener">Watch the BibleProject overview of '+b.name+'</a></div></div>';
+    '<div class="golinks"><a href="'+bpLink(code)+'" target="_blank" rel="noopener">BibleProject video and guide to '+b.name+'</a></div></div>';
 }
 function vAbout(code,ch){
   const b=BMAP[code],n=chNote(code,ch),it=INTRO[code];
   const body=n?'<p class="sum">'+n[0]+'</p>'+(n[1]?'<div class="fact"><strong>Fun fact</strong><p>'+n[1]+'</p>'+vSrc(n[3])+'</div>':''):
     (it?'<p class="sum">'+it[1]+'</p><div class="fact"><strong>About '+b.name+'</strong><p>'+it[2]+'</p>'+vSrc(it[3])+'</div>':'');
-  return '<section class="section"><h2>About '+b.name+' '+ch+'</h2>'+body+
-    '<div class="golinks"><a href="'+ewLink(code,ch)+'" target="_blank" rel="noopener">Read the commentary on '+b.name+' '+ch+'</a>'+
-    '<a href="'+bpLink(code)+'" target="_blank" rel="noopener">Watch the BibleProject overview of '+b.name+'</a></div></section>';
+  return '<section class="section"><h2>About '+chName(code,ch)+'</h2>'+body+
+    '<div class="golinks"><a href="'+ewLink(code,ch)+'" target="_blank" rel="noopener">Read the commentary on '+chName(code,ch)+'</a>'+
+    '<a href="'+bpLink(code)+'" target="_blank" rel="noopener">BibleProject video and guide to '+b.name+'</a></div></section>';
 }
 
 // ── collapsible sections ──
@@ -2755,10 +2863,11 @@ function runSearch(q){
     .catch(()=>{if(n===WS.seq){WS.st='err';WS.q=q;findPaint();}});
 }
 function findPaint(){
-  const el=document.getElementById('sres'),rest=document.getElementById('brest');if(!el)return;
-  const q=(U.q||'').trim();if(rest)rest.hidden=!!q;
-  if(!q){el.innerHTML='';WS.seq++;WS.q=null;WS.hits=[];WS.st='';return;}
+  const el=document.getElementById('sres');if(!el)return;
+  const q=(U.q||'').trim();
+  if(!q){const l=studies().filter(x=>x.q).slice(0,6);el.innerHTML='<p class="note">Find a passage, a verse by its words, or anything you’ve written. Or ask a question about the Bible and the Christian faith.</p><button type="button" class="askb" data-a="ask"><span>✦</span><span>Ask AI a question<small>Answers only from your trusted sources</small></span></button>'+(l.length?'<h3>Questions you’ve asked</h3>'+l.map(x=>mineRow(['s',x.k,x.q,fmtDate(x.d)])).join(''):'');WS.seq++;WS.q=null;WS.hits=[];WS.st='';return;}
   const r=findRef(q),refOnly=r.l.some(x=>x.ch)||/\d/.test(q)&&!!r.msg&&!/No book|Try/.test(r.msg),words=!refOnly&&nrm(q).length>=3;
+  const mine=refOnly?[]:mineHits(q),ask='<button type="button" class="askb" data-a="ask"><span>✦</span><span>Ask AI: “'+esc(q.length>70?q.slice(0,70)+'…':q)+'”<small>Answers only from your trusted sources</small></span></button>',mh=mine.length?'<h3>In your Abide</h3>'+mine.slice(0,U.mall?200:4).map(mineRow).join('')+(mine.length>4&&!U.mall?'<button type="button" class="more" data-a="mall">Show all '+mine.length+'</button>':''):'';
   let h=r.l.map(x=>'<button type="button" data-a="fgo" data-p="'+[x.c,x.ch,x.v||0,x.to||0].join('.')+'">'+x.t+'</button>').join('');
   if(words){
     if(WS.q!==q&&WS.want!==q){WS.want=q;runSearch(q);}
@@ -2767,17 +2876,18 @@ function findPaint(){
     else if(WS.st==='err')h+='<p class="note">Couldn’t load the Bible text. Check your connection and try again.</p>';
     else if(WS.q!==null){
       const c=k=>WS.hits.filter(x=>k==='all'||BMAP[x[0]].nt===(k==='nt')).length;
-      if(WS.hits.length)h+='<div class="sct">'+[['all','All'],['ot','Old'],['nt','New']].map(k=>'<button type="button" data-a="fsc" data-p="'+k[0]+'" class="'+(sc===k[0]?'on':'')+'">'+k[1]+' '+c(k[0]).toLocaleString()+'</button>').join('')+'</div>'+(WS.note?'<p class="note">'+WS.note+'</p>':'')+
+      if(WS.hits.length)h+='<h3>In the Bible</h3><div class="sct">'+[['all','All'],['ot','Old'],['nt','New']].map(k=>'<button type="button" data-a="fsc" data-p="'+k[0]+'" class="'+(sc===k[0]?'on':'')+'">'+k[1]+' '+c(k[0]).toLocaleString()+'</button>').join('')+'</div>'+(WS.note?'<p class="note">'+WS.note+'</p>':'')+
         '<p class="note">'+(WS.v==='ESV'?'English Standard Version'+(WS.hits.length>=100?', first 100':''):FREE[WS.v][1])+'</p>'+
         l.slice(0,WS.n||40).map(x=>'<button type="button" class="hit" data-a="fhit" data-p="'+[x[0],x[1],x[2],0].join('.')+'"><strong>'+chName(x[0],x[1])+':'+x[2]+'</strong><span>'+bold(x[3],WS.q)+'</span></button>').join('')+
         (l.length>(WS.n||40)?'<button type="button" class="more" data-a="fmore">Show more</button>':'')+(WS.v==='ESV'?esvNote():'');
       else if(!r.l.length)h+='<p class="note">No verse has those words. Try fewer words, or check the spelling.</p>';
     }
   }else if(!h)h='<p class="note">'+esc(r.msg&&!/No book/.test(r.msg)?r.msg:'Keep typing a few more letters.')+'</p>';
-  el.innerHTML=h;
+  const isQ=/\?\s*$/.test(q)||/^(who|what|when|where|why|how|is|are|was|were|does|do|did|can|should|will|would|could)\b.* .*/i.test(q),rb=h.lastIndexOf('data-a="fgo"'),at=rb<0?0:h.indexOf('</button>',rb)+9;
+  el.innerHTML=refOnly?h:isQ?ask+mh+h:h.slice(0,at)+ask+mh+h.slice(at);
 }
 function findGo(p,keep){
-  const x=p.split('.');if(!keep)U.q='';U.sy=keep?window.scrollY:0;const a=document.activeElement;if(a&&a.blur)a.blur();
+  const x=p.split('.'),sh=document.getElementById('tsheet');U.sy=sh?sh.scrollTop:0;const a=document.activeElement;if(a&&a.blur)a.blur();U.sq=false;U.setv=false;U.sfrom=x[1]!=='0';if(!U.sfrom)U.q='';
   if(x[1]==='0'){U.tab='bible';U.reader=null;U.exp=x[0];U.test=BMAP[x[0]].nt?'nt':'ot';render();const e0=document.querySelector('.row[data-p="'+x[0]+'"]');if(e0)window.scrollTo(0,Math.max(0,e0.getBoundingClientRect().top+window.scrollY-90));return;}
   const v=+x[2],to=Math.min(+x[3]||v,v+200);
   openReader(x[0],+x[1],v?Array.from({length:to-v+1},(_,i)=>v+i):null);
@@ -2811,15 +2921,15 @@ function goVerse(vs){
 function reToday(c,ch){const r=S.re[reKey(c,ch)];return !!(r&&r[today()]);}
 function vRbar(){
   const r=U.reader,pv=stepCh(-1),nx=stepCh(1);
-  const bk=U.tab==='bible'?(U.q?'Results':''):{today:'Today',journal:'Journal',verses:'Verses',progress:'Progress'}[U.tab];
+  const bk=U.sfrom?'Results':U.tab==='bible'?'':{today:'Today',journal:'Journal',verses:'Verses',music:'Music',progress:'Progress'}[U.tab];
   return '<div class="rbar">'+(bk?'<button class="rb" data-a="rclose">‹ '+bk+'</button>':'')+'<button data-a="read" aria-label="Previous chapter"'+(pv?' data-p="'+pv.join('.')+'"':' disabled')+'><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>'+
     '<button class="rt" data-a="books" aria-label="'+chName(r.code,r.ch)+', choose another"><span>'+chName(r.code,r.ch)+'</span></button>'+
     '<button data-a="read" aria-label="Next chapter"'+(nx?' data-p="'+nx.join('.')+'"':' disabled')+'><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>'+
-    '<button data-a="books" data-p="find" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button>'+vPill('hang')+'</div>';
+    '<button data-a="srch" aria-label="Search or ask a question"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button>'+vPill('hang')+'</div>';
 }
 function vReader(){
   if(U.hopen&&S.hl[U.hopen])return vHlOne();
-  const r=U.reader,b=BMAP[r.code],ref=b.name+' '+r.ch,rd=isRead(r.code,r.ch),nx=r.ch<b.n?r.ch+1:null;
+  const r=U.reader,b=BMAP[r.code],ref=chName(r.code,r.ch),rd=isRead(r.code,r.ch),nx=r.ch<b.n?r.ch+1:null;
   let body;
   if(r.st==='load')body='<p class="note">Loading '+ref+'…</p>';
   else if(r.st==='err')body='<p class="note">Couldn’t load the text'+(SYNC?'. Check your connection and try again.':'. In-app reading works once Abide is on your GitHub site.')+'</p>';
@@ -2827,13 +2937,13 @@ function vReader(){
   else body=(hlAll().length?'':'<p class="note">Tap a verse to highlight it.</p>')+'<div class="trname">'+esc(r.tv==='ESV'?'English Standard Version':r.src)+'</div>'+vScripture(r);
     const au=AUDS.ref===ref&&AUDS.st!=='err'?'':'<button class="btn ghost" data-a="aud">Listen'+(audVer()===S.ver?'':' (ESV audio)')+'</button>'+(AUDS.ref===ref?'<span class="note" style="margin:0">Couldn’t load the audio. Check your connection and try again.</span>':'');
   const firstToday=rd&&S.read[r.code]['c'+r.ch]===today();
-  const nextBtn=nx?'<button class="btn primary" data-a="read" data-p="'+r.code+'.'+nx+'">Next: '+b.name+' '+nx+'</button>':'';
+  const nextBtn=nx?'<button class="btn primary" data-a="read" data-p="'+r.code+'.'+nx+'">Next: '+chName(r.code,nx)+'</button>':'';
   const done=!rd?'<div class="actions"><button class="btn primary" data-a="rmark">Mark '+ref+' read</button></div>':
     '<div class="actions">'+(firstToday||reToday(r.code,r.ch)?'<div class="btn gilt">Read today ✓</div>':'<button class="btn ghost" data-a="rre">Log a re-read</button>')+nextBtn+'</div>'+
     '<p class="note">First read '+fmtDate(S.read[r.code]['c'+r.ch])+(reCount(r.code,r.ch)?', plus '+reCount(r.code,r.ch)+(reCount(r.code,r.ch)===1?' re-read':' re-reads'):'')+'. <button class="link" style="margin:0 0 0 4px" data-a="runread">Mark unread</button></p>';
   return verSel()+(r.src&&S.ver==='ESV'&&!esvKey()&&!U.esvAsk?'<div class="nudge" style="margin-top:14px"><strong>This is the '+esc(r.src)+', not the ESV.</strong><p>The ESV needs a free key, and there isn’t one on your account yet.</p><div class="actions" style="margin-top:12px"><button class="btn ghost" data-a="esvask">Turn on the ESV</button><a class="btn ghost" href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener">Open in YouVersion</a></div></div>':'')+
     (U.esvAsk&&!esvKey()?vEsvAsk():'')+
-    '<div class="aurow">'+au+'<button class="btn ghost" data-a="tgo" aria-label="Timer">Timer</button><div class="sz"><button data-a="fs" data-p="-2" aria-label="Smaller text">A</button><button data-a="fs" data-p="2" aria-label="Larger text">A</button></div></div>'+body+done+
+    '<div class="aurow">'+au+'<div class="sz"><button data-a="fs" data-p="-2" aria-label="Smaller text">A</button><button data-a="fs" data-p="2" aria-label="Larger text">A</button></div></div>'+body+done+
     '<div class="actions"><button class="btn ghost" data-a="newEntry" data-p="'+esc(ref)+'">Write a SOAP entry</button></div>'+
     (r.st==='ext'?'':'<p class="note"><a href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener" style="color:var(--accent)">Open '+ref+' in YouVersion</a></p>')+
     (r.src==='ESV'||AUDS.ref===ref&&AUDS.ver==='ESV'?esvNote():'');
@@ -2888,7 +2998,7 @@ function audSrc(v,code,ch){
 }
 function playAudio(hold){
   const r=U.reader;if(!r)return;
-  const ref=BMAP[r.code].name+' '+r.ch;
+  const ref=chName(r.code,r.ch);
   AUDS.ref=ref;AUDS.st='load';AUDS.ver=audVer();
   AUD.src=audSrc(AUDS.ver,r.code,r.ch);spdSet();
   render();plPaint();if(hold!==true)safePlay();
@@ -2907,8 +3017,9 @@ function vHeader(){
   const s=streak();
   const sub=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   return '<header><div class="hrow"><h1>Abide</h1>'+vPill('')+'</div><div class="sub">'+sub+'</div>'+(UNDO.length?'<button class="undo" data-a="undo" aria-label="Undo: '+esc(UNDO[UNDO.length-1].label)+'">↺ Undo</button>':'')+
+    '<button class="gear sb" data-a="srch" aria-label="Search or ask a question"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button>'+
     '<button class="gear" data-a="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>'+
-    '<div class="ribbon" aria-label="'+s+' week streak"><div class="n">'+s+'</div><div class="l">'+(s===1?'week':'weeks')+'</div></div></header>'+vPill('hang fl');
+    '<div class="ribbon" aria-label="'+s+' week streak"><div class="n">'+s+'</div><div class="l">'+(s===1?'week':'weeks')+'</div></div></header>'+vPill('hang fl')+'<button class="sfab" data-a="srch" aria-label="Search or ask a question"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button>';
 }
 
 // Home screen sections: [id, name, note]. The order is saved with the account once someone changes it.
@@ -2930,7 +3041,7 @@ function vToday(){
   if(totalRead()>=TOTAL){hero=vComplete();}
   else if(nx){
     hero='<section class="hero">'+
-      '<div class="ref">'+b.name+' '+nx+'</div>'+
+      '<div class="ref">'+chName(c,nx)+'</div>'+
       '<div class="ctx">Chapter '+nx+' of '+b.n+(cnt?', '+cnt+' read so far':'')+'</div>'+
       '<div class="bar"><i style="width:'+(cnt/b.n*100)+'%"></i></div>'+
       '<div class="actions"><button class="btn primary" data-a="read" data-p="'+c+'.'+nx+'">Read</button>'+
@@ -2956,7 +3067,7 @@ function vToday(){
     (s?s+(s===1?' week':' weeks in a row')+' at '+GOAL+' or more. Longest: '+lg+'.':'Read '+GOAL+(GOAL===1?' day':' days')+' this week to start a streak.')+(gd.length?' Gold rings are your reading days.':'');
 
   const daysLeft=7-((new Date().getDay()+6)%7);
-  const with_=nx?' with '+b.name+' '+nx:'';
+  const with_=nx?' with '+chName(c,nx):'';
   let nudge='';
   if(cfg('w_week')&&hasData()&&wc<GOAL&&!S.days[tk]){
     let h='',t='';
@@ -2969,6 +3080,7 @@ function vToday(){
   const W=k=>cfg('w_'+k),famF=W('fam')?fold('fam',fam):'';
   const P={hero,dev:W('dev')?fold('dev',vSteps(),false):'',week:W('week')?'<section class="section"><div class="week" style="margin-top:0">'+wk+'</div><p class="note">'+msg+'</p></section>':'',
     look:W('look')?vLookBack():'',timer:W('timer')?fold('timer',vTimer(),false):'',about:nx&&W('about')?fold('about',vAbout(c,nx)):'',mem:mem&&W('mem')?fold('mem',mem,false):'',fam:famF};
+  if(dfDirty())nudge='<div class="nudge"><strong>You have an unfinished journal entry.</strong><div class="actions" style="margin-top:12px"><button class="btn ghost" data-a="tab" data-p="journal">Keep writing</button></div></div>'+nudge;
   return nudge+homeOrder(evening).map(k=>P[k]).join('')+
     '<button class="link" data-a="settings" data-p="home">Arrange this screen</button>';
 }
@@ -3016,7 +3128,8 @@ function remOn(){
 function remOff(){
   const ep=RM.ep;RM.on=false;RM.ep='';remKeep();
   if(ep&&PUSH.url)remPost('/off',{endpoint:ep}).catch(()=>{});
-  if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration('abide').then(r=>r&&r.pushManager&&r.pushManager.getSubscription()).then(x=>x&&x.unsubscribe()).catch(()=>{});
+  // The other alerts use the same address, so let it go only when nothing needs it.
+  if(!XA.mem&&!XA.timer&&'serviceWorker' in navigator)navigator.serviceWorker.getRegistration('abide').then(r=>r&&r.pushManager&&r.pushManager.getSubscription()).then(x=>x&&x.unsubscribe()).catch(()=>{});
 }
 function remChange(o){Object.assign(RM,o);remKeep();render();if(!RM.on)return;clearTimeout(U.remT);U.remT=setTimeout(()=>remSub().then(remSave).then(()=>{RM.err='';}).catch(()=>{RM.err='That change didn’t save. Check your connection, then try it again.';if(!editing())render();}),500);}
 // Lets the sender know today is done, so it can stay quiet. Also refreshes the reminder when the day or time zone changes.
@@ -3054,7 +3167,7 @@ function vSettings(){
       '<label class="ver">Reading speed for audio<select data-spd>'+spdOpts()+'</select></label>'+
       (k?'<p class="note">The ESV is on. Your key is saved to your private account.</p><button class="link" data-a="esvoff">Remove my ESV key</button>':vEsvAsk())+'</section>'+
     vHlSet()+
-    '<section class="section"><h2>Dig deeper</h2>'+(aiKey()?'<p class="note">Answers show up inside Abide, using the key saved on this device.</p><button class="link" data-a="dkeyoff">Remove my key</button>':'<p class="note">Tap a verse in the Bible, then Dig deeper. The first time, it walks you through adding a key so answers open right inside Abide.</p>')+'</section>'+
+    '<section class="section"><h2>Dig deeper and Ask AI</h2>'+(aiKey()?'<p class="note">Answers show up inside Abide, using the key saved on this device.</p><button class="link" data-a="dkeyoff">Remove my key</button>':'<p class="note">Tap a verse in the Bible, then Dig deeper. The first time, it walks you through adding a key so answers open right inside Abide.</p>')+'</section>'+
     '<section class="section"><h2>Your data</h2><p class="note">Save a copy of everything: reading, journal, highlights, verses, studies and settings.</p><div class="actions"><button class="btn ghost" data-a="bkdown">Save a copy</button><button class="btn ghost" data-a="bkup">Restore a copy</button></div><p class="note">Restoring adds back what’s missing. It never deletes anything.</p></section>'+
     vAccount();
 }
@@ -3091,10 +3204,9 @@ function vBible(){
       (op?'<div class="pick"><div class="grid">'+g+'</div><button class="link" data-a="book" data-p="'+c+'">About '+b[1]+(S.cur===c?'':', or make it my current book')+'</button></div>':'');
   }).join('');
   const rc=recents();
-  return '<form class="find" id="find" role="search"><input class="t" id="fq" type="search" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="John 3:16, or words from a verse" aria-label="Search by reference or by words in a verse" value="'+esc(U.q||'')+'"><div id="sres"></div></form>'+
-    '<div id="brest">'+(rc.length?'<div class="recent" aria-label="Recent chapters">'+rc.map(x=>'<button data-a="read" data-p="'+x[0]+'.'+x[1]+'">'+chName(x[0],x[1])+'</button>').join('')+'</div>':'')+
+  return '<div id="brest">'+(rc.length?'<div class="recent" aria-label="Recent chapters">'+rc.map(x=>'<button data-a="read" data-p="'+x[0]+'.'+x[1]+'">'+chName(x[0],x[1])+'</button>').join('')+'</div>':'')+
     '<div class="seg" style="margin-top:16px"><button data-a="test" data-p="ot" class="'+(!nt?'on':'')+'">Old Testament</button><button data-a="test" data-p="nt" class="'+(nt?'on':'')+'">New Testament</button></div>'+
-    list+'<p class="note" style="margin-top:18px">'+t.toLocaleString()+' of 1,189 chapters read, '+(t/TOTAL*100).toFixed(1)+'% of the whole Bible.</p></div>';
+    list+'<p class="note" style="margin-top:18px">'+t.toLocaleString()+' of 1,189 chapters read, '+pctRead(t)+'% of the whole Bible.</p></div>';
 }
 // The last chapters opened, and the spot reached in the newest one. Kept on this device only.
 function lastL(){try{const l=JSON.parse(lsGet('abide_place')||'[]');return Array.isArray(l)?l.filter(x=>x&&BMAP[x[0]]&&x[1]>=1&&x[1]<=BMAP[x[0]].n):[];}catch(e){return[];}}
@@ -3144,6 +3256,17 @@ function vJournal(){
     '<div class="actions"><button class="btn primary" data-a="newEntry" data-p="">New entry</button></div>'+list;
 }
 
+// An unfinished entry is kept on this device until it's saved or thrown away.
+const DFK='abide_draft';
+const dfSig=d=>JSON.stringify(['date','ref','s','o','a','p'].map(k=>d[k]||''));
+function dfDirty(){return !!U.draft&&dfSig(U.draft)!==U.draft.was;}
+function dfKeep(){lsSet(DFK,dfDirty()?JSON.stringify({u:A?A.uid:'',d:U.draft}):null);}
+function dfLoad(){try{const x=JSON.parse(lsGet(DFK)||'null');if(x&&x.d&&x.u===(A?A.uid:'')){if(x.d.id&&!S.journal[x.d.id])x.d.id=null;U.draft=x.d;}}catch(e){}}
+function dfOpen(d){
+  U.tab='journal';U.open=null;U.reader=null;U.setv=false;U.dc=false;U.snack=null;
+  if(dfDirty()){say('Finish or cancel this entry first');toTop();return;}
+  d.was=dfSig(d);U.draft=d;render();toTop();
+}
 function vForm(){
   const d=U.draft,existing=d.id&&S.journal[d.id];
   return '<button class="back" data-a="cancelDraft">‹ '+(existing?'Back':'Cancel')+'</button>'+
@@ -3152,7 +3275,8 @@ function vForm(){
     '<label>Passage<input class="t" data-f="ref" value="'+esc(d.ref)+'" placeholder="John 15:4-5" autocomplete="off"></label></div>'+
     SOAP.map(f=>'<div class="field"><div class="letter" aria-hidden="true">'+f[1][0]+'</div><div><label for="f-'+f[0]+'">'+f[1]+'</label>'+
       '<textarea id="f-'+f[0]+'" data-f="'+f[0]+'" placeholder="'+f[2]+'">'+esc(d[f[0]])+'</textarea></div></div>').join('')+
-    '<div class="actions"><button class="btn primary" data-a="saveDraft">Save entry</button></div>';
+    '<div class="actions"><button class="btn primary" data-a="saveDraft">Save entry</button></div>'+
+    (U.dc?'<div class="confirm" id="dc"><strong>Throw away what you wrote?</strong><div class="actions"><button class="btn ghost" data-a="dckeep">Keep writing</button><button class="btn primary" data-a="dcdrop">Throw it away</button></div></div>':'');
 }
 
 function vEntry(){
@@ -3194,10 +3318,11 @@ function render(){
   const y=window.scrollY,sh0=document.getElementById('tsheet');U.tps=sh0?sh0.scrollTop:0;
   const hb=U.hopen||U.setv||U.dig?'':vHlBar();document.body.classList.toggle('picking',!!hb);
   r.innerHTML='<div id="scr">'+(U.reader&&!U.hopen&&!U.setv?vRbar():vHeader())+'<main>'+(U.newer&&!U.draft&&!U.hopen&&!U.dig?'<div class="nudge" style="margin:0 0 14px"><strong>A new version of Abide is ready.</strong><p>Everything you’ve saved stays.</p><div class="actions" style="margin-top:12px"><button class="btn ghost" data-a="update">Update now</button></div></div>':'')+body+'</main></div>'+hb+vNav()+vSheet()+(U.toast?'<div class="toast" role="status">'+esc(U.toast)+'</div>':U.snack?'<div class="toast snack" role="status"><span>'+esc(U.snack)+'</span><button data-a="undo">Undo</button></div>':'');
+  document.body.classList.toggle('snk',!!U.snack);
   if(hb){const q=document.getElementById('hbar');if(q)document.documentElement.style.setProperty('--hbh',q.offsetHeight+'px');}
   const sh=document.getElementById('tsheet');if(sh&&U.tps)sh.scrollTop=U.tps;
   if(window.scrollY!==y)window.scrollTo(0,y);
-  if(U.q)findPaint();
+  if(U.sq&&!U.ask)findPaint();
   document.querySelectorAll('main textarea').forEach(t=>{if(t.scrollHeight>t.clientHeight+2)t.style.height=Math.min(t.scrollHeight+4,420)+'px';});
   plPaint();
 }
@@ -3210,9 +3335,10 @@ document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]');if(!el||el.tagName==='SELECT')return;
   const a=el.dataset.a,p=el.dataset.p;
   if(a!=='read')U.opening=null;
+  if(/^(tab|settings|read|books|srch|listen|hopen|newEntry)$/.test(a)&&!(a==='read'&&U.reader))U.sfrom=false;
   hnSave();ownSave();
   if(!/^(hv|hc|hk|hnew|settings|setclose|hadd|hdel|dig|foc|t(go|x|start|pause|resume|reset|done|mode|min)|sw(go|stop|reset)|hnote|hmem|hrm|hx|undo|a(play|back|fwd|close|ud))$/.test(a)&&U.sel)U.sel=null;
-  if(a==='tab'){U.dig=null;U.tp=false;vHush();}
+  if(a==='tab'){U.dig=null;U.tp=false;vHush();if(p==='journal'&&U.draft)U.snack=null;}
   if(a==='tab'&&p==='bible'&&!(U.reader&&!U.setv)){U.hopen=null;U.hn=null;U.q='';U.open=null;U.del=false;openBible();}
   else if(a==='tab'){U.setv=false;U.exp=null;U.hopen=null;U.hn=null;U.q='';U.tab=p;U.book=null;U.open=null;U.del=false;U.reader=null;render();toTop();}
   else if(a==='read'){const i=p.lastIndexOf('.');openReader(p.slice(0,i),+p.slice(i+1));}
@@ -3223,8 +3349,7 @@ document.addEventListener('click',e=>{
   else if(a==='remtest'){say('Sending a test…');remPost('/test',{endpoint:RM.ep}).then(j=>say(j.status<300?'Sent. It should show up in a few seconds.':'The phone’s notification service refused it. Turn reminders off and on, then try again.')).catch(()=>say('Couldn’t send it. Turn reminders off and on, then try again.'));}
   else if(a==='update'){saveLocal();fetch(location.pathname,{cache:'reload'}).catch(()=>{}).then(()=>location.reload());}
   else if(a==='books'){const r=U.reader,c=r?r.code:S.cur;U.setv=false;U.reader=null;U.book=null;U.tab='bible';U.exp=c;U.test=BMAP[c].nt?'nt':'ot';render();toTop();
-    if(p==='find'){const f=document.getElementById('fq');if(f)f.focus();}
-    else{const el=document.querySelector('.row[data-p="'+c+'"]');if(el&&el.getBoundingClientRect().top>window.innerHeight*.55)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-90);}}
+    {const el=document.querySelector('.row[data-p="'+c+'"]');if(el&&el.getBoundingClientRect().top>window.innerHeight*.55)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-90);}}
   else if(a==='exp'){const y0=el.getBoundingClientRect().top;U.exp=U.exp===p?null:p;render();const n=document.querySelector('.row[data-p="'+p+'"]');if(n)window.scrollBy(0,n.getBoundingClientRect().top-y0);}
   else if(a==='listen'){const i=p.lastIndexOf('.');U.play=true;openReader(p.slice(0,i),+p.slice(i+1));}
   else if(a==='fs'){const v=Math.max(16,Math.min(32,(+cfg('fs')||20)+(+p)));commit(st=>{st.set.fs=v;});}
@@ -3241,7 +3366,7 @@ document.addEventListener('click',e=>{
   else if(a==='step'){const x=stepList().find(q=>q.id===p);if(x)commit(st=>{const t=today();st.dev[t]=Object.assign({},st.dev[t],{[p]:!x.on});devCheck(st);});}
   else if(a==='stepgo'){
     if(p==='read'){const n=nextCh(S.cur),t=todayCtx().list.filter(x=>x.code===S.cur).pop();if(t)openReader(t.code,t.ch);else openReader(S.cur,n||1);}
-    else if(p==='journal'){const e=entries().find(q=>q.date===today());if(e){U.tab='journal';U.open=e.id;U.del=false;U.draft=null;}else{U.draft={id:null,date:today(),ref:topRef(),s:soapScripture(topRef()),o:'',a:'',p:''};U.tab='journal';U.open=null;}render();toTop();}
+    else if(p==='journal'){const e=entries().find(q=>q.date===today());if(e&&!dfDirty()){U.tab='journal';U.open=e.id;U.del=false;U.draft=null;render();toTop();}else dfOpen({id:null,date:today(),ref:topRef(),s:soapScripture(topRef()),o:'',a:'',p:''});}
     else{const ids=dueIds();U.tab='verses';U.rev=ids.length?{ids,i:0,stage:0,pos:0,mode:U.vmode}:null;U.revDone=false;U.vdraft=null;render();toTop();}
   }
   else if(a==='tmode'){T.mode=p;saveT();render();}
@@ -3251,6 +3376,14 @@ document.addEventListener('click',e=>{
   else if(a==='bkdown')backupNow();
   else if(a==='bkup'){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{if(f.files[0])restoreFrom(f.files[0]);};f.click();}
   else if(a==='fgo')findGo(p);
+  else if(a==='srch'){if(!U.ask||U.ask.st!=='busy'&&!U.ask.fresh)U.ask=null;if(U.ask)U.ask.fresh=false;srchOpen();}
+  else if(a==='sclose'){U.sq=false;render();}
+  else if(a==='smine')mineGo(p);
+  else if(a==='mall'){U.mall=true;findPaint();}
+  else if(a==='ask'){if(!(U.ask&&U.ask.st==='busy'))U.ask={q:(U.q||'').trim(),st:''};if(U.ask.q&&aiKey()&&U.ask.st!=='busy')askRun();else{render();digTop();if(!U.ask.q){const t=document.querySelector('[data-askq]');if(t)t.focus();}}}
+  else if(a==='askgo')askRun();
+  else if(a==='asknew'){U.ask=null;render();digTop();const f=document.getElementById('fq');if(f)f.focus();}
+  else if(a==='askdel'){const k=U.ask.k;U.ask=null;commit(st=>{delete st.study[k];},'Answer removed');}
   else if(a==='fhit')findGo(p,true);
   else if(a==='fsc'){U.sc=p;WS.n=40;findPaint();}
   else if(a==='fmore'){WS.n=(WS.n||40)+60;findPaint();}
@@ -3265,16 +3398,18 @@ document.addEventListener('click',e=>{
   else if(a==='dig'){const r=U.reader,sel=[...U.sel].sort((x,y)=>x-y);U.sel=null;digOpen(r.code,r.ch,sel,sel.map(n=>verseText(r,n)).join(' '),r.tv);}
   else if(a==='dig1'){const h=S.hl[U.hopen];if(h)digOpen(h.b,h.ch,hlVs(h),hlText(h),h.v);}
   else if(a==='dopen'){const x=S.study[p];if(x)digOpen(x.b,x.ch,hlVs(x),x.x,x.v);}
+  else if(a==='aopen'){const x=S.study[p];if(x){U.ask={k:p,q:x.q,st:''};U.sq=true;U.tp=false;U.snack=null;render();digTop();}}
   else if(a==='dback'){U.dig=null;render();}
-  else if(a==='dapp'){U.dig.app=true;render();digTop();}
+  else if(a==='dapp'){aiO().app=true;render();digTop();}
   else if(a==='dgo')digRun();
   else if(a==='dagain'){U.dig.again=!U.dig.again;U.dig.err='';render();digTop();}
   else if(a==='ddel'){const k=U.dig.k;commit(st=>{delete st.study[k];},'Study removed');}
-  else if(a==='dclaude'){el.href='https://claude.ai/new?q='+encodeURIComponent(digPrompt(U.dig));copyText(digPrompt(U.dig));}
-  else if(a==='dcopy')copyText(digPrompt(U.dig)).then(ok=>say(ok?'Copied. Paste it into Claude.':'Couldn’t copy. Try Ask Claude instead.'));
+  else if(a==='dclaude'){el.href='https://claude.ai/new?q='+encodeURIComponent(aiP());copyText(aiP());}
+  else if(a==='dcopy')copyText(aiP()).then(ok=>say(ok?'Copied. Paste it into Claude.':'Couldn’t copy. Try the button above instead.'));
+  else if(a==='dsave'&&!U.dig){const d=U.ask,t=(d.paste||'').trim();if(!d.q.trim())return say('Type your question first');if(!t)return say('Paste the answer first');d.paste='';d.k='Q'+Date.now();commit(st=>{st.study[d.k]={q:d.q.trim().slice(0,1000),t:t.slice(0,20000).replace(/[⟦⟧]/g,''),s:'[]',d:today(),at:Date.now()};},'Answer saved');digTop();}
   else if(a==='dsave'){const d=U.dig,t=(d.paste||'').trim();if(!t)return say('Paste the answer first');d.paste='';d.again=false;commit(st=>{st.study[d.k]={ref:d.ref,b:d.b,ch:d.ch,vs:d.vs,x:d.text,v:d.ver||'',t:t.slice(0,20000).replace(/[⟦⟧]/g,''),s:'[]',d:today(),at:Date.now()};},'Answer saved');digTop();}
-  else if(a==='dkey'){U.dig.app=false;render();digTop();}
-  else if(a==='dkeysave'){const v=(document.getElementById('aik')||{}).value||'';if(!/^sk-ant-/.test(v.trim()))return say('That doesn’t look like an Anthropic key. It starts with sk-ant-');lsSet(AIK,v.trim());U.dig.app=false;say('Key saved on this device');}
+  else if(a==='dkey'){aiO().app=false;render();digTop();}
+  else if(a==='dkeysave'){const v=(document.getElementById('aik')||{}).value||'';if(!/^sk-ant-/.test(v.trim()))return say('That doesn’t look like an Anthropic key. It starts with sk-ant-');lsSet(AIK,v.trim());if(aiO())aiO().app=false;say('Key saved on this device');}
   else if(a==='dkeyoff'){lsSet(AIK,null);say('Key removed');}
   else if(a==='vl'){U.vl=p;render();}
   else if(a==='vmode'){const r=U.rev;r.mode=p;vReset(r);U.vmode=p;render();if(p==='type'){const f=document.getElementById('vtin');if(f)f.focus();}}
@@ -3313,9 +3448,9 @@ document.addEventListener('click',e=>{
   else if(a==='hrm1'){const id=U.hopen;U.hopen=null;U.hn=null;commit(st=>{delete st.hl[id];},'Highlight removed');window.scrollTo(0,U.ry||0);}
   else if(a==='hmem1'){const h=S.hl[U.hopen];if(h)memAdd(hlRef(h),hlText(h),h.v);}
   else if(a==='hgo'){const h=S.hl[U.hopen];if(h)openReader(h.b,h.ch,hlVs(h));}
-  else if(a==='rclose'){U.reader=null;U.hopen=null;U.play=false;render();window.scrollTo(0,U.tab==='bible'&&U.q?U.sy||0:0);}
-  else if(a==='rmark'){const r=U.reader;commit(()=>setRead(r.code,r.ch,true),BMAP[r.code].name+' '+r.ch+' marked read');}
-  else if(a==='rre'){const r=U.reader;commit(()=>logReread(r.code,r.ch),BMAP[r.code].name+' '+r.ch+' re-read logged');}
+  else if(a==='rclose'){U.reader=null;U.hopen=null;U.play=false;const y=U.sy||0,b=U.sfrom;if(b){U.sfrom=false;U.sq=true;U.ask=null;}render();if(b){const q=document.getElementById('tsheet');if(q)q.scrollTop=y;}else window.scrollTo(0,0);}
+  else if(a==='rmark'){const r=U.reader;commit(()=>setRead(r.code,r.ch,true),chName(r.code,r.ch)+' marked read');}
+  else if(a==='rre'){const r=U.reader;commit(()=>logReread(r.code,r.ch),chName(r.code,r.ch)+' re-read logged');}
   else if(a==='aud')playAudio();
   else if(a==='aplay'){if(AUD.paused||AUD.ended)safePlay();else AUD.pause();}
   else if(a==='aback'){AUD.currentTime=Math.max(0,(AUD.currentTime||0)-15);plPaint();}
@@ -3323,24 +3458,26 @@ document.addEventListener('click',e=>{
   else if(a==='aclose')plClose();
   else if(a==='shareEntry'){const e=S.journal[p];if(e)share([e.ref,e.s&&e.s.trim()?'“'+e.s.trim()+'”':'',e.a&&e.a.trim()?'What I’m taking from it: '+e.a.trim():''].filter(Boolean).join('\n\n'));}
   else if(a==='shareVerse'){const v=S.verses[p];if(v)share(v.ref+(v.src==='ESV'?' (ESV)':'')+'\n\n'+v.text);}
-  else if(a==='markNext'){const n=nextCh(S.cur);if(n)commit(()=>setRead(S.cur,n,true),BMAP[S.cur].name+' '+n+' marked read');}
+  else if(a==='markNext'){const n=nextCh(S.cur);if(n)commit(()=>setRead(S.cur,n,true),chName(S.cur,n)+' marked read');}
   else if(a==='setCur'){U.reader=null;U.test=BMAP[p].nt?'nt':'ot';U.tab='today';U.book=null;commit(st=>{st.cur=p;},'Current book changed to '+BMAP[p].name);toTop();}
   else if(a==='test'){U.test=p;render();}
   else if(a==='book'){U.book=p;U.chSel=null;render();toTop();}
   else if(a==='back'){U.book=null;render();toTop();}
   else if(a==='ch')openReader(U.book,+p);
-  else if(a==='runread'){const r=U.reader;commit(()=>setRead(r.code,r.ch,false),BMAP[r.code].name+' '+r.ch+' marked unread');}
-  else if(a==='again'){U.again=true;render();}
+  else if(a==='runread'){const r=U.reader;commit(()=>setRead(r.code,r.ch,false),chName(r.code,r.ch)+' marked unread');}
+  else if(a==='again'){U.again=true;askShow();}
   else if(a==='againno'){U.again=false;render();}
   else if(a==='againyes'){U.again=false;commit(st=>{const sp=readSpan();st.passes['p'+Date.now()]={start:sp.start,end:sp.end,chapters:totalRead()};st.read={};st.cur='GEN';},'New read-through started');toTop();}
-  else if(a==='newEntry'){U.draft={id:null,date:today(),ref:p||topRef(),s:soapScripture(p||topRef()),o:'',a:'',p:''};U.tab='journal';U.open=null;U.reader=null;render();toTop();}
-  else if(a==='editEntry'){U.draft=Object.assign({s:'',o:'',a:'',p:'',ref:''},S.journal[p],{id:p});U.del=false;render();toTop();}
-  else if(a==='cancelDraft'){U.draft=null;render();toTop();}
+  else if(a==='newEntry')dfOpen({id:null,date:today(),ref:p||topRef(),s:soapScripture(p||topRef()),o:'',a:'',p:''});
+  else if(a==='editEntry'){U.del=false;const o=U.open;dfOpen(Object.assign({s:'',o:'',a:'',p:'',ref:''},S.journal[p],{id:p}));U.open=o;}
+  else if(a==='cancelDraft'){if(dfDirty()){U.dc=true;askShow();}else{U.draft=null;dfKeep();render();toTop();}}
+  else if(a==='dckeep'){U.dc=false;render();}
+  else if(a==='dcdrop'){U.dc=false;U.draft=null;dfKeep();render();toTop();}
   else if(a==='saveDraft'){
     const d=U.draft;
     if(!(d.ref+d.s+d.o+d.a+d.p).trim())return;
     const isNew=!d.id,id=d.id||('j'+Date.now()),date=d.date||today();
-    U.draft=null;U.open=id;U.del=false;
+    U.draft=null;U.dc=false;dfKeep();U.open=id;U.del=false;
     commit(st=>{
       const old=st.journal[id]&&st.journal[id].date;
       st.journal[id]={date,ref:d.ref.trim(),s:d.s,o:d.o,a:d.a,p:d.p,updated:Date.now()};
@@ -3354,9 +3491,9 @@ document.addEventListener('click',e=>{
   else if(a==='tpause'){T.left=Math.max(0,T.end-Date.now());T.end=null;saveT();timerSync();render();}
   else if(a==='tresume'){unlockAudio();T.end=Date.now()+T.left;T.left=null;saveT();timerSync();render();}
   else if(a==='treset'){T=T0();saveT();timerSync();render();}
-  else if(a==='tdone'){U.tp=false;const n=nextCh(S.cur);T=T0();saveT();if(p==='mark'&&n)commit(()=>setRead(S.cur,n,true),BMAP[S.cur].name+' '+n+' marked read');else render();}
+  else if(a==='tdone'){U.tp=false;const n=nextCh(S.cur);T=T0();saveT();if(p==='mark'&&n)commit(()=>setRead(S.cur,n,true),chName(S.cur,n)+' marked read');else render();}
   else if(a==='vnew'){U.vdraft={ref:'',text:''};U.rev=null;U.revDone=false;U.tab='verses';render();toTop();}
-  else if(a==='vtoday'){const c=todayCtx();U.vdraft={ref:(c.entry&&c.entry.ref)||(c.last?BMAP[c.last.code].name+' '+c.last.ch+':':''),text:(c.entry&&c.entry.s)||''};U.rev=null;U.tab='verses';render();toTop();}
+  else if(a==='vtoday'){const c=todayCtx();U.vdraft={ref:(c.entry&&c.entry.ref)||(c.last?chName(c.last.code,c.last.ch)+':':''),text:(c.entry&&c.entry.s)||''};U.rev=null;U.tab='verses';render();toTop();}
   else if(a==='vfromentry'){const j=S.journal[p];U.vdraft={ref:j.ref||'',text:j.s||''};U.rev=null;U.tab='verses';render();toTop();}
   else if(a==='vcancel'){U.vdraft=null;render();}
   else if(a==='vsave'){
@@ -3376,7 +3513,7 @@ document.addEventListener('click',e=>{
     commit(st=>{st.verses[id]=Object.assign({},v,{box,due:addDays(today(),p==='good'?INT[box]:1)});},'Verse review saved');
   }
   else if(a==='vexit'){vHush();U.rev=null;render();}
-  else if(a==='vdel'){U.rev.del=true;render();}
+  else if(a==='vdel'){U.rev.del=true;askShow();}
   else if(a==='vdelno'){U.rev.del=false;render();}
   else if(a==='vdelyes'){
     const r=U.rev,id=r.ids[r.i];r.ids.splice(r.i,1);r.del=false;r.stage=0;
@@ -3402,12 +3539,14 @@ document.addEventListener('click',e=>{
   else if(a==='aumode'){const el=document.getElementById('auem');if(el)AS.email=el.value;AS.mode=AS.mode==='up'?'in':'up';AS.err=AS.msg='';render();}
   else if(a==='auretry')auConnect();
   else if(a==='auout'){AS.email=A?A.email:'';AS.mode='in';AS.err=AS.msg='';plClose();auStop();A=null;saveA();UNDO=[];U.snack=null;render();toTop();}
-  else if(a==='open'){U.tab='journal';U.open=p;U.del=false;U.draft=null;render();toTop();}
+  else if(a==='open'){U.tab='journal';U.open=p;U.del=false;if(!dfDirty())U.draft=null;render();toTop();}
   else if(a==='closeEntry'){U.open=null;U.del=false;render();toTop();}
-  else if(a==='askDel'){U.del=true;render();}
+  else if(a==='askDel'){U.del=true;askShow();}
   else if(a==='noDel'){U.del=false;render();}
   else if(a==='doDel'){const id=U.open;U.open=null;U.del=false;commit(st=>{const d=(st.journal[id]||{}).date;delete st.journal[id];dayCheck(d);},'Journal entry deleted');toTop();}
 });
+// A yes-or-no question comes into view, with no message over its buttons.
+function askShow(){U.snack=null;render();const c=document.querySelector('main .confirm');if(c)c.scrollIntoView({block:'center'});}
 function hAdd(){const id='c'+Date.now();commit(st=>{st.set.hc=Object.assign({},st.set.hc,{[id]:{n:'My color',h:'#e0913a'}});},'Color added');const f=document.querySelector('[data-hname="'+id+'"]');if(f)f.select();}
 function copyText(t){return navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(()=>true,()=>false):Promise.resolve(false);}
 // A note saves itself when you leave it, so nothing typed is lost.
@@ -3416,15 +3555,17 @@ function hnSave(){
   const id=U.hopen;if(!id||U.hn==null||!S.hl[id]||U.hn===(S.hl[id].n||''))return;
   const n=U.hn;U.hn=null;commit(st=>{st.hl[id]=Object.assign({},st.hl[id],{n});},'Note saved');
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden)U.away=Date.now();else if(U.away&&Date.now()-U.away>18e5)U.fold={};});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&U.own!=null){S.set.steps=U.own.trim();persist();}const id=U.hopen;if(document.hidden&&id&&U.hn!=null&&S.hl[id]&&U.hn!==(S.hl[id].n||'')){S.hl[id]=Object.assign({},S.hl[id],{n:U.hn});persist();}});
 document.addEventListener('focusin',e=>{if(e.target.id==='fq'){const v=searchVer();loadBible(v==='ESV'?'BSB':v).catch(()=>{});}});
-document.addEventListener('submit',e=>{if(e.target.id!=='find')return;e.preventDefault();const x=findRef(U.q||'').l[0];if(!x||!x.ch&&WS.hits.length){const a=document.activeElement;if(a)a.blur();return;}findGo([x.c,x.ch,x.v||0,x.to||0].join('.'));});
+document.addEventListener('submit',e=>{if(e.target.id!=='find')return;e.preventDefault();const x=findRef(U.q||'').l[0];if(!x||!x.ch&&WS.hits.length||/\?\s*$/.test(U.q||'')){const a=document.activeElement;if(a)a.blur();return;}findGo([x.c,x.ch,x.v||0,x.to||0].join('.'));});
 document.addEventListener('input',e=>{
-  if(e.target.id==='fq'){U.q=e.target.value;findPaint();}
+  if(e.target.id==='fq'){U.q=e.target.value;U.mall=false;findPaint();}
+  if('askq' in e.target.dataset&&U.ask)U.ask.q=e.target.value;
   if(e.target.dataset&&'hn' in e.target.dataset)U.hn=e.target.value;
   if(e.target.dataset&&'own' in e.target.dataset)U.own=e.target.value;
   if(e.target.dataset&&'dme' in e.target.dataset&&U.dig){U.dig.me=e.target.value;const l=document.querySelector('[data-a=dclaude]');if(l)l.href='https://claude.ai/new?q='+encodeURIComponent(digPrompt(U.dig));}
-  if(e.target.dataset&&'dpaste' in e.target.dataset&&U.dig)U.dig.paste=e.target.value;
+  if(e.target.dataset&&'dpaste' in e.target.dataset&&aiO())aiO().paste=e.target.value;
   if(e.target.dataset&&'vt' in e.target.dataset&&U.rev){
     const r=U.rev,v=S.verses[r.ids[r.i]],w=vw(v?v.text:''),msg=document.getElementById('vtmsg');
     for(const c of e.target.value.toLowerCase()){if(!/[a-z0-9]/.test(c))continue;while(r.pos<w.length&&!vlet(w[r.pos]))r.pos++;if(r.pos>=w.length)break;if(c===vlet(w[r.pos])){r.pos++;if(msg)msg.textContent='';}else{r.miss=(r.miss||0)+1;if(msg)msg.textContent='Not quite. Try again.';}}
@@ -3432,18 +3573,18 @@ document.addEventListener('input',e=>{
     e.target.value='';if(r.pos>=w.length){e.target.blur();render();}else document.getElementById('vtout').innerHTML=vTyped(r,w);
   }
   const f=e.target.dataset&&e.target.dataset.f;
-  if(f&&U.draft)U.draft[f]=e.target.value;
+  if(f&&U.draft){U.draft[f]=e.target.value;dfKeep();}
   const vf=e.target.dataset&&e.target.dataset.vf;
   if(vf&&U.vdraft){U.vdraft[vf]=e.target.value;if(vf==='text')U.vdraft.auto=false;}
 });
 document.addEventListener('change',e=>{
   const D=e.target.dataset||{};
-  if(D.hname){const k=D.hname,v=e.target.value.trim().slice(0,24);commit(st=>{if(HID.test(k)){if(st.set.hc&&st.set.hc[k])st.set.hc[k]=Object.assign({},st.set.hc[k],{n:v||'My color'});}else{st.set.hn=Object.assign({},st.set.hn);if(v&&v!==HC0.find(x=>x[0]===k)[1])st.set.hn[k]=v;else delete st.set.hn[k];}});}
+  if(D.hname){const k=D.hname,v=e.target.value.trim().slice(0,24);commit(st=>{if(HCID.test(k)){if(st.set.hc&&st.set.hc[k])st.set.hc[k]=Object.assign({},st.set.hc[k],{n:v||'My color'});}else{st.set.hn=Object.assign({},st.set.hn);if(v&&v!==HC0.find(x=>x[0]===k)[1])st.set.hn[k]=v;else delete st.set.hn[k];}});}
   if(D.hcol&&HEX.test(e.target.value)){const k=D.hcol,v=e.target.value;commit(st=>{if(st.set.hc&&st.set.hc[k])st.set.hc[k]=Object.assign({},st.set.hc[k],{h:v});});}
   if('xat' in D){XA.time=e.target.value;xaKeep();e.target.blur();memSync(true).catch(()=>{XA.err='That change didn’t save. Check your connection, then try it again.';render();});}
   if(e.target.dataset&&'rem' in e.target.dataset){const v=e.target.value;e.target.blur();remChange({time:v});}
   if(e.target.dataset&&'spd' in e.target.dataset){const v=+e.target.value;e.target.blur();commit(st=>{st.set.sp=v;});spdSet();plPaint();}
-  if(e.target.dataset&&e.target.dataset.a==='ver'){const v=e.target.value,r=U.reader;e.target.blur();WS.q=null;WS.want=null;commit(st=>{st.ver=v;});if(r){openReader(r.code,r.ch);if(AUDS.ref===BMAP[r.code].name+' '+r.ch&&AUDS.st!=='err'&&AUDS.ver!==audVer())playAudio(AUD.paused);}}
+  if(e.target.dataset&&e.target.dataset.a==='ver'){const v=e.target.value,r=U.reader;e.target.blur();WS.q=null;WS.want=null;commit(st=>{st.ver=v;});if(r){openReader(r.code,r.ch);if(AUDS.ref===chName(r.code,r.ch)&&AUDS.st!=='err'&&AUDS.ver!==audVer())playAudio(AUD.paused);}}
   if(e.target.dataset&&e.target.dataset.vf==='ref')lookup(false);
   if(e.target.dataset&&'tmin' in e.target.dataset){
     const m=Math.round(+e.target.value);
@@ -3524,7 +3665,7 @@ function auSubmit(reset){
       const owner=lsGet(OK),oem=lsGet('abide_owner_email'),em=(j.email||email).toLowerCase();
       // Same email after an account reset is the same person: keep this phone's entries and upload them.
       if(owner&&owner!==j.localId&&(!oem||oem===em)){if(lsGet(SK))lsSet(DK,'1');}
-      else if(owner&&owner!==j.localId){if(RM.on)remOff();if(XA.mem){XA.mem=false;memOff();}focStop();T={end:null,left:null,done:false};saveT();U.fold={};U.q='';lsSet('abide_esv',null);lsSet(AIK,null);lsSet('abide_place',null);Object.keys(localStorage).filter(k=>/^abide_copy_/.test(k)).forEach(k=>lsSet(k,null));S=blank();saveLocal();lsSet(DK,null);}
+      else if(owner&&owner!==j.localId){if(RM.on)remOff();if(XA.mem){XA.mem=false;memOff();}focStop();T={end:null,left:null,done:false};saveT();U.fold={};U.q='';lsSet('abide_esv',null);lsSet(AIK,null);lsSet('abide_place',null);lsSet(DFK,null);U.draft=null;Object.keys(localStorage).filter(k=>/^abide_copy_/.test(k)).forEach(k=>lsSet(k,null));S=blank();saveLocal();lsSet(DK,null);}
       else if(!owner&&lsGet(SK))lsSet(DK,'1');
       lsSet(OK,j.localId);lsSet('abide_owner_email',em);
       A={uid:j.localId,email:j.email||email,key,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};saveA();
@@ -3572,6 +3713,7 @@ function init(){
   let local=null;
   try{const l=localStorage.getItem(SK);if(l)local=norm(JSON.parse(l));}catch(e){}
   if(local)S=local;
+  dfLoad();
   // Once a day, before anything can change it, keep a copy of what this device has. The last three days are kept.
   try{const raw=localStorage.getItem(SK),bk='abide_copy_'+today();if(raw&&!lsGet(bk)){lsSet(bk,raw);Object.keys(localStorage).filter(k=>/^abide_copy_/.test(k)).sort().slice(0,-3).forEach(k=>localStorage.removeItem(k));}}catch(e){}
   setTimeout(()=>{if(!(SYNC&&!A)&&FREE[S.ver])loadBible(S.ver).catch(()=>{});},2500);
