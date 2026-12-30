@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('push', e => {
   let m = {}; try { m = e.data.json(); } catch (x) {}
-  e.waitUntil(self.registration.showNotification(m.title || 'Abide', { body: m.body || 'It’s time to read.', icon: 'abide-icon-192.png', tag: 'abide' }));
+  e.waitUntil(self.registration.showNotification(m.title || 'Abide', { body: m.body || 'It’s time to read.', icon: 'abide-icon-192.png', tag: m.tag || 'abide' }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();

@@ -18,7 +18,7 @@
 :root{
   --bg:#F6F4F1;--paper:#FFFFFF;--ink:#2A2320;--muted:#6E6259;--line:#E6DFD6;
   --wine:#6B2233;--on-wine:#FBF3F0;--accent:#6B2233;
-  --gilt:#A88232;--gilt-hi:#C9A24B;--hy:#F8E58C;--hb:#BFDCF5;--hg:#C6E8BE;--hp:#F6C9D8;--gilt-soft:#F3EAD6;--on-gilt:#2B1F0E;
+  --gilt:#A88232;--gilt-hi:#C9A24B;--hy:#F8E58C;--hb:#BFDCF5;--hg:#C6E8BE;--hp:#F6C9D8;--ho:#FBD0A0;--hv:#DCCBF5;--ht:#B2E4DF;--hr:#F0A99F;--gilt-soft:#F3EAD6;--on-gilt:#2B1F0E;
   --serif:'EB Garamond',Georgia,'Times New Roman',serif;
   --sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
   color-scheme:light;
@@ -27,7 +27,7 @@
   :root:not([data-theme="light"]){
     --bg:#15100E;--paper:#201916;--ink:#EEE6DB;--muted:#A69A8E;--line:#382E28;
     --wine:#5A1C2A;--on-wine:#F6EAE6;--accent:#D2AE5E;
-    --gilt:#D2AE5E;--gilt-hi:#E2C27A;--hy:#5E4F12;--hb:#1F4562;--hg:#29502A;--hp:#642F45;--gilt-soft:#33291A;--on-gilt:#21170A;
+    --gilt:#D2AE5E;--gilt-hi:#E2C27A;--hy:#5E4F12;--hb:#1F4562;--hg:#29502A;--hp:#642F45;--ho:#6B4013;--hv:#493670;--ht:#1A5350;--hr:#77281F;--gilt-soft:#33291A;--on-gilt:#21170A;
     color-scheme:dark;
   }
 }
@@ -115,8 +115,6 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .scripture p{margin-bottom:14px}
 .scripture sup{font-family:var(--sans);font-size:11px;color:var(--gilt);font-weight:700;margin-right:3px;line-height:0}
 .v{cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:3px}
-.hl-y{background:var(--hy)}.hl-b{background:var(--hb)}.hl-g{background:var(--hg)}.hl-p{background:var(--hp)}
-.scripture .v.hl-y sup,.scripture .v.hl-b sup,.scripture .v.hl-g sup,.scripture .v.hl-p sup{color:inherit}
 .v.sel{text-decoration:underline dotted 2px var(--accent);text-underline-offset:5px}
 .v.goto{animation:goto 2.6s ease-out}
 @keyframes goto{0%,55%{background:var(--gilt-soft);box-shadow:0 0 0 3px var(--gilt-soft)}100%{background:transparent;box-shadow:none}}
@@ -131,9 +129,9 @@ details.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
 .sw.on{border-color:var(--ink)}
 .hba{display:flex;gap:8px;margin-top:10px}
 .hba button{flex:1;padding:10px 4px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600;text-align:center}
-body.picking #app{padding-bottom:calc(240px + env(safe-area-inset-bottom,0px))}
+body.picking #app{padding-bottom:calc(var(--hbh,176px) + 76px + env(safe-area-inset-bottom,0px))}
 .hq{font-family:var(--serif);font-size:19px;line-height:1.6;padding:12px 14px;border-radius:10px;margin-top:14px;white-space:pre-wrap}
-.entry .hq{font-size:17px;line-height:1.5;margin:6px 0 0;padding:9px 12px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.entry .hq{font-size:17px;line-height:1.5;margin:6px 0 0;padding:9px 12px;white-space:normal;overflow-wrap:anywhere}
 .entry .hn{font-size:15px;margin-top:8px}
 .fchips{display:flex;gap:5px;flex-wrap:wrap;margin:14px 0 2px}
 .fchips button{padding:8px 11px;border-radius:999px;font-size:13px;font-weight:600;border:2px solid transparent}
@@ -141,7 +139,7 @@ body.picking #app{padding-bottom:calc(240px + env(safe-area-inset-bottom,0px))}
 .fchips button.on{border-color:var(--ink)}
 .find{margin-top:12px}
 .lbl textarea,.lbl .t,.two .t{font-weight:400;color:var(--ink)}
-body.picking .toast{bottom:calc(238px + env(safe-area-inset-bottom,0px))}
+body.picking .toast{bottom:calc(var(--hbh,176px) + 70px + env(safe-area-inset-bottom,0px))}
 .find .t{margin:0;padding:12px 14px;border-radius:12px;font-size:17px}
 #sres button{display:block;width:100%;padding:13px 4px;border-bottom:1px solid var(--line);font-family:var(--serif);font-size:20px}
 #sres p{margin:10px 2px}
@@ -290,6 +288,50 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;st
 .loading{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--wine);color:var(--on-wine)}
 .loading .serif{font-family:var(--serif);font-size:40px}
 .loading p{font-size:14px;opacity:.75}
+.two{grid-template-columns:minmax(0,9.4em) minmax(0,1fr);align-items:start}
+.two label{display:block;min-width:0}
+.two .t{height:48px;min-width:0;max-width:100%;margin:4px 0 0;padding:0 12px;line-height:46px;-webkit-appearance:none;appearance:none}
+.two input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;height:46px;line-height:46px}
+.hrow{display:flex;align-items:center;gap:12px}
+.tpill{display:inline-flex;align-items:center;gap:5px;padding:4px 11px 4px 8px;border-radius:999px;background:rgba(255,255,255,.16);color:var(--on-wine);font-size:15px;font-weight:600;line-height:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tpill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tpill.hang{position:absolute;right:14px;top:100%;background:var(--wine);border-radius:0 0 12px 12px;padding:2px 12px 6px 10px}
+.tpill.fl{display:none;position:fixed;top:0;right:auto;left:50%;transform:translateX(-50%);z-index:14;padding-top:calc(env(safe-area-inset-top,0px) + 5px)}
+html.scr .tpill.fl{display:inline-flex}
+#tshade{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:24}
+#tsheet{position:fixed;left:0;right:0;bottom:0;z-index:25;max-width:560px;margin:0 auto;max-height:86vh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:18px 18px 0 0;padding:4px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.shx{position:absolute;right:8px;top:10px;width:44px;height:44px;text-align:center;color:var(--muted);z-index:1}
+.foc{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.foc .opt{margin:0}.foc .opt strong{font-size:18px}
+input[data-fvol]{width:55%;accent-color:var(--gilt)}
+.hl-y{--hc:var(--hy)}.hl-b{--hc:var(--hb)}.hl-g{--hc:var(--hg)}.hl-p{--hc:var(--hp)}.hl-o{--hc:var(--ho)}.hl-v{--hc:var(--hv)}.hl-t{--hc:var(--ht)}.hl-r{--hc:var(--hr)}
+[class*=hl-]{background-color:var(--hc)}
+.scripture .v[class*=hl-] sup{color:inherit}
+.scripture .v.hu{background:linear-gradient(transparent 70%,var(--hc) 70%,var(--hc) 92%,transparent 92%)}
+#hbar .sws{max-height:150px;overflow-y:auto}
+.sw{font-size:13px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw.add{border:1px dashed var(--muted)}
+.hk{margin-left:auto;margin-right:16px;display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.hbt .hk button{margin:0;padding:6px 11px;font-size:13px;font-weight:600}
+.hbt .hk button.on{background:var(--gilt-soft);color:var(--ink)}
+.hba button{font-size:13px!important}
+.hset{display:flex;align-items:center;gap:12px;margin-top:10px}
+.hset i,.hset input[type=color]{flex:0 0 44px;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);padding:0;background-clip:border-box}
+.hset .t{margin:0}.hset button{flex:0 0 40px;height:44px;text-align:center;color:var(--muted)}
+.dig h3,.dh{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.25;margin:24px 0 6px}
+.dig p,.dig li{font-family:var(--serif);font-size:19px;line-height:1.6}
+.dig p{margin-bottom:10px}.dig ul,.dsrc{padding-left:22px}
+.dig .cite{font-family:var(--sans);font-size:11px;font-weight:700;vertical-align:super;line-height:0;color:var(--accent);padding:0 3px;text-decoration:none}
+.dsrc li{font-size:14px;margin-top:6px;overflow-wrap:anywhere}.dsrc a{color:var(--accent)}
+.vmodes{display:flex;flex-wrap:wrap;gap:7px;padding:12px 0 2px}
+.vmodes button{flex:0 0 auto;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--paper);font-size:14px;font-weight:600}
+.vmodes button.on{background:var(--wine);color:var(--on-wine);border-color:var(--wine)}
+.bl{color:var(--gilt);letter-spacing:1px;font-family:inherit;font-size:inherit}
+.chip.bad{background:var(--hp)}
+.btn:disabled{opacity:.4}
+.opt2{font-size:12px;font-weight:600;color:var(--muted);font-family:var(--sans)}
+h2 small{font-family:var(--sans);font-size:13px;font-weight:400;color:var(--muted);margin-left:6px}
+.actions.col{align-items:stretch}
 </style>
 </head>
 <body>
@@ -298,7 +340,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;st
 window.onerror=function(m,s,l){var a=document.getElementById('app');if(a&&a.querySelector('.loading'))a.innerHTML='<div style="padding:60px 20px;font-family:sans-serif;color:#b00">App error: '+String(m).replace(/</g,'&lt;')+' (line '+l+')</div>';};
 </script>
 <script>
-const SK='abide_v1',BUILD='2026-12-24e';
+const SK='abide_v1',BUILD='2026-12-29b';
 const FB='https://family-fit-78619-default-rtdb.firebaseio.com/abide';
 
 // Firebase web key: identifies the project only. The database rules protect the data.
@@ -368,7 +410,7 @@ function hasData(){return !!(Object.keys(S.days).length||Object.keys(S.read).len
 function cfg(k){
   const v=S.set[k];if(v!==undefined&&v!==null)return v;
   const old=!S.set.v&&hasData();
-  return{goal:3,days:old?'135':'',plan:'simple',steps:'',sp:1,fs:20,w_fam:old}[k]??true;
+  return{goal:3,days:old?'135':'',plan:'simple',steps:'',sp:1,fs:20,w_fam:old,mus:'yt'}[k]??true;
 }
 function goalN(){return Math.min(7,Math.max(1,+cfg('goal')||3));}
 function goalDays(){return String(cfg('days')).split('').map(Number);}
@@ -382,11 +424,11 @@ const SOAP=[
 let S=blank();
 let U={tab:'today',test:'nt',book:null,draft:null,open:null,del:false,synced:false};
 
-function blank(){return{cur:'JHN',ver:'ESV',timer:15,read:{},days:{},journal:{},verses:{},fam:{},re:{},passes:{},hl:{},set:{},dev:{}};}
+function blank(){return{cur:'JHN',ver:'ESV',timer:15,read:{},days:{},journal:{},verses:{},fam:{},re:{},passes:{},hl:{},set:{},dev:{},study:{}};}
 function norm(v){
   const b=blank();
   if(!v||typeof v!=='object')return b;
-  return Object.assign({},v,{set:v.set||{},dev:v.dev||{},cur:BMAP[v.cur]?v.cur:b.cur,ver:VERS[v.ver]?v.ver:b.ver,timer:(v.timer>=1&&v.timer<=180)?Math.round(v.timer):b.timer,read:v.read||{},days:v.days||{},journal:v.journal||{},verses:v.verses||{},fam:v.fam||{},re:v.re||{},passes:v.passes||{},hl:v.hl||{}});
+  return Object.assign({},v,{study:v.study||{},set:v.set||{},dev:v.dev||{},cur:BMAP[v.cur]?v.cur:b.cur,ver:VERS[v.ver]?v.ver:b.ver,timer:(v.timer>=1&&v.timer<=180)?Math.round(v.timer):b.timer,read:v.read||{},days:v.days||{},journal:v.journal||{},verses:v.verses||{},fam:v.fam||{},re:v.re||{},passes:v.passes||{},hl:v.hl||{}});
 }
 // A short fingerprint of the copy last saved here, so the synced record is trusted only beside the copy it was made with.
 function mark(v){let h=5381;for(let i=0;i<v.length;i++)h=(h*33^v.charCodeAt(i))|0;return v.length+'.'+h;}
@@ -610,7 +652,7 @@ function tick(){
   if(T.sw&&T.sw.at)document.querySelectorAll('.swclk').forEach(el=>{el.textContent=swFmt(swMs());});
   if(!T.end)return;
   const rem=T.end-Date.now();
-  if(rem<=0){T.end=null;T.done=true;saveT();chime();if(U.synced&&!editing())render();return;}
+  if(rem<=0){T.end=null;T.done=true;saveT();chime();timerNote();if(U.synced&&!editing())render();else document.querySelectorAll('.tclk').forEach(el=>{el.textContent='Time’s up';});return;}
   document.querySelectorAll('#tclock,.tclk').forEach(el=>{el.textContent=fmtClock(rem);});
 }
 setInterval(tick,500);
@@ -641,22 +683,303 @@ function vTimer(){
   return '<section class="section">'+inner+'</section>';
 }
 
+// ── live timer in the header, and its panel ──
+const TI='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.6M9.5 3h5"/></svg>';
+function tLive(){return !!(T.end||T.left||T.done||(T.sw&&T.sw.at));}
+function vPill(cls){
+  const m=FOC.id&&!FOC.a.paused;if(!tLive()&&!m)return'';
+  const x=T.end?'<span class="tclk">'+fmtClock(T.end-Date.now())+'</span>':T.left?fmtClock(T.left)+' paused':T.done?'Time’s up':T.sw&&T.sw.at?'<span class="swclk">'+swFmt(swMs())+'</span>':'';
+  return '<button class="tpill'+(cls?' '+cls:'')+'" data-a="tgo" aria-label="Timer and music">'+(x?TI+x:'')+(m?'<b aria-hidden="true">♪</b>'+(x?'':'Music'):'')+'</button>';
+}
+function vSheet(){
+  if(!U.tp)return'';
+  return '<div id="tshade" data-a="tx"></div><div id="tsheet" role="dialog" aria-label="Timer and music"><button class="shx" data-a="tx" aria-label="Close">✕</button>'+vTimer()+vFocus()+'</div>';
+}
+window.addEventListener('scroll',()=>document.documentElement.classList.toggle('scr',window.scrollY>70),{passive:true});
+
+// ── focus music ──
+// All of it was made for Abide. The piano notes are recordings from the Salamander Grand Piano by Alexander Holm.
+const FTR=[['piano','Slow piano','Quiet, with lots of space'],['guitar','Soft guitar','Gentle fingerpicking'],['pads','Warm pads','Long tones, no tune'],['beat','Easy beat','Mellow keys and drums'],['still','Stillness','Slow strings and piano'],['rain','Rain','Steady rainfall'],['waves','Ocean waves','Slow surf']];
+const FOC={a:new Audio(),id:'',err:''};
+FOC.a.loop=true;FOC.a.preload='none';
+const focVol=(()=>{try{const x=new Audio();x.volume=.5;return x.volume===.5;}catch(e){return false;}})(); // iPhones only allow the volume buttons
+FOC.a.volume=Math.min(1,Math.max(0,lsGet('abide_fvol')===null?.7:+lsGet('abide_fvol')||0));
+['play','pause'].forEach(ev=>FOC.a.addEventListener(ev,()=>{if(U.synced&&!editing())render();}));
+FOC.a.addEventListener('error',()=>{if(!FOC.id)return;FOC.id='';FOC.err='Couldn’t load the music. It needs internet the first time.';if(!editing())render();});
+function focPlay(id){
+  FOC.err='';
+  if(FOC.id===id){if(FOC.a.paused){const p=FOC.a.play();if(p&&p.catch)p.catch(()=>{});}else FOC.a.pause();return;}
+  FOC.id=id;FOC.a.src='abide-music-'+id+'.mp3';
+  try{if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:FTR.find(x=>x[0]===id)[1],artist:'Abide'});}catch(e){}
+  const p=FOC.a.play();if(p&&p.catch)p.catch(()=>{});render();
+}
+function focStop(){FOC.id='';FOC.a.pause();FOC.a.removeAttribute('src');FOC.a.load();}
+function vFocus(){
+  return '<section class="section"><h2>Focus music</h2><div class="foc">'+FTR.map(x=>{const on=FOC.id===x[0]&&!FOC.a.paused;return '<button class="opt'+(on?' on':'')+'" data-a="foc" data-p="'+x[0]+'" aria-pressed="'+on+'"><strong>'+(on?'❚❚ ':'▶ ')+x[1]+'</strong><span>'+x[2]+'</span></button>';}).join('')+'</div>'+
+    (FOC.err?'<p class="lgerr" role="alert">'+FOC.err+'</p>':'')+
+    (focVol?'<label class="ver">Volume<input type="range" min="0" max="100" value="'+Math.round(FOC.a.volume*100)+'" data-fvol aria-label="Music volume"></label>':'')+
+    '<p class="note">It repeats until you stop it, and you can read or run the timer while it plays. Slow piano uses the <a href="https://archive.org/details/SalamanderGrandPianoV3" target="_blank" rel="noopener" style="color:inherit">Salamander Grand Piano</a> by Alexander Holm (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>).</p></section>';
+}
+
+// ── worship songs that fit the reading ──
+// [song, who sings it, passages it draws on, kinds of book it suits]
+const SONGS=[
+['10,000 Reasons (Bless the Lord)','Matt Redman','PSA.103','poetry'],['Great Is Thy Faithfulness','Hymn','LAM.3','prophets poetry'],['Holy, Holy, Holy','Hymn','ISA.6 REV.4','prophets'],
+['Revelation Song','Kari Jobe','REV.4 REV.5','prophets'],['Better Is One Day','Matt Redman','PSA.84','poetry'],['As the Deer','Worship song','PSA.42','poetry'],
+['Oceans (Where Feet May Fail)','Hillsong UNITED','MAT.14','story'],['It Is Well with My Soul','Hymn','','letters wisdom'],['In Christ Alone','Keith & Kristyn Getty','ROM.8 COL.1','letters'],
+['Living Hope','Phil Wickham','1PE.1','letters'],['Reckless Love','Cory Asbury','LUK.15','story'],['Build My Life','Pat Barrett','MAT.7','wisdom'],
+['Cornerstone','Hillsong Worship','1PE.2 EPH.2','letters'],['Amazing Grace','Hymn','EPH.1','letters story'],['The Blessing','Kari Jobe & Cody Carnes','NUM.6','story'],
+['Another in the Fire','Hillsong UNITED','DAN.3','prophets'],['Graves into Gardens','Elevation Worship','EZK.37','prophets'],['Come Thou Fount of Every Blessing','Hymn','1SA.7','story'],
+['A Mighty Fortress Is Our God','Hymn','PSA.46','poetry'],['Be Thou My Vision','Hymn','PRO.3','wisdom'],['Abide with Me','Hymn','LUK.24 JHN.15','story'],
+['Before the Throne of God Above','Hymn','HEB.4 HEB.7','letters'],['Goodness of God','Bethel Music','PSA.23','poetry story'],['How Great Thou Art','Hymn','PSA.8 PSA.19 GEN.1','poetry story'],
+['What a Beautiful Name','Hillsong Worship','JHN.1 PHP.2','letters story'],['King of Kings','Hillsong Worship','JHN.20 ACT.2','story'],['Man of Sorrows','Hillsong Worship','ISA.53 MRK.15','prophets'],
+['O Come to the Altar','Elevation Worship','ISA.55','prophets'],['Praise to the Lord, the Almighty','Hymn','PSA.150','poetry wisdom'],['Turn Your Eyes upon Jesus','Hymn','HEB.12','wisdom letters'],
+['Have Thine Own Way, Lord','Hymn','JER.18','prophets wisdom'],['Blessed Assurance','Hymn','HEB.10','letters'],['Tis So Sweet to Trust in Jesus','Hymn','','wisdom letters'],['I Surrender All','Hymn','','story wisdom']];
+const MUS={yt:['YouTube',q=>'https://www.youtube.com/results?search_query='+q],sp:['Spotify',q=>'https://open.spotify.com/search/'+q],am:['Apple Music',q=>'https://music.apple.com/us/search?term='+q]};
+function songNow(){
+  const t=todayCtx().list.filter(x=>x.code===S.cur).pop(),c=S.cur,ch=t?t.ch:nextCh(c)||1,g=genre(c),k=c+'.'+ch;
+  const a=SONGS.filter(s=>s[2].split(' ').includes(k)),b=SONGS.filter(s=>!a.includes(s)&&s[3].split(' ').includes(g)),d=Math.round(parseDk(today())/864e5),n=b.length?(d+ch)%b.length:0;
+  const l=a.concat(b.slice(n),b.slice(0,n));return Object.assign({fit:a.length>0},{s:l[(U.wo||0)%l.length]});
+}
+function songUrl(s){const m=MUS[cfg('mus')]||MUS.yt;return m[1](encodeURIComponent(s[0]+(/^(Hymn|Worship song)$/.test(s[1])?' '+s[1].toLowerCase():' '+s[1])));}
+
+// ── highlight colors ──
+const HC0=[['y','Promise'],['b','Command'],['g','Prayer'],['p','Question'],['o','Warning'],['v','Praise'],['t','God'],['r','Turn from']];
+const HID=/^c\d+$/,HEX=/^#[0-9a-f]{6}$/i;
+function hcs(all){
+  const n=S.set.hn||{},c=S.set.hc||{};
+  return HC0.map(x=>[x[0],n[x[0]]||x[1]]).concat(Object.keys(c).filter(k=>HID.test(k)&&HEX.test(c[k].h)&&(all||!c[k].x)).sort().map(k=>[k,c[k].n||'My color',c[k].h]));
+}
+function hcOf(c){return hcs(true).find(x=>x[0]===c)||hcs()[0];}
+function hcCss(){
+  const t=hcs(true).filter(x=>x[2]).map(x=>{const h=parseInt(x[2].slice(1),16);return '.hl-'+x[0]+'{--hc:rgba('+(h>>16)+','+(h>>8&255)+','+(h&255)+',.42)}';}).join('');
+  let el=document.getElementById('hcss');if(!el){el=document.createElement('style');el.id='hcss';document.head.appendChild(el);}
+  if(el.textContent!==t)el.textContent=t;
+}
+function vHlSet(){
+  return '<section class="section" id="set-hl"><h2>Highlight colors</h2><p class="note">Name each color whatever helps you. Tap your own colors to change their shade.</p>'+
+    hcs().map(x=>'<div class="hset">'+(x[2]?'<input type="color" value="'+x[2]+'" data-hcol="'+x[0]+'" aria-label="Shade of '+esc(x[1])+'">':'<i class="hl-'+x[0]+'"></i>')+
+      '<input class="t" value="'+esc(x[1])+'" data-hname="'+x[0]+'" maxlength="24" aria-label="Color name">'+(x[2]?'<button data-a="hdel" data-p="'+x[0]+'" aria-label="Remove '+esc(x[1])+'">✕</button>':'')+'</div>').join('')+
+    '<div class="actions"><button class="btn ghost" data-a="hadd">Add your own color</button></div></section>';
+}
+
+// ── dig deeper ──
+// Answers come from Claude. With a key it searches only the sites below and shows its sources. Without one, the same question opens in the Claude app.
+const DSITES=['enduringword.com','gotquestions.org','netbible.org','bibleodyssey.org','biblicalarchaeology.org','biblegateway.com','bibleproject.com'];
+const AIK='abide_ai';
+const aiKey=()=>lsGet(AIK)||'';
+const DRULES='Help an ordinary Christian reader understand a Bible passage. Rules:\n'+
+'- Search first, and use only these sites: '+DSITES.join(', ')+'. The Bible text itself is the first source.\n'+
+'- Every fact that is not in the passage needs a source. For history and archaeology, find two independent sources, at least one scholarly. If you can’t confirm something, leave it out. Never fill a gap from memory.\n'+
+'- Give the reference whenever you point to another verse, and only say what that verse says.\n'+
+'- Where Christians or scholars disagree, say so fairly in a sentence or two instead of picking a side.\n'+
+'- Keep what the text says separate from how someone might apply it. Don’t claim to know what God is telling the reader.\n'+
+'- Plain, warm words. About 350 to 450 words. No introduction or closing remarks.\n'+
+'Use exactly these headings, each starting with "## ": What’s happening, What it means, For today, In your life, One thing to do this week. End with "## Where Christians differ" only if it matters here.';
+function digAsk(d){return 'Passage: '+d.ref+(d.ver?' ('+d.ver+')':'')+'\n"'+d.text+'"'+((d.me||'').trim()?'\n\nWhat’s going on in my life right now: '+d.me.trim():'');}
+function digKey(b,ch,vs){return b+'-'+ch+'-'+[...vs].sort((x,y)=>x-y).join(',');}
+function digOpen(b,ch,vs,text,ver){U.ry=window.scrollY;U.dig={k:digKey(b,ch,vs),ref:chName(b,ch)+':'+vRange(vs),b,ch,vs:[...vs].sort((x,y)=>x-y).join(','),text,ver,me:'',st:''};render();toTop();}
+function digSrc(s){try{const l=JSON.parse(s||'[]');return Array.isArray(l)?l.filter(x=>x&&/^https:\/\//.test(x[1])):[];}catch(e){return[];}}
+function mdLite(t,src){
+  const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<em>$2</em>').replace(/⟦(\d+)⟧/g,(m,n)=>src[n-1]?'<a class="cite" href="'+esc(src[n-1][1])+'" target="_blank" rel="noopener">'+n+'</a>':'');
+  let h='',ul=false;const end=()=>{if(ul){h+='</ul>';ul=false;}};
+  String(t).split(/\n+/).forEach(l=>{l=l.trim();if(!l)return;const m=l.match(/^#{1,4}\s+(.*)/),b=l.match(/^(?:[-•*]|\d+\.)\s+(.*)/);
+    if(m){end();h+='<h3>'+inl(m[1])+'</h3>';}else if(b){if(!ul){h+='<ul>';ul=true;}h+='<li>'+inl(b[1])+'</li>';}else{end();h+='<p>'+inl(l)+'</p>';}});
+  end();return h;
+}
+function digPrompt(d){return DRULES+'\n- Link each source next to what it supports.\n\n'+digAsk(d);}
+function vDig(){
+  const d=U.dig,s=S.study[d.k],key=aiKey(),src=s?digSrc(s.s):[];
+  let h='<button class="back" data-a="dback">‹ Back</button><h2 class="title">'+esc(d.ref)+'</h2><div class="hq" style="background:var(--gilt-soft)">'+esc(d.text)+'</div>';
+  if(d.st==='busy')return h+'<div class="nudge" role="status"><strong>'+(d.n?'Reading the sources…':'Looking into it…')+'</strong><p>This can take a minute or two. Keep Abide open.</p></div>';
+  if(s&&!d.again)return h+'<div class="dig">'+mdLite(s.t,src)+'</div>'+(src.length?'<h3 class="dh">Sources</h3><ol class="dsrc">'+src.map(x=>'<li><a href="'+esc(x[1])+'" target="_blank" rel="noopener">'+esc(x[0]||x[1])+'</a></li>').join('')+'</ol>':'')+
+    '<p class="note">Written by AI on '+shortDate(s.d)+(src.length?'. Tap a number to check its source':'')+'. Test it against the Bible before you teach it.</p>'+
+    '<div class="actions"><button class="btn ghost" data-a="dagain">Ask again</button><button class="btn ghost" data-a="ddel">Remove</button></div>'+(d.ver==='ESV'?esvNote():'');
+  h+='<p class="note">Get the background, what it means, how it speaks to today, and one thing to do about it.</p>'+
+    '<label class="lbl">What’s going on in your life? (optional)<textarea data-dme placeholder="A decision, a worry, something you’re thankful for…">'+esc(d.me)+'</textarea></label>'+
+    (d.err?'<p class="lgerr" role="alert">'+esc(d.err)+'</p>':'');
+  if(key&&!d.key)h+='<div class="actions"><button class="btn primary" data-a="dgo">Dig deeper</button></div><p class="note">The passage and what you write here go to Claude, made by Anthropic. The answer is saved to your private account.</p>';
+  else h+='<div class="actions col"><a class="btn primary" data-a="dclaude" href="https://claude.ai/new?q='+encodeURIComponent(digPrompt(d))+'" target="_blank" rel="noopener">Ask Claude</a><button class="btn ghost" data-a="dcopy">Copy the question</button></div>'+
+    '<p class="note">This opens the Claude app or website with the question written for you. It’s copied too, so if the box comes up empty, just paste.</p>'+
+    '<label class="lbl">Keep the answer<textarea data-dpaste placeholder="Paste Claude’s answer here to save it with this passage.">'+esc(d.paste||'')+'</textarea></label><div class="actions"><button class="btn ghost" data-a="dsave">Save answer</button></div>'+
+    (d.key?vAiAsk():'<button class="link" data-a="dkey">Get answers right inside Abide instead</button>');
+  return h+(s?'<button class="link" data-a="dagain">Back to the saved answer</button>':'');
+}
+function vAiAsk(){
+  return '<div class="confirm"><strong>Answers inside Abide</strong><p class="note">This needs an API key from Anthropic, the company that makes Claude. It’s separate from a Claude subscription, and Anthropic bills you for each answer. My estimate is 10 to 25 cents apiece.</p>'+
+    '<ol class="qs" style="font-size:15px"><li><a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener" style="color:var(--accent)">Open the key page</a>, sign in, and add a small amount of credit under Billing.</li><li>Create a key, and set a monthly spending limit.</li><li>Paste it here.</li></ol>'+
+    '<input class="t" id="aik" type="password" aria-label="Anthropic API key" placeholder="Paste your key" autocomplete="off">'+
+    '<div class="actions"><button class="btn ghost" data-a="dkeyx">Cancel</button><button class="btn primary" data-a="dkeysave">Save key</button></div><p class="note">The key stays on this device only. It isn’t backed up or shared, so you’d paste it again on another device.</p></div>';
+}
+// Reads one streamed reply into the same blocks a normal reply would hold, so a paused turn can be sent back unchanged.
+async function aiTurn(body,key,tick){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2026-10-21','anthropic-beta':'server-side-fallback-2026-07-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+  if(!r.ok){const j=await r.json().catch(()=>({}));const e=new Error((j.error&&j.error.message)||'');e.code=r.status;throw e;}
+  const out=[],js={};let stop='',buf='';const rd=r.body.getReader(),td=new TextDecoder();
+  const ev=m=>{
+    const b=out[m.index],d=m.delta;
+    if(m.type==='content_block_start'){out[m.index]=m.content_block;if(m.content_block.type==='server_tool_use')tick();}
+    else if(m.type==='content_block_delta'&&b){
+      if(d.type==='text_delta')b.text=(b.text||'')+d.text;
+      else if(d.type==='citations_delta')(b.citations=b.citations||[]).push(d.citation);
+      else if(d.type==='thinking_delta')b.thinking=(b.thinking||'')+d.thinking;
+      else if(d.type==='signature_delta')b.signature=(b.signature||'')+d.signature;
+      else if(d.type==='input_json_delta')js[m.index]=(js[m.index]||'')+d.partial_json;
+    }
+    else if(m.type==='content_block_stop'&&b&&js[m.index]){b.input=JSON.parse(js[m.index]);}
+    else if(m.type==='message_delta'&&d&&d.stop_reason)stop=d.stop_reason;
+    else if(m.type==='error'){const e=new Error((m.error&&m.error.message)||'');e.code=529;throw e;}
+  };
+  for(;;){
+    const x=await rd.read();buf+=x.done?td.decode():td.decode(x.value,{stream:true});
+    let i;while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(l.startsWith('data:'))ev(JSON.parse(l.slice(5)));}
+    if(x.done)break;
+  }
+  if(!stop)throw new TypeError('cut off');
+  return{stop,content:out.filter(Boolean)};
+}
+async function digRun(){
+  const d=U.dig,key=aiKey();if(!d||d.st==='busy'||!key)return;
+  d.st='busy';d.err='';d.n=0;render();toTop();
+  const msgs=[{role:'user',content:digAsk(d)}];let sites=DSITES,all=[],stop='';
+  try{
+    for(let i=0,cut=false;i<5;i++){
+      const body={model:'claude-opus-5-6',max_tokens:16000,stream:true,fallbacks:'default',output_config:{effort:'medium'},system:DRULES,messages:msgs,
+        tools:[{type:'web_search_20260318',name:'web_search',allowed_callers:['direct'],max_uses:4,allowed_domains:sites}]};
+      let r;
+      try{r=await aiTurn(body,key,()=>{if(!d.n){d.n=1;if(U.dig===d&&!editing())render();}});}
+      catch(e){ // a site that blocks Claude's search is named in the error; go on without it
+        const left=sites.filter(s=>!String(e.message).includes(s));
+        if(e.code===400&&!cut&&!all.length&&left.length&&left.length<sites.length){cut=true;sites=left;continue;}
+        throw e;
+      }
+      all=all.concat(r.content);stop=r.stop;
+      if(stop!=='pause_turn')break;
+      msgs.push({role:'assistant',content:r.content});
+    }
+    if(stop==='refusal')throw new Error('no answer');
+    const src=[];let t='';
+    all.filter(b=>b.type==='text').forEach(b=>{
+      const n=[...new Set((b.citations||[]).filter(c=>/^https:\/\//.test(c.url||'')).map(c=>{let i=src.findIndex(s=>s[1]===c.url);if(i<0)i=src.push([c.title||c.url,c.url])-1;return i+1;}))];
+      const m=String(b.text||'').match(/^([\s\S]*?)(\s*)$/);t+=m[1].replace(/[⟦⟧]/g,'')+n.map(x=>'⟦'+x+'⟧').join('')+m[2];
+    });
+    const at=t.indexOf('## ');if(at<0||stop!=='end_turn')throw new Error('no answer');
+    t=t.slice(at).trim();
+    d.st='';d.again=false;
+    commit(st=>{st.study[d.k]={ref:d.ref,b:d.b,ch:d.ch,vs:d.vs,x:d.text,v:d.ver||'',t,s:JSON.stringify(src),d:today(),at:Date.now()};});
+    if(U.dig===d)toTop();else say('Your study of '+d.ref+' is ready in the Journal');
+  }catch(e){
+    d.st='';
+    d.err=e.code===401?'Anthropic didn’t accept your key. Check it in Settings.':e.code===400&&/credit|billing/i.test(e.message)?'Your Anthropic account is out of credit. Add some on their Billing page, then try again.':e.code===429||e.code>=500?'Claude is busy right now. Try again in a minute.':
+      e instanceof TypeError?'The connection dropped before the answer finished. Keep Abide open and try again.':e.code?'Claude couldn’t take that request: '+e.message:'Claude didn’t finish an answer for this one. Try again.';
+    if(U.dig===d&&!editing())render();
+  }
+}
+function studies(){return Object.keys(S.study).map(k=>Object.assign({k},S.study[k])).filter(x=>x.t&&BMAP[x.b]).sort((a,b)=>(b.at||0)-(a.at||0));}
+function vStudies(){
+  const l=studies();
+  return l.length?l.map(x=>'<button class="entry" data-a="dopen" data-p="'+esc(x.k)+'"><div class="d">'+fmtDate(x.d)+'</div><div class="r">'+esc(x.ref)+'</div><div class="x">'+esc(x.x)+'</div></button>').join(''):
+    '<p class="empty">No studies yet. Tap a verse in the Bible, then Dig deeper.</p>';
+}
+
+// ── ways to practice a verse ──
+const VM=[['card','Flashcard'],['blank','Fill in'],['type','First letters'],['order','Put in order'],['listen','Listen']];
+const vw=t=>String(t).split(/\s+/).filter(Boolean);
+const vlet=w=>(w.match(/[A-Za-z0-9]/)||[''])[0].toLowerCase();
+// Words drop out in a fixed order, so each step hides more of the same verse.
+function vHide(n,lv){const r=[...Array(n).keys()].sort((a,b)=>((a*7919+13)%101)-((b*7919+13)%101)||a-b);return new Set(r.slice(0,Math.ceil(n*[.25,.5,.75,1][lv])));}
+function vChunks(t){const w=vw(t),k=Math.max(2,Math.ceil(w.length/10)),o=[];for(let i=0;i<w.length;i+=k)o.push(w.slice(i,i+k).join(' '));return o;}
+function vReset(r){r.stage=0;r.lv=0;r.show={};r.pos=0;r.miss=0;r.mix=null;r.bad=-1;vHush();}
+function vHush(){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+function vSay(t,n){
+  vHush();if(!window.speechSynthesis)return;
+  for(let i=0;i<n;i++){const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);}
+}
+function vTyped(r,w){return w.map((x,i)=>i<r.pos?esc(x):'<span class="bl">'+x.replace(/[A-Za-z0-9’']/g,'_')+'</span>').join(' ');}
+function vPractice(r,v){
+  const w=vw(v.text),m=r.mode||'card';
+  const G='<div class="actions"><button class="btn ghost" data-a="vgrade" data-p="again">Still learning</button><button class="btn primary" data-a="vgrade" data-p="good">Got it</button></div>';
+  if(m==='blank'){
+    const lv=r.lv||0,h=vHide(w.length,lv);
+    return '<div class="card"><div class="body">'+w.map((x,i)=>h.has(i)&&!(r.show||{})[i]?'<button class="bl" data-a="vbl" data-p="'+i+'" aria-label="Hidden word">'+x.replace(/[A-Za-z0-9’']/g,'_')+'</button>':esc(x)).join(' ')+'</div></div>'+
+      '<p class="note">Say the whole verse. Tap a blank if you’re stuck.</p><div class="actions"><button class="btn ghost" data-a="vlv" data-p="-1"'+(lv?'':' disabled')+'>Hide fewer</button><button class="btn ghost" data-a="vlv" data-p="1"'+(lv<3?'':' disabled')+'>Hide more</button></div>'+G;
+  }
+  if(m==='type'){
+    const done=(r.pos||0)>=w.length;
+    return '<div class="card"><div class="body" id="vtout">'+vTyped(r,w)+'</div></div>'+(done?'<p class="note">'+(r.miss?r.miss+(r.miss===1?' miss.':' misses.'):'Every word right.')+'</p>'+G:
+      '<label class="lbl">Type the first letter of each word<input class="t" id="vtin" data-vt autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></label><p class="note" id="vtmsg"></p>');
+  }
+  if(m==='order'){
+    const c=vChunks(v.text);
+    if(!r.mix||r.mix.length!==c.length){r.mix=c.map((_,i)=>i);for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r.mix[i],r.mix[j]]=[r.mix[j],r.mix[i]];}r.pos=0;}
+    const done=r.pos>=c.length;
+    return '<div class="card"><div class="body">'+(r.pos?esc(c.slice(0,r.pos).join(' ')):'<span class="note">Tap the pieces in order.</span>')+'</div></div>'+
+      (done?'<p class="note">'+(r.miss?r.miss+(r.miss===1?' miss.':' misses.'):'Every piece right.')+'</p>'+G:'<div class="chips">'+r.mix.filter(i=>!(i<r.pos)).map(i=>'<button class="chip'+(r.bad===i?' bad':'')+'" data-a="vch" data-p="'+i+'">'+esc(c[i])+'</button>').join('')+'</div>');
+  }
+  if(m==='listen')return '<div class="card"><div class="body">'+esc(v.text)+'</div></div>'+(window.speechSynthesis?'<div class="actions"><button class="btn primary" data-a="vsay" data-p="1">Play</button><button class="btn ghost" data-a="vsay" data-p="5">Play 5 times</button><button class="btn ghost" data-a="vsay" data-p="0">Stop</button></div><p class="note">Your phone’s own voice reads it. Say it along with the voice, then try it alone.</p>':'<p class="note">This browser can’t read aloud.</p>')+G;
+  const face=r.stage===0?'<p class="note" style="margin:0">Say it from memory, then check yourself.</p>':'<div class="body">'+esc(r.stage===1?hint(v.text):v.text)+'</div>';
+  return '<div class="card">'+face+'</div>'+(r.stage<2?'<div class="actions">'+(r.stage===0?'<button class="btn ghost" data-a="vhint">First-letter hint</button>':'')+'<button class="btn primary" data-a="vshow">Show verse</button></div>':G);
+}
+const vDone=v=>(v.box||0)>=5;
+
+// ── alerts from the reminder sender: timer done, and memory verses ──
+// The sender says which kinds it can send, so these switches appear only once it supports them.
+const XK='abide_alerts';let XA={timer:false,mem:false,time:'12:00',can:''};
+try{XA=Object.assign(XA,JSON.parse(lsGet(XK)||'{}'));}catch(e){}
+function xaKeep(){lsSet(XK,JSON.stringify(XA));}
+function xaProbe(){if(!SYNC||!PUSH.url||!remOk())return;fetch(PUSH.url+'/features').then(r=>r.ok?r.json():{}).then(j=>{const c=[j.timer?'t':'',j.mem?'m':''].join('');if(c!==XA.can){XA.can=c;xaKeep();if(U.setv&&!editing())render();}}).catch(()=>{});}
+const xaSub=s=>{const j=s.toJSON();return{endpoint:s.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth};};
+function memRefs(){const l=Object.keys(S.verses).filter(k=>!vDone(S.verses[k])),due=dueIds();return[...new Set(due.filter(k=>l.includes(k)).concat(l))].slice(0,7).map(k=>String(S.verses[k].ref).slice(0,40));}
+function memSync(force){
+  if(!XA.can.includes('m')||!XA.mem)return Promise.resolve();
+  const refs=memRefs(),tz=Intl.DateTimeFormat().resolvedOptions().timeZone,sig=JSON.stringify([refs,XA.time,tz]);if(!force&&sig===XA.sig)return Promise.resolve();
+  return remSub().then(s=>remPost('/mem',Object.assign(xaSub(s),{time:XA.time,tz,refs}))).then(()=>{XA.sig=sig;xaKeep();});
+}
+function memOff(){XA.sig='';xaKeep();if(XA.can.includes('m'))remSub().then(s=>remPost('/memoff',{endpoint:s.endpoint})).catch(()=>{});}
+// Tell the sender when the timer will end, or that it was stopped.
+let TQ=Promise.resolve();
+function timerSync(){
+  if(!XA.timer||!XA.can.includes('t'))return;
+  const at=T.end||0;TQ=TQ.then(()=>remSub()).then(s=>remPost(at?'/timer':'/timeroff',at?Object.assign(xaSub(s),{at}):{endpoint:s.endpoint})).catch(()=>{});
+}
+// A computer or an Android phone can also show it straight from the app while Abide is in the background.
+function timerNote(){
+  if(!document.hidden||!remOk()||Notification.permission!=='granted'||XA.timer&&XA.can.includes('t'))return;
+  navigator.serviceWorker.getRegistration('abide').then(r=>r&&r.showNotification('Time’s up',{body:'Your '+S.timer+' minutes are done.',icon:'abide-icon-192.png',tag:'abide-timer'})).catch(()=>{});
+}
+function xaTog(k){
+  XA.err='';
+  if(XA[k]){if(k==='timer'){if(T.end){const e=T.end;T.end=0;timerSync();T.end=e;}XA.timer=false;xaKeep();}else{XA.mem=false;memOff();}render();return;}
+  if(U.xaBusy)return;U.xaBusy=true;
+  Notification.requestPermission().then(p=>{if(p!=='granted')throw new Error('denied');XA[k]=true;return k==='mem'?memSync(true):remSub().then(()=>timerSync());})
+    .catch(e=>{XA[k]=false;XA.err=e.message==='denied'?'Notifications are turned off for Abide. Turn them on in your phone’s Settings, under Notifications, then Abide.':'Couldn’t turn that on. Check your connection and try again.';})
+    .then(()=>{U.xaBusy=false;xaKeep();render();});
+}
+function vAlerts(){
+  if(!remOk()||!XA.can)return'';
+  const sw=(k,t,s)=>'<button class="set" role="switch" aria-checked="'+XA[k]+'" data-a="xa" data-p="'+k+'"><span>'+t+'<small>'+s+'</small></span><span class="sw2"></span></button>';
+  return (XA.can.includes('t')?sw('timer','Tell me when the timer is up','Even if Abide is closed'):'')+
+    (XA.can.includes('m')?sw('mem','Memory verse reminder','A verse you’re learning, once a day')+(XA.mem?'<label class="ver">Verse time<select data-xat>'+timeOpts(XA.time)+'</select></label>':''):'')+
+    (XA.err?'<p class="lgerr" role="alert">'+esc(XA.err)+'</p>':'');
+}
+function timeOpts(cur){return Array.from({length:96},(_,i)=>{const H=Math.floor(i/4),v=pad(H)+':'+pad(i%4*15);return '<option value="'+v+'"'+(v===cur?' selected':'')+'>'+(H%12||12)+':'+pad(i%4*15)+(H<12?' AM':' PM')+'</option>';}).join('');}
+
 // ── devotion steps ──
 // [title, hint, what the button does]
 const PLANS={
-  simple:['Everyday','About 15 to 20 minutes',[['Be still','Put distractions away and ask God to speak to you.',''],['Read','',"read"],['Write','Put down what stood out with SOAP.','journal'],['Pray','Talk to God about what you read.',''],['Take one thing with you','Pick one truth to remember or one thing to do today.','']]],
+  simple:['Everyday','About 15 to 20 minutes',[['Be still','Put distractions away and ask God to speak to you.',''],['Worship','','music',1],['Read','',"read"],['Write','Put down what stood out with SOAP.','journal'],['Pray','Talk to God about what you read.',''],['Take one thing with you','Pick one truth to remember or one thing to do today.','']]],
   quick:['Short','About 5 to 10 minutes',[['Pray','Ask God to help you understand.',''],['Read','','read'],['Respond','Tell God one thing you’ll do about it.','']]],
-  deep:['Deeper','30 minutes or more',[['Be still','Sit quietly for a minute and ask God to speak.',''],['Read','','read'],['Read it again slowly','Highlight the verses that stand out.','read'],['Write','Work through SOAP.','journal'],['Practice a memory verse','Say it without looking.','verses'],['Pray','Praise God, confess, give thanks, then ask.',''],['Take one thing with you','Pick one truth to remember or one thing to do.','']]],
-  evening:['Evening','A quiet end to the day',[['Give thanks','Name three good things from today.',''],['Look back','Where did you see God today? Where did you fall short?',''],['Confess','Be honest with God and receive His forgiveness.',''],['Read','','read'],['Rest','Hand tomorrow’s worries to God.','']]]
+  deep:['Deeper','30 minutes or more',[['Be still','Sit quietly for a minute and ask God to speak.',''],['Worship','','music',1],['Read','','read'],['Read it again slowly','Highlight the verses that stand out.','read'],['Write','Work through SOAP.','journal'],['Practice a memory verse','Say it without looking.','verses'],['Pray','Praise God, confess, give thanks, then ask.',''],['Take one thing with you','Pick one truth to remember or one thing to do.','']]],
+  evening:['Evening','A quiet end to the day',[['Give thanks','Name three good things from today.',''],['Worship','','music',1],['Look back','Where did you see God today? Where did you fall short?',''],['Confess','Be honest with God and receive His forgiveness.',''],['Read','','read'],['Rest','Hand tomorrow’s worries to God.','']]]
 };
 function planSteps(){
   const k=cfg('plan');
   if(k==='own'){
     const l=String(cfg('steps')||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,15);
-    if(l.length)return l.map((t,i)=>({id:'o'+i+'_'+nrm(t).replace(/ /g,'').slice(0,24),t,h:'',go:/^(re-?)?read|bible|chapter/i.test(t)?'read':/journal|write|soap/i.test(t)?'journal':/memor/i.test(t)?'verses':''}));
+    if(l.length)return l.map((t,i)=>({id:'o'+i+'_'+nrm(t).replace(/ /g,'').slice(0,24),t,h:'',go:/^(re-?)?read|bible|chapter/i.test(t)?'read':/journal|write|soap/i.test(t)?'journal':/memor/i.test(t)?'verses':/worship|song|sing\b|music/i.test(t)?'music':''}));
   }
   const key=PLANS[k]?k:'simple';
-  return PLANS[key][2].map((x,i)=>({id:key[0]+i,t:x[0],h:x[1],go:x[2]}));
+  let n=0;return PLANS[key][2].map(x=>({id:key[0]+(x[3]?'w':n++),t:x[0],h:x[1],go:x[2],opt:!!x[3]})); // the optional song keeps its own id, so the other steps keep theirs
 }
 // Reading a chapter or saving an entry checks its step for you. A tap always wins.
 function stepOn(st,first){
@@ -667,15 +990,15 @@ function stepOn(st,first){
 }
 function stepList(){let r=false;return planSteps().map(x=>{const f=x.go==='read'&&!r;if(x.go==='read')r=true;return Object.assign({on:stepOn(x,f)},x);});}
 // Notes the day as finished once every step is checked, so Progress can count it.
-function devCheck(st){const l=stepList(),all=l.length>0&&l.every(x=>x.on),t=today(),d=st.dev[t]||{};if(all!==!!d.all){const n=Object.assign({},d);if(all)n.all=true;else delete n.all;if(Object.keys(n).length)st.dev[t]=n;else delete st.dev[t];}}
+function devCheck(st){const l=stepList().filter(x=>!x.opt),all=l.length>0&&l.every(x=>x.on),t=today(),d=st.dev[t]||{};if(all!==!!d.all){const n=Object.assign({},d);if(all)n.all=true;else delete n.all;if(Object.keys(n).length)st.dev[t]=n;else delete st.dev[t];}}
 const CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19 7"/></svg>';
 function vSteps(){
-  const l=stepList(),n=l.filter(x=>x.on).length,ref=topRef(),k=cfg('plan');
+  const l=stepList(),c=l.filter(x=>!x.opt),n=c.filter(x=>x.on).length,sg=l.some(x=>x.go==='music')?songNow():null,ref=topRef(),k=cfg('plan');
   const te=entries().find(e=>e.date===today());
-  return '<section class="section"><div class="sechead"><h2>Today’s devotion</h2><span class="ctx">'+(n===l.length?'All done ✓':n+' of '+l.length)+'</span></div>'+
+  return '<section class="section"><div class="sechead"><h2>Today’s devotion</h2><span class="ctx">'+(n===c.length?'All done ✓':n+' of '+c.length)+'</span></div>'+
     l.map(x=>'<div class="step'+(x.on?' on':'')+'"><button class="chk" role="checkbox" aria-checked="'+x.on+'" aria-label="'+esc(x.t)+'" data-a="step" data-p="'+esc(x.id)+'"><i>'+CK+'</i></button>'+
-      '<div class="tx"><strong>'+esc(x.t)+'</strong>'+(x.h||x.go==='read'?'<span>'+(x.h||esc(ref))+'</span>':'')+'</div>'+
-      (x.go?'<button class="go" data-a="stepgo" data-p="'+x.go+'">'+(x.go==='read'?'Open':x.go==='journal'?(te?'Open':'Write'):'Practice')+'</button>':'')+'</div>').join('')+
+      '<div class="tx"><strong>'+esc(x.t)+(x.opt?' <span class="opt2" style="display:inline">optional</span>':'')+'</strong>'+(x.go==='music'?'<span>“'+esc(sg.s[0])+'”'+(sg.s[1]==='Hymn'?', a hymn':', '+esc(sg.s[1]))+' <button class="link" style="margin:0 0 0 4px" data-a="wnext">Another song</button></span>':'')+(x.h||x.go==='read'?'<span>'+(x.h||esc(ref))+'</span>':'')+'</div>'+
+      (x.go==='music'?'<a class="go" style="text-decoration:none" data-a="wgo" data-p="'+esc(x.id)+'" href="'+esc(songUrl(sg.s))+'" target="_blank" rel="noopener">Listen</a>':x.go?'<button class="go" data-a="stepgo" data-p="'+x.go+'">'+(x.go==='read'?'Open':x.go==='journal'?(te?'Open':'Write'):'Practice')+'</button>':'')+'</div>').join('')+
     '<button class="link" data-a="settings" data-p="plan">'+(k==='own'?'Edit your steps':'Change these steps')+'</button></section>';
 }
 
@@ -707,7 +1030,7 @@ function vMemToday(c){
   if(due)body+='<button class="btn primary" data-a="vreview">Review '+due+(due===1?' verse':' verses')+'</button>';
   if(c.last&&!addedToday)body+='<button class="btn gilt" data-a="vtoday">Memorize a verse from '+BMAP[c.last.code].name+' '+c.last.ch+'</button>';
   if(!body)return'';
-  return '<section class="section"><h2>Memory verse</h2><div class="actions col">'+body+'</div></section>';
+  return '<section class="section"><h2>Memory verse'+(due?'<small>'+due+' to review</small>':'')+'</h2><div class="actions col">'+body+'</div></section>';
 }
 function vVerses(){
   if(U.vdraft){
@@ -721,22 +1044,19 @@ function vVerses(){
   if(U.rev){
     const r=U.rev,id=r.ids[r.i],v=S.verses[id];
     if(!v){U.rev=null;return vVerses();}
-    const face=r.stage===0?'<p class="note" style="margin:0">Say it from memory, then check yourself.</p>':'<div class="body">'+esc(r.stage===1?hint(v.text):v.text)+'</div>';
-    const btns=r.stage<2?
-      (r.stage===0?'<button class="btn ghost" data-a="vhint">First-letter hint</button>':'')+'<button class="btn primary" data-a="vshow">Show verse</button>':
-      '<button class="btn ghost" data-a="vgrade" data-p="again">Still learning</button><button class="btn primary" data-a="vgrade" data-p="good">Got it</button>';
     return '<button class="back" data-a="vexit">‹ Memory verses</button><div class="ctx">'+(r.ids.length>1?(r.i+1)+' of '+r.ids.length+'. ':'')+level(v.box||0)+'</div>'+
-      '<h2 class="title">'+esc(v.ref)+'</h2><div class="card">'+face+'</div><div class="actions">'+btns+'</div>'+
+      '<h2 class="title">'+esc(v.ref)+'</h2><div class="vmodes">'+VM.map(m=>'<button data-a="vmode" data-p="'+m[0]+'" class="'+((r.mode||'card')===m[0]?'on':'')+'">'+m[1]+'</button>').join('')+'</div>'+vPractice(r,v)+
+      '<div class="actions"><button class="btn '+(vDone(v)?'ghost':'gilt')+'" data-a="vmem">'+(vDone(v)?'Move back to learning':'Mark as memorized')+'</button></div>'+
       (r.del?'<div class="confirm"><strong>Remove this verse?</strong><div class="actions"><button class="btn ghost" data-a="vdelno">Keep it</button><button class="btn primary" data-a="vdelyes">Remove</button></div></div>':
         '<div style="display:flex;gap:20px"><button class="link" data-a="shareVerse" data-p="'+id+'">Share this verse</button><button class="link" data-a="vdel">Remove this verse</button></div>');
   }
-  const ids=Object.keys(S.verses).sort((a,b)=>(S.verses[b].added||'').localeCompare(S.verses[a].added||'')),due=dueIds();
+  const all=Object.keys(S.verses).sort((a,b)=>(S.verses[b].added||'').localeCompare(S.verses[a].added||'')),due=dueIds(),mz=all.filter(k=>vDone(S.verses[k])),sm=U.vl==='m',ids=sm?mz:all.filter(k=>!mz.includes(k));
   const list=ids.length?ids.map(id=>{const v=S.verses[id];return '<button class="entry" data-a="vone" data-p="'+id+'"><div class="d">'+level(v.box||0)+'</div><div class="r">'+esc(v.ref)+'</div><div class="x">'+esc(v.text)+'</div></button>';}).join(''):
-    '<p class="empty">No memory verses yet. When a verse stands out in your reading, save it here. A few short reviews a week will lock it in.</p>';
-  return '<div style="display:flex;align-items:baseline;justify-content:space-between;padding-top:12px"><h2>Memory verses</h2><span class="ctx">'+ids.length+' saved</span></div>'+
+    all.length?'<p class="empty">'+(sm?'Nothing here yet. Open a verse and tap “Mark as memorized” when you know it.':'You’ve memorized every verse you saved. Add another when you’re ready.')+'</p>':'<p class="empty">No memory verses yet. When a verse stands out in your reading, save it here. A few short reviews a week will lock it in.</p>';
+  return '<div style="display:flex;align-items:baseline;justify-content:space-between;padding-top:12px"><h2>Memory verses</h2><span class="ctx">'+all.length+' saved</span></div>'+(all.length?'<div class="seg" style="margin-top:14px"><button data-a="vl" data-p="" class="'+(sm?'':'on')+'">Learning '+(all.length-mz.length)+'</button><button data-a="vl" data-p="m" class="'+(sm?'on':'')+'">Memorized '+mz.length+'</button></div>':'')+
     (U.revDone?'<p class="note">Review finished. Nice work.</p>':'')+
     '<div class="actions">'+(due.length?'<button class="btn primary" data-a="vreview">Review '+due.length+' due</button>':'')+'<button class="btn ghost" data-a="vnew">Add verse</button></div>'+
-    (ids.length&&!due.length?'<p class="note">Nothing due today. Tap a verse to practice it anyway.</p>':'')+list+esvNote();
+    (sm&&ids.length?'<p class="note">These come back for a quick review about once a month.</p>':'')+(!sm&&ids.length&&!due.length?'<p class="note">Nothing due today. Tap a verse to practice it anyway.</p>':'')+list+esvNote();
 }
 
 // ── family devotion ──
@@ -2278,14 +2598,13 @@ function parseESV(t){
 }
 function verseText(r,n){return (r.ps||[]).flat().filter(x=>x.n===n).map(x=>x.t).join(' ').trim();}
 function vScripture(r){
-  const map={};hlIn(r.code,r.ch).forEach(h=>hlVs(h).forEach(v=>{map[v]=h.c;}));
+  const map={};hlIn(r.code,r.ch).forEach(h=>hlVs(h).forEach(v=>{map[v]=h.c+(h.k==='u'?' hu':'');}));
   const g=U.mark||[];
   return '<div class="scripture">'+r.ps.map(p=>'<p>'+p.map(x=>x.n?'<span class="v'+(map[x.n]?' hl-'+map[x.n]:'')+(U.sel&&U.sel.includes(x.n)?' sel':'')+(g.includes(x.n)?' goto':'')+'" data-a="hv" data-p="'+x.n+'">'+(x.f?'<sup>'+x.n+'</sup>':'')+esc(x.t)+'</span>':x.h?'<span class="ptitle">'+esc(x.t)+'</span>':esc(x.t)).map((q,i)=>(i?(p[i].br?'<br>':' '):'')+q).join('')+'</p>').join('')+'</div>';
 }
 
 // ── highlights ──
 // One highlight is a colored set of verses in one chapter: {b,ch,vs:'12,13',c,n,t:{v12:text},v:translation,d:date,at}
-const HC=[['y','Promise'],['b','Command'],['g','Prayer'],['p','Question']];
 function hlVs(h){return String(h.vs||'').split(',').map(Number).filter(Boolean);}
 function hlAll(){return Object.keys(S.hl).map(id=>Object.assign({id},S.hl[id])).filter(h=>BMAP[h.b]&&h.vs).sort((a,b)=>(b.at||0)-(a.at||0));}
 function hlIn(c,ch){return hlAll().filter(h=>h.b===c&&h.ch===ch);}
@@ -2306,12 +2625,13 @@ function hlStrip(st,r,sel){
   });
   return notes;
 }
-function hlSet(st,r,sel,c){
+function hlSet(st,r,sel,c,k){
   const ex=selExact(r,sel);
   if(ex){st.hl[ex.id]=Object.assign({},st.hl[ex.id],{c});return ex.id;}
+  if(k===undefined)k=lsGet('abide_hk')||'';
   const n=hlStrip(st,r,sel).join('\n'),id='h'+Date.now(),t={},vs=[...sel].sort((a,b)=>a-b);
   vs.forEach(v=>{t['v'+v]=verseText(r,v);});
-  st.hl[id]={b:r.code,ch:r.ch,vs:vs.join(','),c,n,t,v:r.tv||'',d:today(),at:Date.now()};
+  st.hl[id]={b:r.code,ch:r.ch,vs:vs.join(','),c,k,n,t,v:r.tv||'',d:today(),at:Date.now()};
   return id;
 }
 function memAdd(ref,text,src){
@@ -2320,30 +2640,30 @@ function memAdd(ref,text,src){
 }
 function vHlBar(){
   const r=U.reader;if(!r||!U.sel||!U.sel.length||r.st!=='ok')return'';
-  const on=hlIn(r.code,r.ch).filter(h=>hlVs(h).some(v=>U.sel.includes(v))),ex=selExact(r,U.sel);
-  return '<div id="hbar"><div><div class="hbt"><strong>'+chName(r.code,r.ch)+':'+vRange(U.sel)+'</strong><button data-a="hx" aria-label="Close">✕</button></div>'+
-    '<div class="sws">'+HC.map(c=>'<button class="sw hl-'+c[0]+(ex&&ex.c===c[0]?' on':'')+'" data-a="hc" data-p="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'+
-    '<div class="hba"><button data-a="hnote">'+(ex&&(ex.n||'').trim()?'Edit note':'Add note')+'</button><button data-a="hmem">Memorize</button>'+(on.length?'<button data-a="hrm">Remove</button>':'')+'</div></div></div>';
+  const on=hlIn(r.code,r.ch).filter(h=>hlVs(h).some(v=>U.sel.includes(v))),ex=selExact(r,U.sel),uk=(ex?ex.k:lsGet('abide_hk'))==='u',dg=!!S.study[digKey(r.code,r.ch,U.sel)];
+  return '<div id="hbar"><div><div class="hbt"><strong>'+chName(r.code,r.ch)+':'+vRange(U.sel)+'</strong><span class="hk"><button data-a="hk" data-p="" class="'+(uk?'':'on')+'">Fill</button><button data-a="hk" data-p="u" class="'+(uk?'on':'')+'">Underline</button></span><button data-a="hx" aria-label="Close">✕</button></div>'+
+    '<div class="sws">'+hcs().map(c=>'<button class="sw hl-'+c[0]+(ex&&ex.c===c[0]?' on':'')+'" data-a="hc" data-p="'+c[0]+'">'+esc(c[1])+'</button>').join('')+'<button class="sw add" data-a="hnew">+ Color</button></div>'+
+    '<div class="hba"><button data-a="hnote">'+(ex&&(ex.n||'').trim()?'Edit note':'Add note')+'</button><button data-a="hmem">Memorize</button><button data-a="dig">Dig deeper'+(dg?' ✓':'')+'</button>'+(on.length?'<button data-a="hrm">Remove</button>':'')+'</div></div></div>';
 }
 function vHlOne(){
   const h=Object.assign({id:U.hopen},S.hl[U.hopen]);
   return '<button class="back" data-a="hback">‹ '+(U.reader?chName(h.b,h.ch):U.tab==='today'?'Today':'Highlights')+'</button>'+
     '<div class="ctx">'+fmtDate(h.d,true)+'</div><h2 class="title">'+hlRef(h)+'</h2>'+
     '<div class="hq hl-'+h.c+'">'+esc(hlText(h))+'</div>'+
-    '<div class="sws">'+HC.map(c=>'<button class="sw hl-'+c[0]+(h.c===c[0]?' on':'')+'" data-a="hc1" data-p="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>'+
+    '<div class="sws">'+hcs().map(c=>'<button class="sw hl-'+c[0]+(h.c===c[0]?' on':'')+'" data-a="hc1" data-p="'+c[0]+'">'+esc(c[1])+'</button>').join('')+'</div>'+
     '<label class="lbl">Note<textarea data-hn placeholder="What stood out to you?">'+esc(U.hn==null?h.n||'':U.hn)+'</textarea></label>'+
-    '<div class="actions"><button class="btn primary" data-a="hback">Save note</button><button class="btn gilt" data-a="hmem1">Memorize</button></div>'+
+    '<div class="actions"><button class="btn primary" data-a="hback">Save note</button><button class="btn gilt" data-a="hmem1">Memorize</button></div><div class="actions"><button class="btn ghost" data-a="dig1">Dig deeper'+(S.study[digKey(h.b,h.ch,hlVs(h))]?' ✓':'')+'</button></div>'+
     '<div class="actions">'+(U.reader?'':'<button class="btn ghost" data-a="hgo">Open '+chName(h.b,h.ch)+'</button>')+'<button class="btn ghost" data-a="hrm1">Remove highlight</button></div>'+(h.v==='ESV'?esvNote():'');
 }
 function hlRow(h){
-  return '<button class="entry" data-a="hopen" data-p="'+h.id+'"><div class="d">'+fmtDate(h.d)+' · '+(HC.find(c=>c[0]===h.c)||HC[0])[1]+'</div><div class="r">'+hlRef(h)+'</div>'+
+  return '<button class="entry" data-a="hopen" data-p="'+h.id+'"><div class="d">'+fmtDate(h.d)+' · '+esc(hcOf(h.c)[1])+'</div><div class="r">'+hlRef(h)+'</div>'+
     '<div class="hq hl-'+h.c+'">'+esc(hlText(h))+'</div>'+((h.n||'').trim()?'<div class="hn">'+esc(h.n)+'</div>':'')+'</button>';
 }
 function vHlList(){
   const all=hlAll(),f=U.hf||'',l=f?all.filter(h=>h.c===f):all;
   if(!all.length)return '<p class="empty">No highlights yet. Open a chapter in the Bible tab and tap a verse to highlight it.</p>';
-  return '<div class="fchips"><button data-a="hf" data-p="" class="'+(!f?'on':'')+'">All</button>'+HC.map(c=>'<button data-a="hf" data-p="'+c[0]+'" class="hl-'+c[0]+(f===c[0]?' on':'')+'">'+c[1]+'</button>').join('')+'</div>'+
-    (l.length?l.map(hlRow).join(''):'<p class="empty">Nothing marked '+HC.find(c=>c[0]===f)[1]+' yet.</p>')+(l.some(h=>h.v==='ESV')?esvNote():'');
+  return '<div class="fchips"><button data-a="hf" data-p="" class="'+(!f?'on':'')+'">All</button>'+hcs(true).filter(c=>c[0]===f||all.some(h=>h.c===c[0])).map(c=>'<button data-a="hf" data-p="'+c[0]+'" class="hl-'+c[0]+(f===c[0]?' on':'')+'">'+esc(c[1])+'</button>').join('')+'</div>'+
+    (l.length?l.map(hlRow).join(''):'<p class="empty">Nothing marked '+esc(hcOf(f)[1])+' yet.</p>')+(l.some(h=>h.v==='ESV')?esvNote():'');
 }
 // Look back: the same day in an earlier year, month or week first, then any highlight at least a week old.
 function lookBack(){
@@ -2507,7 +2827,7 @@ function vRbar(){
   return '<div class="rbar">'+(bk?'<button class="rb" data-a="rclose">‹ '+bk+'</button>':'')+'<button data-a="read" aria-label="Previous chapter"'+(pv?' data-p="'+pv.join('.')+'"':' disabled')+'><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>'+
     '<button class="rt" data-a="books" aria-label="'+chName(r.code,r.ch)+', choose another"><span>'+chName(r.code,r.ch)+'</span></button>'+
     '<button data-a="read" aria-label="Next chapter"'+(nx?' data-p="'+nx.join('.')+'"':' disabled')+'><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>'+
-    '<button data-a="books" data-p="find" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button></div>';
+    '<button data-a="books" data-p="find" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg></button>'+vPill('hang')+'</div>';
 }
 function vReader(){
   if(U.hopen&&S.hl[U.hopen])return vHlOne();
@@ -2517,17 +2837,15 @@ function vReader(){
   else if(r.st==='err')body='<p class="note">Couldn’t load the text'+(SYNC?'. Check your connection and try again.':'. In-app reading works once Abide is on your GitHub site.')+'</p>';
   else if(r.st==='ext')body='<div class="actions"><a class="btn primary" style="text-align:center;text-decoration:none" href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener">Read '+ref+' in the '+S.ver+'</a></div><p class="note">The '+S.ver+' is under copyright, so it opens in YouVersion. Come back here to mark it read. To read inside Abide, pick a translation from the top group of the menu.</p>';
   else body=(hlAll().length?'':'<p class="note">Tap a verse to highlight it.</p>')+'<div class="trname">'+esc(r.tv==='ESV'?'English Standard Version':r.src)+'</div>'+vScripture(r);
-  const tm=(T.end||T.left)?'<div class="minitimer"><span class="tclk">'+fmtClock(T.end?T.end-Date.now():T.left)+'</span> left'+(T.left?', paused':'')+'</div>':(T.done?'<div class="minitimer">Time’s up</div>':'');
-  const au=AUDS.ref===ref&&AUDS.st!=='err'?'':'<button class="btn ghost" data-a="aud">Listen'+(audVer()===S.ver?'':' (ESV audio)')+'</button>'+(AUDS.ref===ref?'<span class="note" style="margin:0">Couldn’t load the audio. Check your connection and try again.</span>':'');
+    const au=AUDS.ref===ref&&AUDS.st!=='err'?'':'<button class="btn ghost" data-a="aud">Listen'+(audVer()===S.ver?'':' (ESV audio)')+'</button>'+(AUDS.ref===ref?'<span class="note" style="margin:0">Couldn’t load the audio. Check your connection and try again.</span>':'');
   const firstToday=rd&&S.read[r.code]['c'+r.ch]===today();
   const nextBtn=nx?'<button class="btn primary" data-a="read" data-p="'+r.code+'.'+nx+'">Next: '+b.name+' '+nx+'</button>':'';
   const done=!rd?'<div class="actions"><button class="btn primary" data-a="rmark">Mark '+ref+' read</button></div>':
     '<div class="actions">'+(firstToday||reToday(r.code,r.ch)?'<div class="btn gilt">Read today ✓</div>':'<button class="btn ghost" data-a="rre">Log a re-read</button>')+nextBtn+'</div>'+
     '<p class="note">First read '+fmtDate(S.read[r.code]['c'+r.ch])+(reCount(r.code,r.ch)?', plus '+reCount(r.code,r.ch)+(reCount(r.code,r.ch)===1?' re-read':' re-reads'):'')+'. <button class="link" style="margin:0 0 0 4px" data-a="runread">Mark unread</button></p>';
-  const swm=!tm&&T.sw&&T.sw.at?'<div class="minitimer"><span class="swclk">'+swFmt(swMs())+'</span></div>':'';
   return verSel()+(r.src&&S.ver==='ESV'&&!esvKey()&&!U.esvAsk?'<div class="nudge" style="margin-top:14px"><strong>This is the '+esc(r.src)+', not the ESV.</strong><p>The ESV needs a free key, and there isn’t one on your account yet.</p><div class="actions" style="margin-top:12px"><button class="btn ghost" data-a="esvask">Turn on the ESV</button><a class="btn ghost" href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener">Open in YouVersion</a></div></div>':'')+
     (U.esvAsk&&!esvKey()?vEsvAsk():'')+
-    '<div class="aurow">'+au+tm+swm+'<div class="sz"><button data-a="fs" data-p="-2" aria-label="Smaller text">A</button><button data-a="fs" data-p="2" aria-label="Larger text">A</button></div></div>'+body+done+
+    '<div class="aurow">'+au+'<button class="btn ghost" data-a="tgo" aria-label="Timer and focus music">Timer & music</button><div class="sz"><button data-a="fs" data-p="-2" aria-label="Smaller text">A</button><button data-a="fs" data-p="2" aria-label="Larger text">A</button></div></div>'+body+done+
     '<div class="actions"><button class="btn ghost" data-a="newEntry" data-p="'+esc(ref)+'">Write a SOAP entry</button></div>'+
     (r.st==='ext'?'':'<p class="note"><a href="'+link(r.code,r.ch)+'" target="_blank" rel="noopener" style="color:var(--accent)">Open '+ref+' in YouVersion</a></p>')+
     (r.src==='ESV'||AUDS.ref===ref&&AUDS.ver==='ESV'?esvNote():'');
@@ -2600,9 +2918,9 @@ function share(text){
 function vHeader(){
   const s=streak();
   const sub=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-  return '<header><h1>Abide</h1><div class="sub">'+sub+'</div>'+(UNDO.length?'<button class="undo" data-a="undo" aria-label="Undo: '+esc(UNDO[UNDO.length-1].label)+'">↺ Undo</button>':'')+
+  return '<header><div class="hrow"><h1>Abide</h1>'+vPill('')+'</div><div class="sub">'+sub+'</div>'+(UNDO.length?'<button class="undo" data-a="undo" aria-label="Undo: '+esc(UNDO[UNDO.length-1].label)+'">↺ Undo</button>':'')+
     '<button class="gear" data-a="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg></button>'+
-    '<div class="ribbon" aria-label="'+s+' week streak"><div class="n">'+s+'</div><div class="l">'+(s===1?'week':'weeks')+'</div></div></header>';
+    '<div class="ribbon" aria-label="'+s+' week streak"><div class="n">'+s+'</div><div class="l">'+(s===1?'week':'weeks')+'</div></div></header>'+vPill('hang fl');
 }
 
 function vToday(){
@@ -2654,8 +2972,9 @@ function vToday(){
     (W('look')?vLookBack():'')+
     (evening?famF:'')+
     (W('timer')?fold('timer',vTimer(),!!(T.end||T.left||T.done||T.sw)):'')+
+    (W('focus')?fold('focus',vFocus(),false):'')+
     (nx&&W('about')?fold('about',vAbout(c,nx)):'')+
-    (mem&&W('mem')?fold('mem',mem,dueIds().length>0):'')+
+    (mem&&W('mem')?fold('mem',mem,false):'')+
     (evening?'':famF)+
     '<button class="link" data-a="settings" data-p="home">Choose what shows on this screen</button>';
 }
@@ -2664,7 +2983,7 @@ function vToday(){
 const STARTS=[['JHN','John','Meet Jesus'],['MRK','Mark','The shortest Gospel'],['PSA','Psalms','Prayers and songs'],['GEN','Genesis','The beginning']];
 function showWelcome(){return !!S.set.w||(!S.set.v&&!hasData()&&(!A||AS.live));}
 function numRow(a,cur){return '<div class="nums">'+[1,2,3,4,5,6,7].map(n=>'<button data-a="'+a+'" data-p="'+n+'" class="'+(n===cur?'on':'')+'" aria-pressed="'+(n===cur)+'">'+n+'</button>').join('')+'</div>';}
-function planRow(own){return Object.keys(PLANS).map(k=>'<button class="opt'+(cfg('plan')===k?' on':'')+'" data-a="plan" data-p="'+k+'" aria-pressed="'+(cfg('plan')===k)+'"><strong>'+PLANS[k][0]+'</strong><span>'+PLANS[k][1]+'. '+PLANS[k][2].map(x=>x[0]).join(', ')+'.</span></button>').join('')+
+function planRow(own){return Object.keys(PLANS).map(k=>'<button class="opt'+(cfg('plan')===k?' on':'')+'" data-a="plan" data-p="'+k+'" aria-pressed="'+(cfg('plan')===k)+'"><strong>'+PLANS[k][0]+'</strong><span>'+PLANS[k][1]+'. '+PLANS[k][2].map(x=>x[0]+(x[3]?' (optional)':'')).join(', ')+'.</span></button>').join('')+
   (own?'<button class="opt'+(cfg('plan')==='own'?' on':'')+'" data-a="plan" data-p="own" aria-pressed="'+(cfg('plan')==='own')+'"><strong>My own steps</strong><span>Write your own list.</span></button>':'');}
 function tog(k,t,sub){const on=!!cfg(k);return '<button class="set" role="switch" aria-checked="'+on+'" data-a="tog" data-p="'+k+'"><span>'+t+(sub?'<small>'+sub+'</small>':'')+'</span><span class="sw2"></span></button>';}
 function vWelcome(){
@@ -2713,18 +3032,18 @@ function remSync(){
   if(RM.at!==today()||RM.tz!==tz){U.remSy=true;remSub().then(remSave).catch(()=>{}).then(()=>{U.remSy=false;});}
   else if((RM.rd||'')!==rd){const was=RM.rd;RM.rd=rd;remKeep();remPost('/read',{endpoint:RM.ep,read:rd}).catch(()=>{RM.rd=was;remKeep();});}
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(remSync,1500);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{remSync();memSync().catch(()=>{});},1500);});
 function vRemind(){
   if(!PUSH.url)return '';
   const h='<section class="section" id="set-rem"><h2>Reminders</h2>';
   if(!remOk())return h+'<p class="note">'+(/iPhone|iPad/.test(navigator.userAgent)?'To get reminders on an iPhone, Abide has to be on your Home Screen, on iOS 16.4 or later. If you already have it there and still see this, add it once more: open Abide in Safari, tap Share, then Add to Home Screen, and sign in. Check that your reading is all there before you delete the old icon.':'This browser can’t show notifications.')+'</p></section>';
   const sw='<button class="set" role="switch" aria-checked="'+RM.on+'" data-a="remtog"><span>Remind me to read<small>'+(U.remBusy?'Turning on…':'A notification on this phone')+'</small></span><span class="sw2"></span></button>';
   const er=RM.err?'<p class="lgerr" role="alert">'+esc(RM.err)+'</p>':'';
-  if(!RM.on)return h+sw+er+'</section>';
-  return h+sw+er+'<label class="ver">Time<select data-rem>'+Array.from({length:96},(_,i)=>{const H=Math.floor(i/4),v=pad(H)+':'+pad(i%4*15);return '<option value="'+v+'"'+(v===RM.time?' selected':'')+'>'+(H%12||12)+':'+pad(i%4*15)+(H<12?' AM':' PM')+'</option>';}).join('')+'</select></label>'+
+  if(!RM.on)return h+sw+er+vAlerts()+'</section>';
+  return h+sw+er+'<label class="ver">Time<select data-rem>'+timeOpts(RM.time)+'</select></label>'+
     '<p class="lbl" style="margin-top:18px">Days</p><div class="wdays">'+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>'<button data-a="remday" data-p="'+i+'" class="'+(RM.days.includes(i)?'on':'')+'" aria-pressed="'+RM.days.includes(i)+'" aria-label="'+d+'">'+d[0]+'</button>').join('')+'</div>'+
     '<button class="set" style="margin-top:8px" role="switch" aria-checked="'+RM.skip+'" data-a="remskip"><span>Skip it if I’ve already read</span><span class="sw2"></span></button>'+
-    '<div class="actions"><button class="btn ghost" data-a="remtest">Send a test</button></div></section>';
+    '<div class="actions"><button class="btn ghost" data-a="remtest">Send a test</button></div>'+vAlerts()+'</section>';
 }
 
 // ── settings ──
@@ -2732,15 +3051,17 @@ function vSettings(){
   const gd=goalDays(),k=esvKey();
   return '<button class="back" data-a="setclose">‹ Back</button><h2 class="title">Settings</h2>'+
     '<section class="section" id="set-plan"><h2>Devotion steps</h2><p class="note">A checklist that starts fresh every day.</p>'+planRow(true)+
-      (cfg('plan')==='own'?'<label class="lbl">Your steps, one on each line<textarea data-own rows="6" placeholder="Pray&#10;Read a chapter&#10;Write in my journal">'+esc(U.own==null?cfg('steps'):U.own)+'</textarea></label><p class="note">Steps that say read, journal or memorize get a button that takes you there.</p>':'')+'</section>'+
+      (cfg('plan')==='own'?'<label class="lbl">Your steps, one on each line<textarea data-own rows="6" placeholder="Pray&#10;Read a chapter&#10;Write in my journal">'+esc(U.own==null?cfg('steps'):U.own)+'</textarea></label><p class="note">Steps that say read, journal, memorize or worship get a button that takes you there.</p>':'')+'</section>'+
     '<section class="section"><h2>Weekly goal</h2><p class="note">Days you want to read each week. Changing this also refigures your streak.</p>'+numRow('goal',goalN())+
       '<p class="lbl" style="margin-top:18px">Reading days (optional)</p><div class="wdays">'+['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>'<button data-a="gday" data-p="'+i+'" class="'+(gd.includes(i)?'on':'')+'" aria-pressed="'+gd.includes(i)+'" aria-label="'+d+'">'+d[0]+'</button>').join('')+'</div><p class="note">These get a gold ring on your home screen until you read.</p></section>'+
     vRemind()+
-    '<section class="section" id="set-home"><h2>Home screen</h2>'+tog('w_dev','Devotion steps')+tog('w_week','This week')+tog('w_timer','Timer and stopwatch')+tog('w_look','Look back','A verse you highlighted before')+tog('w_mem','Memory verse')+tog('w_about','About this chapter')+tog('w_fam','Family devotion','Questions and a fun fact to use with kids')+'</section>'+
+    '<section class="section" id="set-home"><h2>Home screen</h2>'+tog('w_dev','Devotion steps')+tog('w_week','This week')+tog('w_timer','Timer and stopwatch')+tog('w_focus','Focus music')+tog('w_look','Look back','A verse you highlighted before')+tog('w_mem','Memory verse')+tog('w_about','About this chapter')+tog('w_fam','Family devotion','Questions and a fun fact to use with kids')+'</section>'+
     '<section class="section" id="set-esv"><h2>Bible</h2>'+verSel()+
       '<label class="ver">Reading speed for audio<select data-spd>'+spdOpts()+'</select></label>'+
       (k?'<p class="note">The ESV is on. Your key is saved to your private account.</p><button class="link" data-a="esvoff">Remove my ESV key</button>':vEsvAsk())+'</section>'+
-    '<section class="section"><h2>Your data</h2><p class="note">Save a copy of everything: reading, journal, highlights, verses and settings.</p><div class="actions"><button class="btn ghost" data-a="bkdown">Save a copy</button><button class="btn ghost" data-a="bkup">Restore a copy</button></div><p class="note">Restoring adds back what’s missing. It never deletes anything.</p></section>'+
+    vHlSet()+'<section class="section"><h2>Worship music</h2><p class="note">Where songs open when you tap Listen in your devotion.</p><div class="seg">'+Object.keys(MUS).map(m=>'<button data-a="mus" data-p="'+m+'" class="'+(cfg('mus')===m?'on':'')+'">'+MUS[m][0]+'</button>').join('')+'</div></section>'+
+    '<section class="section"><h2>Dig deeper</h2>'+(aiKey()?'<p class="note">Answers show up inside Abide, using the key saved on this device.</p><button class="link" data-a="dkeyoff">Remove my key</button>':'<p class="note">Questions open in the Claude app. To get answers inside Abide instead, tap a verse, then Dig deeper, and follow the link at the bottom.</p>')+'</section>'+
+    '<section class="section"><h2>Your data</h2><p class="note">Save a copy of everything: reading, journal, highlights, verses, studies and settings.</p><div class="actions"><button class="btn ghost" data-a="bkdown">Save a copy</button><button class="btn ghost" data-a="bkup">Restore a copy</button></div><p class="note">Restoring adds back what’s missing. It never deletes anything.</p></section>'+
     vAccount();
 }
 function vEsvAsk(){
@@ -2815,9 +3136,10 @@ function vBook(){
 function vJournal(){
   if(U.draft)return vForm();
   if(U.open&&S.journal[U.open])return vEntry();
-  const es=entries(),hs=U.jt==='h',hn=hlAll().length;
-  const top='<div style="display:flex;align-items:baseline;justify-content:space-between;padding-top:12px"><h2>Journal</h2><span class="ctx">'+(hs?hn+(hn===1?' highlight':' highlights'):es.length+(es.length===1?' entry':' entries'))+'</span></div>'+
-    '<div class="seg" style="margin-top:14px"><button data-a="jt" data-p="e" class="'+(hs?'':'on')+'">Entries</button><button data-a="jt" data-p="h" class="'+(hs?'on':'')+'">Highlights</button></div>';
+  const es=entries(),hs=U.jt==='h',ss=U.jt==='s',sn=studies().length,hn=hlAll().length;
+  const top='<div style="display:flex;align-items:baseline;justify-content:space-between;padding-top:12px"><h2>Journal</h2><span class="ctx">'+(ss?sn+(sn===1?' study':' studies'):hs?hn+(hn===1?' highlight':' highlights'):es.length+(es.length===1?' entry':' entries'))+'</span></div>'+
+    '<div class="seg" style="margin-top:14px"><button data-a="jt" data-p="e" class="'+(hs||ss?'':'on')+'">Entries</button><button data-a="jt" data-p="h" class="'+(hs?'on':'')+'">Highlights</button><button data-a="jt" data-p="s" class="'+(ss?'on':'')+'">Studies</button></div>';
+  if(ss)return top+vStudies();
   if(hs)return top+vHlList();
   const list=es.length?es.map(e=>{
     const ex=e.s||e.a||e.o||e.p||'';
@@ -2872,10 +3194,13 @@ function render(){
   if(!U.synced){r.innerHTML='<div class="loading"><div class="serif">Abide</div><p>Loading your reading…</p></div>';return;}
   if(U.hopen&&!S.hl[U.hopen]){U.hopen=null;U.hn=null;}
   document.documentElement.style.setProperty('--fs',(+cfg('fs')||20)+'px');
-  const body=U.setv?vSettings():U.reader?vReader():U.hopen&&(U.tab==='journal'||U.tab==='today')?vHlOne():(U.tab==='today'?(showWelcome()?vWelcome():vToday()):U.tab==='bible'?vBible():U.tab==='verses'?vVerses():U.tab==='progress'?vProgress():vJournal());
-  const y=window.scrollY;
-  const hb=U.hopen||U.setv?'':vHlBar();document.body.classList.toggle('picking',!!hb);
-  r.innerHTML='<div id="scr">'+(U.reader&&!U.hopen&&!U.setv?vRbar():vHeader())+'<main>'+(U.newer&&!U.draft&&!U.hopen?'<div class="nudge" style="margin:0 0 14px"><strong>A new version of Abide is ready.</strong><p>Everything you’ve saved stays.</p><div class="actions" style="margin-top:12px"><button class="btn ghost" data-a="update">Update now</button></div></div>':'')+body+'</main></div>'+hb+vNav()+(U.toast?'<div class="toast" role="status">'+esc(U.toast)+'</div>':U.snack?'<div class="toast snack" role="status"><span>'+esc(U.snack)+'</span><button data-a="undo">Undo</button></div>':'');
+  hcCss();
+  const body=U.setv?vSettings():U.dig?vDig():U.reader?vReader():U.hopen&&(U.tab==='journal'||U.tab==='today')?vHlOne():(U.tab==='today'?(showWelcome()?vWelcome():vToday()):U.tab==='bible'?vBible():U.tab==='verses'?vVerses():U.tab==='progress'?vProgress():vJournal());
+  const y=window.scrollY,sh0=document.getElementById('tsheet');U.tps=sh0?sh0.scrollTop:0;
+  const hb=U.hopen||U.setv||U.dig?'':vHlBar();document.body.classList.toggle('picking',!!hb);
+  r.innerHTML='<div id="scr">'+(U.reader&&!U.hopen&&!U.setv&&!U.dig?vRbar():vHeader())+'<main>'+(U.newer&&!U.draft&&!U.hopen&&!U.dig?'<div class="nudge" style="margin:0 0 14px"><strong>A new version of Abide is ready.</strong><p>Everything you’ve saved stays.</p><div class="actions" style="margin-top:12px"><button class="btn ghost" data-a="update">Update now</button></div></div>':'')+body+'</main></div>'+hb+vNav()+vSheet()+(U.toast?'<div class="toast" role="status">'+esc(U.toast)+'</div>':U.snack?'<div class="toast snack" role="status"><span>'+esc(U.snack)+'</span><button data-a="undo">Undo</button></div>':'');
+  if(hb){const q=document.getElementById('hbar');if(q)document.documentElement.style.setProperty('--hbh',q.offsetHeight+'px');}
+  const sh=document.getElementById('tsheet');if(sh&&U.tps)sh.scrollTop=U.tps;
   if(window.scrollY!==y)window.scrollTo(0,y);
   if(U.q)findPaint();
   document.querySelectorAll('main textarea').forEach(t=>{if(t.scrollHeight>t.clientHeight+2)t.style.height=Math.min(t.scrollHeight+4,420)+'px';});
@@ -2891,7 +3216,8 @@ document.addEventListener('click',e=>{
   const a=el.dataset.a,p=el.dataset.p;
   if(a!=='read')U.opening=null;
   hnSave();ownSave();
-  if(!/^(hv|hc|hnote|hmem|hrm|hx|undo|a(play|back|fwd|close|ud))$/.test(a)&&U.sel)U.sel=null;
+  if(!/^(hv|hc|hk|hnew|settings|setclose|hadd|hdel|dig|foc|t(go|x|start|pause|resume|reset|done|mode|min)|sw(go|stop|reset)|hnote|hmem|hrm|hx|undo|a(play|back|fwd|close|ud))$/.test(a)&&U.sel)U.sel=null;
+  if(a==='tab'){U.dig=null;U.tp=false;vHush();}
   if(a==='tab'&&p==='bible'&&!(U.reader&&!U.setv)){U.hopen=null;U.hn=null;U.q='';U.open=null;U.del=false;openBible();}
   else if(a==='tab'){U.setv=false;U.exp=null;U.hopen=null;U.hn=null;U.q='';U.tab=p;U.book=null;U.open=null;U.del=false;U.reader=null;render();toTop();}
   else if(a==='read'){const i=p.lastIndexOf('.');openReader(p.slice(0,i),+p.slice(i+1));}
@@ -2919,7 +3245,7 @@ document.addEventListener('click',e=>{
   else if(a==='stepgo'){
     if(p==='read'){const n=nextCh(S.cur),t=todayCtx().list.filter(x=>x.code===S.cur).pop();if(t)openReader(t.code,t.ch);else openReader(S.cur,n||1);}
     else if(p==='journal'){const e=entries().find(q=>q.date===today());if(e){U.tab='journal';U.open=e.id;U.del=false;U.draft=null;}else{U.draft={id:null,date:today(),ref:topRef(),s:soapScripture(topRef()),o:'',a:'',p:''};U.tab='journal';U.open=null;}render();toTop();}
-    else{const ids=dueIds();U.tab='verses';U.rev=ids.length?{ids,i:0,stage:0}:null;U.revDone=false;U.vdraft=null;render();toTop();}
+    else{const ids=dueIds();U.tab='verses';U.rev=ids.length?{ids,i:0,stage:0,pos:0,mode:U.vmode}:null;U.revDone=false;U.vdraft=null;render();toTop();}
   }
   else if(a==='tmode'){T.mode=p;saveT();render();}
   else if(a==='swgo'){T.mode='s';T.sw={at:Date.now(),acc:T.sw?T.sw.acc||0:0};saveT();render();}
@@ -2931,6 +3257,41 @@ document.addEventListener('click',e=>{
   else if(a==='fhit')findGo(p,true);
   else if(a==='fsc'){U.sc=p;WS.n=40;findPaint();}
   else if(a==='fmore'){WS.n=(WS.n||40)+60;findPaint();}
+  else if(a==='tgo'){U.tp=true;U.tps=0;render();}
+  else if(a==='tx'){U.tp=false;render();}
+  else if(a==='foc')focPlay(p);
+  else if(a==='mus')commit(st=>{st.set.mus=p;});
+  else if(a==='wnext'){U.wo=(U.wo||0)+1;render();}
+  else if(a==='wgo')setTimeout(()=>{const x=stepList().find(q=>q.id===p);if(x&&!x.on)commit(st=>{const t=today();st.dev[t]=Object.assign({},st.dev[t],{[p]:true});devCheck(st);});},400); // after the song has opened
+  else if(a==='xa')xaTog(p);
+  else if(a==='hk'){const r=U.reader,ex=U.sel&&selExact(r,U.sel);lsSet('abide_hk',p);if(ex)commit(st=>{st.hl[ex.id]=Object.assign({},st.hl[ex.id],{k:p});});else render();}
+  else if(a==='hnew'){U.sback=window.scrollY;U.setv=true;U.own=null;hAdd();const t=document.getElementById('set-hl');if(t)window.scrollTo(0,t.getBoundingClientRect().top+window.scrollY-10);}
+  else if(a==='hadd')hAdd();
+  else if(a==='hdel')commit(st=>{if(hlAll().some(h=>h.c===p))st.set.hc[p]=Object.assign({},st.set.hc[p],{x:1});else{st.set.hc=Object.assign({},st.set.hc);delete st.set.hc[p];}},'Color removed'); // highlights already using it keep it
+  else if(a==='dig'){const r=U.reader,sel=[...U.sel].sort((x,y)=>x-y);U.sel=null;digOpen(r.code,r.ch,sel,sel.map(n=>verseText(r,n)).join(' '),r.tv);}
+  else if(a==='dig1'){const h=S.hl[U.hopen];if(h)digOpen(h.b,h.ch,hlVs(h),hlText(h),h.v);}
+  else if(a==='dopen'){const x=S.study[p];if(x)digOpen(x.b,x.ch,hlVs(x),x.x,x.v);}
+  else if(a==='dback'){U.dig=null;render();window.scrollTo(0,U.ry||0);}
+  else if(a==='dgo')digRun();
+  else if(a==='dagain'){U.dig.again=!U.dig.again;U.dig.err='';render();toTop();}
+  else if(a==='ddel'){const k=U.dig.k;commit(st=>{delete st.study[k];},'Study removed');}
+  else if(a==='dclaude'){el.href='https://claude.ai/new?q='+encodeURIComponent(digPrompt(U.dig));copyText(digPrompt(U.dig));}
+  else if(a==='dcopy')copyText(digPrompt(U.dig)).then(ok=>say(ok?'Copied. Paste it into Claude.':'Couldn’t copy. Try Ask Claude instead.'));
+  else if(a==='dsave'){const d=U.dig,t=(d.paste||'').trim();if(!t)return say('Paste the answer first');d.paste='';d.again=false;commit(st=>{st.study[d.k]={ref:d.ref,b:d.b,ch:d.ch,vs:d.vs,x:d.text,v:d.ver||'',t:t.slice(0,20000).replace(/[⟦⟧]/g,''),s:'[]',d:today(),at:Date.now()};},'Answer saved');toTop();}
+  else if(a==='dkey'){U.dig.key=true;render();}
+  else if(a==='dkeyx'){U.dig.key=false;render();}
+  else if(a==='dkeysave'){const v=(document.getElementById('aik')||{}).value||'';if(!/^sk-ant-/.test(v.trim()))return say('That doesn’t look like an Anthropic key. It starts with sk-ant-');lsSet(AIK,v.trim());U.dig.key=false;say('Key saved on this device');}
+  else if(a==='dkeyoff'){lsSet(AIK,null);say('Key removed');}
+  else if(a==='vl'){U.vl=p;render();}
+  else if(a==='vmode'){const r=U.rev;r.mode=p;vReset(r);U.vmode=p;render();if(p==='type'){const f=document.getElementById('vtin');if(f)f.focus();}}
+  else if(a==='vbl'){U.rev.show=Object.assign({},U.rev.show,{[p]:1});render();}
+  else if(a==='vlv'){U.rev.lv=Math.max(0,Math.min(3,(U.rev.lv||0)+(+p)));U.rev.show={};render();}
+  else if(a==='vch'){const r=U.rev,c=vChunks(S.verses[r.ids[r.i]].text);if(c[+p]===c[r.pos]){const j=r.mix.indexOf(+p),k=r.mix.indexOf(r.pos);if(j!==k)[r.mix[j],r.mix[k]]=[r.mix[k],r.mix[j]];r.pos++;r.bad=-1;}else{r.miss=(r.miss||0)+1;r.bad=+p;}render();}
+  else if(a==='vsay'){const v=S.verses[U.rev.ids[U.rev.i]];if(+p)vSay(v.text+'. '+v.ref.replace(/(\d+):(\d+)/,'$1 verse $2'),+p);else vHush();}
+  else if(a==='vmem'){
+    const r=U.rev,id=r.ids[r.i],v=S.verses[id],d=vDone(v);
+    commit(st=>{st.verses[id]=Object.assign({},v,d?{box:3,due:today()}:{box:5,due:addDays(today(),INT[5])});},v.ref+(d?' moved back to learning':' marked memorized'));
+  }
   else if(a==='jt'){U.jt=p;render();}
   else if(a==='hf'){U.hf=p;render();}
   else if(a==='hv'){
@@ -2995,10 +3356,10 @@ document.addEventListener('click',e=>{
     toTop();
   }
   else if(a==='tmin'){const m=+p;commit(st=>{st.timer=m;});}
-  else if(a==='tstart'){unlockAudio();T=Object.assign(T0(),{end:Date.now()+S.timer*60000});saveT();render();}
-  else if(a==='tpause'){T.left=Math.max(0,T.end-Date.now());T.end=null;saveT();render();}
-  else if(a==='tresume'){unlockAudio();T.end=Date.now()+T.left;T.left=null;saveT();render();}
-  else if(a==='treset'){T=T0();saveT();render();}
+  else if(a==='tstart'){unlockAudio();T=Object.assign(T0(),{end:Date.now()+S.timer*60000});saveT();timerSync();render();}
+  else if(a==='tpause'){T.left=Math.max(0,T.end-Date.now());T.end=null;saveT();timerSync();render();}
+  else if(a==='tresume'){unlockAudio();T.end=Date.now()+T.left;T.left=null;saveT();timerSync();render();}
+  else if(a==='treset'){T=T0();saveT();timerSync();render();}
   else if(a==='tdone'){const n=nextCh(S.cur);T=T0();saveT();if(p==='mark'&&n)commit(()=>setRead(S.cur,n,true),BMAP[S.cur].name+' '+n+' marked read');else render();}
   else if(a==='vnew'){U.vdraft={ref:'',text:''};U.rev=null;U.revDone=false;U.tab='verses';render();toTop();}
   else if(a==='vtoday'){const c=todayCtx();U.vdraft={ref:(c.entry&&c.entry.ref)||(c.last?BMAP[c.last.code].name+' '+c.last.ch+':':''),text:(c.entry&&c.entry.s)||''};U.rev=null;U.tab='verses';render();toTop();}
@@ -3009,18 +3370,18 @@ document.addEventListener('click',e=>{
     const id='v'+Date.now();U.vdraft=null;U.revDone=false;
     commit(st=>{st.verses[id]={ref:d.ref.trim(),text:d.text.trim(),src:d.src||'',added:today(),box:0,due:today()};},'Memory verse saved');toTop();
   }
-  else if(a==='vreview'){const ids=dueIds();if(ids.length){U.rev={ids,i:0,stage:0};U.revDone=false;U.vdraft=null;U.tab='verses';render();toTop();}}
-  else if(a==='vone'){U.rev={ids:[p],i:0,stage:0};U.revDone=false;render();toTop();}
+  else if(a==='vreview'){const ids=dueIds();if(ids.length){U.rev={ids,i:0,stage:0,pos:0,mode:U.vmode};U.revDone=false;U.vdraft=null;U.tab='verses';render();toTop();}}
+  else if(a==='vone'){U.rev={ids:[p],i:0,stage:0,pos:0,mode:U.vmode};U.revDone=false;render();toTop();}
   else if(a==='vhint'){U.rev.stage=1;render();}
   else if(a==='vshow'){U.rev.stage=2;render();}
   else if(a==='vgrade'){
     const r=U.rev,id=r.ids[r.i],v=S.verses[id];
     const box=p==='good'?Math.min((v.box||0)+1,5):0;
-    r.i++;r.stage=0;r.del=false;
+  r.i++;vReset(r);r.del=false;
     if(r.i>=r.ids.length){U.rev=null;U.revDone=r.ids.length>1;}
     commit(st=>{st.verses[id]=Object.assign({},v,{box,due:addDays(today(),p==='good'?INT[box]:1)});},'Verse review saved');
   }
-  else if(a==='vexit'){U.rev=null;render();}
+  else if(a==='vexit'){vHush();U.rev=null;render();}
   else if(a==='vdel'){U.rev.del=true;render();}
   else if(a==='vdelno'){U.rev.del=false;render();}
   else if(a==='vdelyes'){
@@ -3053,6 +3414,8 @@ document.addEventListener('click',e=>{
   else if(a==='noDel'){U.del=false;render();}
   else if(a==='doDel'){const id=U.open;U.open=null;U.del=false;commit(st=>{const d=(st.journal[id]||{}).date;delete st.journal[id];dayCheck(d);},'Journal entry deleted');toTop();}
 });
+function hAdd(){const id='c'+Date.now();commit(st=>{st.set.hc=Object.assign({},st.set.hc,{[id]:{n:'My color',h:'#e0913a'}});},'Color added');const f=document.querySelector('[data-hname="'+id+'"]');if(f)f.select();}
+function copyText(t){return navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(()=>true,()=>false):Promise.resolve(false);}
 // A note saves itself when you leave it, so nothing typed is lost.
 function ownSave(){if(U.own==null)return;const v=U.own.trim();U.own=null;if(v!==cfg('steps'))commit(st=>{st.set.steps=v;st.set.plan='own';});}
 function hnSave(){
@@ -3066,12 +3429,25 @@ document.addEventListener('input',e=>{
   if(e.target.id==='fq'){U.q=e.target.value;findPaint();}
   if(e.target.dataset&&'hn' in e.target.dataset)U.hn=e.target.value;
   if(e.target.dataset&&'own' in e.target.dataset)U.own=e.target.value;
+  if(e.target.dataset&&'dme' in e.target.dataset&&U.dig){U.dig.me=e.target.value;const l=document.querySelector('[data-a=dclaude]');if(l)l.href='https://claude.ai/new?q='+encodeURIComponent(digPrompt(U.dig));}
+  if(e.target.dataset&&'dpaste' in e.target.dataset&&U.dig)U.dig.paste=e.target.value;
+  if(e.target.dataset&&'fvol' in e.target.dataset){FOC.a.volume=e.target.value/100;lsSet('abide_fvol',String(FOC.a.volume));}
+  if(e.target.dataset&&'vt' in e.target.dataset&&U.rev){
+    const r=U.rev,v=S.verses[r.ids[r.i]],w=vw(v?v.text:''),msg=document.getElementById('vtmsg');
+    for(const c of e.target.value.toLowerCase()){if(!/[a-z0-9]/.test(c))continue;while(r.pos<w.length&&!vlet(w[r.pos]))r.pos++;if(r.pos>=w.length)break;if(c===vlet(w[r.pos])){r.pos++;if(msg)msg.textContent='';}else{r.miss=(r.miss||0)+1;if(msg)msg.textContent='Not quite. Try again.';}}
+    while(r.pos<w.length&&!vlet(w[r.pos]))r.pos++;
+    e.target.value='';if(r.pos>=w.length){e.target.blur();render();}else document.getElementById('vtout').innerHTML=vTyped(r,w);
+  }
   const f=e.target.dataset&&e.target.dataset.f;
   if(f&&U.draft)U.draft[f]=e.target.value;
   const vf=e.target.dataset&&e.target.dataset.vf;
   if(vf&&U.vdraft){U.vdraft[vf]=e.target.value;if(vf==='text')U.vdraft.auto=false;}
 });
 document.addEventListener('change',e=>{
+  const D=e.target.dataset||{};
+  if(D.hname){const k=D.hname,v=e.target.value.trim().slice(0,24);commit(st=>{if(HID.test(k)){if(st.set.hc&&st.set.hc[k])st.set.hc[k]=Object.assign({},st.set.hc[k],{n:v||'My color'});}else{st.set.hn=Object.assign({},st.set.hn);if(v&&v!==HC0.find(x=>x[0]===k)[1])st.set.hn[k]=v;else delete st.set.hn[k];}});}
+  if(D.hcol&&HEX.test(e.target.value)){const k=D.hcol,v=e.target.value;commit(st=>{if(st.set.hc&&st.set.hc[k])st.set.hc[k]=Object.assign({},st.set.hc[k],{h:v});});}
+  if('xat' in D){XA.time=e.target.value;xaKeep();e.target.blur();memSync(true).catch(()=>{XA.err='That change didn’t save. Check your connection, then try it again.';render();});}
   if(e.target.dataset&&'rem' in e.target.dataset){const v=e.target.value;e.target.blur();remChange({time:v});}
   if(e.target.dataset&&'spd' in e.target.dataset){const v=+e.target.value;e.target.blur();commit(st=>{st.set.sp=v;});spdSet();plPaint();}
   if(e.target.dataset&&e.target.dataset.a==='ver'){const v=e.target.value,r=U.reader;e.target.blur();WS.q=null;WS.want=null;commit(st=>{st.ver=v;});if(r){openReader(r.code,r.ch);if(AUDS.ref===BMAP[r.code].name+' '+r.ch&&AUDS.st!=='err'&&AUDS.ver!==audVer())playAudio(AUD.paused);}}
@@ -3155,7 +3531,7 @@ function auSubmit(reset){
       const owner=lsGet(OK),oem=lsGet('abide_owner_email'),em=(j.email||email).toLowerCase();
       // Same email after an account reset is the same person: keep this phone's entries and upload them.
       if(owner&&owner!==j.localId&&(!oem||oem===em)){if(lsGet(SK))lsSet(DK,'1');}
-      else if(owner&&owner!==j.localId){if(RM.on)remOff();T={end:null,left:null,done:false};saveT();U.fold={};U.q='';lsSet('abide_esv',null);lsSet('abide_place',null);Object.keys(localStorage).filter(k=>/^abide_copy_/.test(k)).forEach(k=>lsSet(k,null));S=blank();saveLocal();lsSet(DK,null);}
+      else if(owner&&owner!==j.localId){if(RM.on)remOff();if(XA.mem){XA.mem=false;memOff();}focStop();T={end:null,left:null,done:false};saveT();U.fold={};U.q='';lsSet('abide_esv',null);lsSet(AIK,null);lsSet('abide_place',null);Object.keys(localStorage).filter(k=>/^abide_copy_/.test(k)).forEach(k=>lsSet(k,null));S=blank();saveLocal();lsSet(DK,null);}
       else if(!owner&&lsGet(SK))lsSet(DK,'1');
       lsSet(OK,j.localId);lsSet('abide_owner_email',em);
       A={uid:j.localId,email:j.email||email,key,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};saveA();
@@ -3199,7 +3575,7 @@ function checkUpdate(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();});
 function init(){
-  setTimeout(checkUpdate,3000);setTimeout(remSync,4000);
+  setTimeout(checkUpdate,3000);setTimeout(remSync,4000);setTimeout(()=>{xaProbe();memSync().catch(()=>{});},4500);
   let local=null;
   try{const l=localStorage.getItem(SK);if(l)local=norm(JSON.parse(l));}catch(e){}
   if(local)S=local;
